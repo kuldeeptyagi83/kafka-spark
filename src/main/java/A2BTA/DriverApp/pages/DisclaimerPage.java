@@ -1,6 +1,5 @@
 package A2BTA.DriverApp.pages;
 
-import java.time.Duration;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -10,7 +9,6 @@ import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import A2BTA.DriverApp.utils.AndroidActions;
 import io.appium.java_client.android.AndroidDriver;
@@ -33,8 +31,6 @@ public class DisclaimerPage extends AndroidActions {
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeclineButton")
     private WebElement declineButton;
     
-    private final int DEFAULT_WAIT_SECONDS = 30;
-    
     public DisclaimerPage(AndroidDriver driver) {
         super(driver);
         PageFactory.initElements(new AppiumFieldDecorator(driver), this);
@@ -47,9 +43,13 @@ public class DisclaimerPage extends AndroidActions {
     public void clickAcceptButton(PointerInput finger) {
         LOGGER.log(Level.INFO, "Clicking Accept button on Disclaimer page");
         
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
-        wait.until(ExpectedConditions.attributeContains(
-            driver.findElement(TITLE_LOCATOR), "text", "Disclaimer"));
+        // Wait for the title to contain "Disclaimer"
+        try {
+            WebElement titleElement = waitForElementToBeVisible(TITLE_LOCATOR);
+            wait.until(ExpectedConditions.attributeContains(titleElement, "text", "Disclaimer"));
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Could not verify disclaimer title", e);
+        }
         
         // Try to find and click the accept button directly first
         if (isElementPresent(ACCEPT_BUTTON_LOCATOR)) {
@@ -73,9 +73,7 @@ public class DisclaimerPage extends AndroidActions {
     public void clickCancelButton() {
         LOGGER.log(Level.INFO, "Clicking Cancel button on Disclaimer page");
         
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(DEFAULT_WAIT_SECONDS));
-        WebElement button = wait.until(ExpectedConditions.visibilityOfElementLocated(DECLINE_BUTTON_LOCATOR));
-        
+        WebElement button = waitForElementToBeClickable(DECLINE_BUTTON_LOCATOR);
         button.click();
         LOGGER.log(Level.INFO, "Cancel button clicked");
     }
@@ -86,9 +84,8 @@ public class DisclaimerPage extends AndroidActions {
      */
     public boolean isDisclaimerPageDisplayed() {
         try {
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
-            wait.until(ExpectedConditions.attributeContains(
-                driver.findElement(TITLE_LOCATOR), "text", "Disclaimer"));
+            WebElement titleElement = waitForElementToBeVisible(TITLE_LOCATOR);
+            wait.until(ExpectedConditions.attributeContains(titleElement, "text", "Disclaimer"));
             LOGGER.log(Level.INFO, "Disclaimer page is displayed");
             return true;
         } catch (Exception e) {

@@ -1,6 +1,5 @@
 package A2BTA.DriverApp.pages;
 
-import java.time.Duration;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -9,8 +8,6 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import A2BTA.DriverApp.utils.AndroidActions;
 import io.appium.java_client.android.AndroidDriver;
@@ -36,8 +33,6 @@ public class MyTripsPage extends AndroidActions {
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/SoftMeterPlaceholder_View")
     private WebElement softMeterPlaceholder;
     
-    private final int DEFAULT_WAIT_SECONDS = 30;
-    
     public MyTripsPage(AndroidDriver driver) {
         super(driver);
         PageFactory.initElements(new AppiumFieldDecorator(driver), this);
@@ -52,8 +47,7 @@ public class MyTripsPage extends AndroidActions {
         
         try {
             // Wait for the soft meter placeholder to be visible
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
-            wait.until(ExpectedConditions.visibilityOfElementLocated(SOFT_METER_PLACEHOLDER_LOCATOR));
+            waitForElementToBeVisible(SOFT_METER_PLACEHOLDER_LOCATOR);
             
             // Click using coordinates
             createClickAction(PAUSE_TRIP_BUTTON_X, PAUSE_TRIP_BUTTON_Y);
@@ -73,8 +67,7 @@ public class MyTripsPage extends AndroidActions {
         
         try {
             // Wait for the soft meter placeholder to be visible
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
-            wait.until(ExpectedConditions.visibilityOfElementLocated(SOFT_METER_PLACEHOLDER_LOCATOR));
+            waitForElementToBeVisible(SOFT_METER_PLACEHOLDER_LOCATOR);
             
             // Click using coordinates
             createClickAction(END_TRIP_BUTTON_X, END_TRIP_BUTTON_Y);
@@ -92,7 +85,7 @@ public class MyTripsPage extends AndroidActions {
         LOGGER.log(Level.INFO, "Clicking go on duty button");
         
         try {
-            WebElement button = waitForElementToBeClickable(GO_ON_DUTY_BUTTON_LOCATOR, DEFAULT_WAIT_SECONDS);
+            WebElement button = waitForElementToBeClickable(GO_ON_DUTY_BUTTON_LOCATOR);
             button.click();
             LOGGER.log(Level.INFO, "Go on duty button clicked");
         } catch (Exception e) {
@@ -108,7 +101,7 @@ public class MyTripsPage extends AndroidActions {
         LOGGER.log(Level.INFO, "Clicking home button");
         
         try {
-            WebElement button = waitForElementToBeClickable(HOME_BUTTON_LOCATOR, DEFAULT_WAIT_SECONDS);
+            WebElement button = waitForElementToBeClickable(HOME_BUTTON_LOCATOR);
             button.click();
             LOGGER.log(Level.INFO, "Home button clicked");
         } catch (Exception e) {
@@ -123,8 +116,7 @@ public class MyTripsPage extends AndroidActions {
      */
     public boolean isMyTripsPageDisplayed() {
         try {
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-            wait.until(ExpectedConditions.visibilityOfElementLocated(SOFT_METER_PLACEHOLDER_LOCATOR));
+            waitForElementToBeVisible(SOFT_METER_PLACEHOLDER_LOCATOR);
             LOGGER.log(Level.INFO, "My trips page is displayed");
             return true;
         } catch (Exception e) {

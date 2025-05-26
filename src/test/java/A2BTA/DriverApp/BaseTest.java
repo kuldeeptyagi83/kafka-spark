@@ -12,7 +12,6 @@ import java.util.logging.Logger;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
-import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Listeners;
@@ -45,7 +44,6 @@ public class BaseTest {
     
     protected AndroidDriver driver;
     protected AppiumDriverLocalService service;
-    protected WebDriverWait wait;
     protected PointerInput finger;
     protected AppiumUtils appiumUtils;
     
@@ -143,13 +141,18 @@ public class BaseTest {
         options.setCapability("autoGrantPermissions", true);
         
         driver = new AndroidDriver(service.getUrl(), options);
-        appiumUtils = new AppiumUtils(driver);
-        finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
         
+        // Set implicit wait timeout from configuration
         int implicitWait = config.getIntProperty("test.implicit.wait", 10);
         driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(implicitWait));
         
-        LOGGER.log(Level.INFO, "Android driver initialized successfully");
+        // Initialize finger for touch actions
+        finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+        
+        // Initialize AppiumUtils with the driver
+        appiumUtils = new AppiumUtils(driver);
+        
+        LOGGER.log(Level.INFO, "Android driver initialized successfully with implicit wait: {0} seconds", implicitWait);
     }
     
     /**

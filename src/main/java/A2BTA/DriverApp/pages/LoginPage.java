@@ -1,6 +1,5 @@
 package A2BTA.DriverApp.pages;
 
-import java.time.Duration;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -8,8 +7,6 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import A2BTA.DriverApp.utils.AndroidActions;
 import io.appium.java_client.android.AndroidDriver;
@@ -29,8 +26,6 @@ public class LoginPage extends AndroidActions {
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/LoginButton")
     private WebElement loginButton;
     
-    private final int DEFAULT_WAIT_SECONDS = 30;
-    
     public LoginPage(AndroidDriver driver) {
         super(driver);
         PageFactory.initElements(new AppiumFieldDecorator(driver), this);
@@ -42,10 +37,9 @@ public class LoginPage extends AndroidActions {
      */
     public void enterDriverNumber(String driverNumber) {
         LOGGER.log(Level.INFO, "Entering driver number: {0}", driverNumber);
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(DEFAULT_WAIT_SECONDS));
         
-        // Wait until the element is visible
-        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(DRIVER_NUMBER_LOCATOR));
+        // Wait until the element is visible and click it
+        WebElement element = waitForElementToBeClickable(DRIVER_NUMBER_LOCATOR);
         element.click();
         
         // Enter the driver number
@@ -59,10 +53,9 @@ public class LoginPage extends AndroidActions {
      */
     public void enterDriverPIN(String driverPin) {
         LOGGER.log(Level.INFO, "Entering driver PIN: {0}", driverPin);
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(DEFAULT_WAIT_SECONDS));
         
-        // Wait until the element is visible
-        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(DRIVER_PIN_LOCATOR));
+        // Wait until the element is visible and click it
+        WebElement element = waitForElementToBeClickable(DRIVER_PIN_LOCATOR);
         element.click();
         
         // Enter the driver PIN
@@ -81,7 +74,7 @@ public class LoginPage extends AndroidActions {
             loginButton.click();
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "Failed to click login button using @FindBy, trying direct find", e);
-            WebElement button = driver.findElement(LOGIN_BUTTON_LOCATOR);
+            WebElement button = waitForElementToBeClickable(LOGIN_BUTTON_LOCATOR);
             button.click();
         }
         
@@ -107,8 +100,7 @@ public class LoginPage extends AndroidActions {
      */
     public boolean isLoginPageDisplayed() {
         try {
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
-            wait.until(ExpectedConditions.visibilityOfElementLocated(LOGIN_BUTTON_LOCATOR));
+            waitForElementToBeVisible(LOGIN_BUTTON_LOCATOR);
             LOGGER.log(Level.INFO, "Login page is displayed");
             return true;
         } catch (Exception e) {

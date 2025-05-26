@@ -1,6 +1,5 @@
 package A2BTA.DriverApp.pages;
 
-import java.time.Duration;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -9,8 +8,6 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import A2BTA.DriverApp.utils.AndroidActions;
 import io.appium.java_client.android.AndroidDriver;
@@ -34,8 +31,6 @@ public class HomePage extends AndroidActions {
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/StartMeter_Button_LTR")
     private WebElement startMeterButton;
     
-    private final int DEFAULT_WAIT_SECONDS = 30;
-    
     public HomePage(AndroidDriver driver) {
         super(driver);
         PageFactory.initElements(new AppiumFieldDecorator(driver), this);
@@ -48,7 +43,7 @@ public class HomePage extends AndroidActions {
         LOGGER.log(Level.INFO, "Clicking logoff button");
         
         try {
-            WebElement button = waitForElementToBeClickable(LOGOFF_BUTTON_LOCATOR, DEFAULT_WAIT_SECONDS);
+            WebElement button = waitForElementToBeClickable(LOGOFF_BUTTON_LOCATOR);
             button.click();
             LOGGER.log(Level.INFO, "Logoff button clicked");
         } catch (Exception e) {
@@ -65,8 +60,7 @@ public class HomePage extends AndroidActions {
         
         try {
             // Wait for the confirm dialog to appear
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-            WebElement button = wait.until(ExpectedConditions.elementToBeClickable(CONFIRM_LOGOFF_BUTTON_LOCATOR));
+            WebElement button = waitForElementToBeClickable(CONFIRM_LOGOFF_BUTTON_LOCATOR);
             button.click();
             LOGGER.log(Level.INFO, "Confirm logoff button clicked");
         } catch (Exception e) {
@@ -82,7 +76,7 @@ public class HomePage extends AndroidActions {
         LOGGER.log(Level.INFO, "Clicking start meter button");
         
         try {
-            WebElement button = waitForElementToBeClickable(START_METER_BUTTON_LOCATOR, DEFAULT_WAIT_SECONDS);
+            WebElement button = waitForElementToBeClickable(START_METER_BUTTON_LOCATOR);
             button.click();
             LOGGER.log(Level.INFO, "Start meter button clicked");
         } catch (Exception e) {
@@ -126,8 +120,7 @@ public class HomePage extends AndroidActions {
      */
     public boolean isHomePageDisplayed() {
         try {
-            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-            wait.until(ExpectedConditions.visibilityOfElementLocated(START_METER_BUTTON_LOCATOR));
+            waitForElementToBeVisible(START_METER_BUTTON_LOCATOR);
             LOGGER.log(Level.INFO, "Home page is displayed");
             return true;
         } catch (Exception e) {

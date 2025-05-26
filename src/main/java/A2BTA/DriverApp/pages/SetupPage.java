@@ -1,6 +1,5 @@
 package A2BTA.DriverApp.pages;
 
-import java.time.Duration;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -8,8 +7,6 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import A2BTA.DriverApp.utils.AndroidActions;
 import io.appium.java_client.android.AndroidDriver;
@@ -32,8 +29,6 @@ public class SetupPage extends AndroidActions {
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/UpdateSettingsButton")
     private WebElement connectButton;
     
-    private final int DEFAULT_WAIT_SECONDS = 30;
-
     public SetupPage(AndroidDriver driver) {
         super(driver);
         PageFactory.initElements(new AppiumFieldDecorator(driver), this);
@@ -45,10 +40,9 @@ public class SetupPage extends AndroidActions {
      */
     public void enterAdminPin(String adminPin) {
         LOGGER.log(Level.INFO, "Entering admin PIN: {0}", adminPin);
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(DEFAULT_WAIT_SECONDS));
         
         // Wait until the element is visible
-        wait.until(ExpectedConditions.visibilityOfElementLocated(ADMIN_PIN_LOCATOR));
+        waitForElementToBeVisible(ADMIN_PIN_LOCATOR);
         
         // Enter the value of pin
         enterText(adminPin);
@@ -61,10 +55,9 @@ public class SetupPage extends AndroidActions {
      */
     public void enterURI(String uri) {
         LOGGER.log(Level.INFO, "Entering URI: {0}", uri);
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(DEFAULT_WAIT_SECONDS));
         
         // Wait until the element is visible
-        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(URI_LOCATOR));
+        WebElement element = waitForElementToBeVisible(URI_LOCATOR);
         
         element.click();
         clickClear();
@@ -80,10 +73,9 @@ public class SetupPage extends AndroidActions {
      */
     public void enterPort(String port) {
         LOGGER.log(Level.INFO, "Entering port: {0}", port);
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(DEFAULT_WAIT_SECONDS));
         
         // Wait until the element is visible
-        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(PORT_LOCATOR));
+        WebElement element = waitForElementToBeVisible(PORT_LOCATOR);
         
         element.click();
         clickClear();
@@ -99,10 +91,9 @@ public class SetupPage extends AndroidActions {
      */
     public void enterAssetId(String assetId) {
         LOGGER.log(Level.INFO, "Entering asset ID: {0}", assetId);
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(DEFAULT_WAIT_SECONDS));
         
         // Wait until the element is visible
-        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(ASSET_ID_LOCATOR));
+        WebElement element = waitForElementToBeVisible(ASSET_ID_LOCATOR);
         
         element.click();
         clickClear();
@@ -127,8 +118,23 @@ public class SetupPage extends AndroidActions {
      */
     public void clickConnect() {
         LOGGER.log(Level.INFO, "Clicking connect button");
-        WebElement connectButton = driver.findElement(CONNECT_BUTTON_LOCATOR);
+        WebElement connectButton = waitForElementToBeClickable(CONNECT_BUTTON_LOCATOR);
         connectButton.click();
         LOGGER.log(Level.INFO, "Connect button clicked");
+    }
+    
+    /**
+     * Check if setup page is displayed
+     * @return true if setup page is displayed, false otherwise
+     */
+    public boolean isSetupPageDisplayed() {
+        try {
+            waitForElementToBeVisible(ADMIN_PIN_LOCATOR);
+            LOGGER.log(Level.INFO, "Setup page is displayed");
+            return true;
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Setup page is not displayed", e);
+            return false;
+        }
     }
 }

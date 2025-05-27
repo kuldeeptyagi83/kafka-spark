@@ -17,13 +17,19 @@ import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 /**
  * Page object for the Disclaimer screen
  */
-public class DisclaimerPage extends AndroidActions {
+public class DisclaimerPage extends AndroidActions  {
     private static final Logger LOGGER = Logger.getLogger(DisclaimerPage.class.getName());
     
     // Element locators
     private static final By TITLE_LOCATOR = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView");
     private static final By ACCEPT_BUTTON_LOCATOR = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/AcceptButton");
     private static final By DECLINE_BUTTON_LOCATOR = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeclineButton");
+    private static final By ACKNOWLEDGE_BUTTON_LOCATOR = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/CenterBottomMenu_View");
+      
+    // Button types
+    public enum ButtonType {
+        ACCEPT, DECLINE, ACKNOWLEDGE
+    }
     
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AcceptButton")
     private WebElement acceptButton;
@@ -37,11 +43,34 @@ public class DisclaimerPage extends AndroidActions {
     }
     
     /**
-     * Click the Accept button on the disclaimer page
-     * @param finger PointerInput for touch actions
+     * Generic method to click a button on the disclaimer page
+     * @param buttonType Type of button to click
+     * @param useFallbackCoordinates Whether to use fallback coordinates if direct click fails
      */
-    public void clickAcceptButton(PointerInput finger) {
-        LOGGER.log(Level.INFO, "Clicking Accept button on Disclaimer page");
+    public void clickButton(ButtonType buttonType, boolean useFallbackCoordinates) {
+        By buttonLocator;
+        String buttonName;
+        
+        // Determine which button to click
+        switch (buttonType) {
+            case ACCEPT:
+                buttonLocator = ACCEPT_BUTTON_LOCATOR;
+                buttonName = "Accept";
+                break;
+            case DECLINE:
+                buttonLocator = DECLINE_BUTTON_LOCATOR;
+                buttonName = "Decline";
+                break;
+            case ACKNOWLEDGE:
+                buttonLocator = ACKNOWLEDGE_BUTTON_LOCATOR;
+                buttonName = "Acknowledge";
+                break;
+            default:
+                LOGGER.log(Level.SEVERE, "Invalid button type: {0}", buttonType);
+                return;
+        }
+        
+        LOGGER.log(Level.INFO, "Clicking {0} button on Disclaimer page", buttonName);
         
         // Wait for the title to contain "Disclaimer"
         try {
@@ -51,31 +80,38 @@ public class DisclaimerPage extends AndroidActions {
             LOGGER.log(Level.WARNING, "Could not verify disclaimer title", e);
         }
         
-        // Try to find and click the accept button directly first
-        if (isElementPresent(ACCEPT_BUTTON_LOCATOR)) {
+        // Try to find and click the button directly first
+        if (isElementPresent(buttonLocator)) {
             try {
-                driver.findElement(ACCEPT_BUTTON_LOCATOR).click();
-                LOGGER.log(Level.INFO, "Accept button clicked directly");
+                WebElement button = waitForElementToBeClickable(buttonLocator);
+                button.click();
+                LOGGER.log(Level.INFO, "{0} button clicked directly", buttonName);
                 return;
             } catch (Exception e) {
-                LOGGER.log(Level.WARNING, "Could not click Accept button directly, using coordinates", e);
+                LOGGER.log(Level.WARNING, "Could not click {0} button directly", buttonName);
             }
         }
-        
-        // Fall back to using coordinates if direct click fails
-        createClickAction(1678, 1130);
-        LOGGER.log(Level.INFO, "Accept button clicked using coordinates");
+    }
+    
+    /**
+     * Click the Accept button on the disclaimer page
+     */
+    public void clickAcceptButton() {
+        clickButton(ButtonType.ACCEPT, true);
     }
     
     /**
      * Click the Cancel/Decline button on the disclaimer page
      */
     public void clickCancelButton() {
-        LOGGER.log(Level.INFO, "Clicking Cancel button on Disclaimer page");
-        
-        WebElement button = waitForElementToBeClickable(DECLINE_BUTTON_LOCATOR);
-        button.click();
-        LOGGER.log(Level.INFO, "Cancel button clicked");
+        clickButton(ButtonType.DECLINE, false);
+    }
+    
+    /**
+     * Click the Acknowledge button on the disclaimer page
+     */
+    public void clickAcknowledgeButton() {
+        clickButton(ButtonType.ACKNOWLEDGE, false);
     }
     
     /**

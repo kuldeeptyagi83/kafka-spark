@@ -40,6 +40,8 @@ public class AppiumUtils {
         this.driver = driver;
         initializeWait(DEFAULT_TIMEOUT_SECONDS);
     }
+
+
     
     /**
      * Initialize the wait with default timeout

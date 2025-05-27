@@ -9,6 +9,7 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 
 import A2BTA.DriverApp.utils.AndroidActions;
+import A2BTA.DriverApp.utils.ConfigManager;
 import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 
@@ -26,9 +27,15 @@ public class LoginPage extends AndroidActions {
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/LoginButton")
     private WebElement loginButton;
     
+    // Configuration manager
+    private ConfigManager config;
+    
     public LoginPage(AndroidDriver driver) {
         super(driver);
         PageFactory.initElements(new AppiumFieldDecorator(driver), this);
+        
+        // Initialize configuration manager
+        config = ConfigManager.getInstance();
     }
     
     /**
@@ -83,18 +90,44 @@ public class LoginPage extends AndroidActions {
     
     /**
      * Login with driver credentials
-     * @param driverNumber Driver number
-     * @param driverPin Driver PIN
+     * @param driverNumber Driver number (optional, reads from config if null)
+     * @param driverPin Driver PIN (optional, reads from config if null)
      */
     public void login(String driverNumber, String driverPin) {
-        LOGGER.log(Level.INFO, "Performing login with driver number: {0}", driverNumber);
-        enterDriverNumber(driverNumber);
-        enterDriverPIN(driverPin);
+        // If parameters are null, read from config
+        String number = driverNumber;
+        String pin = driverPin;
+        
+        if (number == null) {
+            number = config.getProperty("default.driver.number", "11");
+        }
+        
+        if (pin == null) {
+            pin = config.getProperty("default.driver.pin", "11");
+        }
+        
+        LOGGER.log(Level.INFO, "Performing login with driver number: {0}", number);
+        enterDriverNumber(number);
+        enterDriverPIN(pin);
         clickLoginButton();
         LOGGER.log(Level.INFO, "Login completed");
     }
     
     /**
+     * Login with default driver credentials from config.properties
+     */
+    public void loginWithDefaultCredentials() {
+        String driverNumber = config.getProperty("default.driver.number", "11");
+        String driverPin = config.getProperty("default.driver.pin", "11");
+        
+        LOGGER.log(Level.INFO, "Performing login with default driver number: {0}", driverNumber);
+        enterDriverNumber(driverNumber);
+        enterDriverPIN(driverPin);
+        clickLoginButton();
+        LOGGER.log(Level.INFO, "Login completed with default credentials");
+    }
+
+        /**
      * Check if login page is displayed
      * @return true if login page is displayed, false otherwise
      */

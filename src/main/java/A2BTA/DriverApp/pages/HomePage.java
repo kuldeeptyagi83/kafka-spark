@@ -128,4 +128,20 @@ public class HomePage extends AndroidActions {
             return false;
         }
     }
+
+      
+    /**
+     * Check if home page is displayed
+     * @return true if home page is displayed, false otherwise
+     */
+    public boolean isLogInFailedDisplayed() {
+        try {
+            waitForElementToBeVisible(START_METER_BUTTON_LOCATOR);
+            LOGGER.log(Level.INFO, "Home page is displayed");
+            return true;
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Home page is not displayed", e);
+            return false;
+        }
+    }
 }

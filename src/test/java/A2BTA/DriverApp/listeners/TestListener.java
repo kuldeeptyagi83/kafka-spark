@@ -42,6 +42,17 @@ public class TestListener implements ITestListener {
     }
     
     @Override
+    public void onTestFailedButWithinSuccessPercentage(ITestResult result) {
+        LOGGER.log(Level.WARNING, "Test failed but within success percentage: {0}", result.getName());
+    }
+    
+    @Override
+    public void onTestFailedWithTimeout(ITestResult result) {
+        LOGGER.log(Level.SEVERE, "Test failed with timeout: {0}", result.getName());
+        onTestFailure(result);
+    }
+    
+    @Override
     public void onStart(ITestContext context) {
         LOGGER.log(Level.INFO, "Test suite started: {0}", context.getName());
     }

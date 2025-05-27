@@ -1,24 +1,17 @@
 package A2BTA.DriverApp;
-
 import java.io.File;
-import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
 import org.openqa.selenium.By;
-import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
-
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import A2BTA.DriverApp.listeners.TestListener;
 import A2BTA.DriverApp.pages.DevicesPage;
 import A2BTA.DriverApp.pages.DisclaimerPage;
@@ -59,7 +52,6 @@ public class BaseTest {
     
     // Configuration
     protected ConfigManager config;
-    protected HashMap<String, Object> testData;
 
     /**
      * Setup method that runs before each test class
@@ -70,9 +62,6 @@ public class BaseTest {
         
         // Initialize configuration
         config = ConfigManager.getInstance();
-        
-        // Load test data
-        loadTestData();
         
         // Start Appium server
         startAppiumServer();
@@ -88,19 +77,48 @@ public class BaseTest {
     }
 
     /**
-     * Load test data from JSON file
+     * Launch app before each test method
      */
-    private void loadTestData() {
+    @BeforeMethod
+    public void launchApp() {
+        LOGGER.log(Level.INFO, "Launching app with activity: {0}", config.getProperty("app.activity"));
+        String appPackage = config.getProperty("app.package");
+        String appActivity = config.getProperty("app.activity");
+
+        // Extract activity name if it includes the package
+        if (appActivity.contains("/")) {
+            String[] parts = appActivity.split("/");
+            appPackage = parts[0];
+            appActivity = parts[1];
+        }
+        
         try {
-            File dataFile = new File("src/test/java/A2BTA/DriverApp/testData/setup.json");
-            ObjectMapper mapper = new ObjectMapper();
-            testData = mapper.readValue(dataFile, new TypeReference<HashMap<String, Object>>() {});
-            LOGGER.log(Level.INFO, "Test data loaded successfully");
-        } catch (IOException e) {
-            LOGGER.log(Level.SEVERE, "Failed to load test data", e);
-            testData = new HashMap<>();
+            // First, try to close the app if it's running
+            try {
+                driver.terminateApp(appPackage);
+                LOGGER.log(Level.INFO, "Terminated existing app instance");
+            } catch (Exception e) {
+                LOGGER.log(Level.INFO, "App was not running or could not be terminated: {0}", e.getMessage());
+            }
+            
+            // Launch the app with the specified activity
+            driver.activateApp(appPackage);
+            
+            // Create a HashMap with the activity details
+            HashMap<String, String> args = new HashMap<>();
+            args.put("appPackage", appPackage);
+            args.put("appActivity", appActivity);
+            
+            // Execute the mobile: startActivity command to ensure we're on the right activity
+            driver.executeScript("mobile: startActivity", args);
+            
+            LOGGER.log(Level.INFO, "App launched successfully with activity: {0}", appActivity);
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Failed to launch app", e);
         }
     }
+
+
     
     /**
      * Start Appium server
@@ -182,34 +200,11 @@ public class BaseTest {
         // Click setup button if present
         appiumUtils.clickElementIfPresent(By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/SetupButton"));
         
-        // Enter setup information
-        String adminPin = config.getProperty("default.admin.pin");
-        setupPage.enterAdminPin(adminPin);
-        
-        // Get URI, port, and asset ID from test data or use defaults
-        String uri = "auv-tcs-001.13cabs.com.au";
-        String port = "13162";
-        String assetId = "28041911";
-        
-        if (testData.containsKey("uri")) {
-            uri = testData.get("uri").toString();
-        }
-        
-        if (testData.containsKey("port")) {
-            port = testData.get("port").toString();
-        }
-        
-        if (testData.containsKey("assetId")) {
-            assetId = testData.get("assetId").toString();
-        }
-        
-        setupPage.enterURI(uri);
-        setupPage.enterPort(port);
-        setupPage.enterAssetId(assetId);
-        setupPage.clickConnect();
+        // Setup with default values from config.properties
+        setupPage.setupWithDefaultValues();
         
         // Accept disclaimer
-        disclaimerPage.clickAcceptButton(finger);
+        disclaimerPage.clickAcceptButton();
         
         // Click title text view if present
         appiumUtils.clickElementIfPresent(By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView"));
@@ -223,12 +218,12 @@ public class BaseTest {
     @AfterClass
     public void tearDown() {
         LOGGER.log(Level.INFO, "Tearing down test environment");
-        
+
         if (driver != null) {
             driver.quit();
             LOGGER.log(Level.INFO, "Driver quit successfully");
         }
-        
+
         if (service != null && service.isRunning()) {
             service.stop();
             LOGGER.log(Level.INFO, "Appium server stopped successfully");

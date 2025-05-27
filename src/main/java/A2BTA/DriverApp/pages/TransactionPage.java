@@ -29,28 +29,17 @@ public class TransactionPage{
     
 	public void ClickCashButton()
 	{
-		System.out.println("Purchase Transaction Page - select cash");
 		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
 		By cashButton = By.xpath("//android.widget.Button[@resource-id=\"au.com.dmg.axispay:id/buttonCash\"]");
         WebElement ele = wait.until(ExpectedConditions.visibilityOfElementLocated(cashButton));
         ele.click();
 	  
-	    System.out.println("Cash Button: Clicked");
 	    
 	}
 	
 	public void ClickCashPaymentButton() {
 		
-		
-		System.out.println("Purchase Transaction Page - Cash Received");
-		try {
-			Thread.sleep(10000);
-		} catch (InterruptedException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		new AndroidActions(driver).CreateClickAction(200, 1000);
-		System.out.println("Cash received - yes is clicked");
+			new AndroidActions(driver).createClickAction(200, 1000);
 		
 		
 		
@@ -58,15 +47,8 @@ public class TransactionPage{
 	
 	public void ClickNoButton() {
 		
-		System.out.println("Print Receipt - select No");
-		try {
-			Thread.sleep(5000);
-		} catch (InterruptedException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		new AndroidActions(driver).CreateClickAction(200, 1000);
-		System.out.println("No Button is clicked");
+	
+		new AndroidActions(driver).createClickAction(200, 1000);
 		
 		
 		

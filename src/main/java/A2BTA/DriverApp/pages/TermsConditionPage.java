@@ -31,24 +31,20 @@ public class TermsConditionPage {
     
 	public void clickTCAcceptButton(PointerInput finger) throws InterruptedException
 	{
-		/*System.out.println("Terms and Condition Page");
+		/*
 		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
 		By acceptButton = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/AcceptButton");
 	    WebElement ele = wait.until(ExpectedConditions.visibilityOfElementLocated(acceptButton));
 	    ele.click();*/
-		System.out.println("Terms and Condition Page");
 		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
 		wait.until(ExpectedConditions.attributeContains(driver.findElement(By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView")), "text", "Terms And Conditions"));
-	   	new AndroidActions(driver).CreateClickAction(1678, 1130);
-		System.out.println("Accept Button is clicked");
+	   	new AndroidActions(driver).createClickAction(1678, 1130);
 			
 	}
 	
 	public void clickTCCancelButton()
 	{
-		System.out.println("Terms and Condition Page");
 		WebElement cancelButton = driver.findElement(By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeclineButton"));
 		cancelButton.click();
-		System.out.println("Cancel Button:Clicked");
 	}
 }

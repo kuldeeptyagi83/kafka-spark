@@ -26,7 +26,6 @@ public class DevicesPage {
     
 	public void ClickBackButton()
 	{
-		System.out.println("Devices Page");
 		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
 		By backButton = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/Close_Button_Left");
 		
@@ -35,7 +34,6 @@ public class DevicesPage {
         
         ele.click();
 	  
-	    System.out.println("Back Button: Clicked");
 	    
 	}
 	

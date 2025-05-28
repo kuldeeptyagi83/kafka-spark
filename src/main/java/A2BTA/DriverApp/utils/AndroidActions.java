@@ -50,11 +50,11 @@ public class AndroidActions extends AppiumUtils {
     
     /**
      * Create and perform a click action at specific coordinates
+     *
      * @param offsetX X coordinate
      * @param offsetY Y coordinate
-     * @return Sequence object representing the action
      */
-    public Sequence createClickAction(int offsetX, int offsetY) {
+    public void createClickAction(int offsetX, int offsetY) {
         LOGGER.log(Level.INFO, "Creating click action at coordinates: {0},{1}", new Object[]{offsetX, offsetY});
         Sequence clickSequence = new Sequence(this.finger, 0);
         clickSequence.addAction(this.finger.createPointerMove(Duration.ofMillis(100), Origin.viewport(), offsetX, offsetY));
@@ -63,7 +63,6 @@ public class AndroidActions extends AppiumUtils {
         clickSequence.addAction(this.finger.createPointerUp(MouseButton.LEFT.asArg()));
         
         this.driver.perform(Arrays.asList(clickSequence));
-        return clickSequence;
     }
     
     /**

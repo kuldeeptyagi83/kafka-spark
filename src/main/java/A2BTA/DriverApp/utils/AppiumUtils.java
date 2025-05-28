@@ -3,7 +3,6 @@ package A2BTA.DriverApp.utils;
 import java.io.File;
 import java.io.IOException;
 import java.time.Duration;
-import java.util.HashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -18,9 +17,6 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.FluentWait;
 import org.openqa.selenium.support.ui.Wait;
-
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.appium.java_client.android.AndroidDriver;
 
@@ -73,13 +69,13 @@ public class AppiumUtils {
     
     /**
      * Wait for element to be clickable
+     *
      * @param locator Element locator
-     * @return WebElement when clickable
      */
-    public WebElement waitForElementToBeClickable(By locator) {
+    public void waitForElementToBeClickable(By locator) {
         LOGGER.log(Level.INFO, "Waiting for element to be clickable: {0}", locator);
         try {
-            return wait.until(ExpectedConditions.elementToBeClickable(locator));
+            wait.until(ExpectedConditions.elementToBeClickable(locator));
         } catch (TimeoutException e) {
             LOGGER.log(Level.SEVERE, "Element not clickable within timeout: {0}", locator);
             throw e;
@@ -151,22 +147,7 @@ public class AppiumUtils {
         }
     }
     
-    /**
-     * Load JSON test data from file
-     * @param filePath Path to JSON file
-     * @return HashMap containing the parsed JSON data
-     */
-    public HashMap<String, String> getJsonData(String filePath) {
-        try {
-            String jsonContent = FileUtils.readFileToString(new File(filePath), "UTF-8");
-            ObjectMapper mapper = new ObjectMapper();
-            return mapper.readValue(jsonContent, new TypeReference<HashMap<String, String>>() {});
-        } catch (IOException e) {
-            LOGGER.log(Level.SEVERE, "Failed to parse JSON data from file: " + filePath, e);
-            return new HashMap<>();
-        }
-    }
-    
+
     /**
      * Click on element if it exists
      * @param locator Element locator
@@ -216,6 +197,148 @@ public class AppiumUtils {
             return driver.findElement(locator).isDisplayed();
         } catch (Exception e) {
             return false;
+        }
+    }
+
+
+    /**
+     * Wait for element to be visible
+     * @param element WebElement to wait for
+     * @return WebElement when visible
+     */
+    protected WebElement waitForElement(WebElement element) {
+        try {
+            if (element == null) {
+                LOGGER.log(Level.SEVERE, "Element is null");
+                throw new NoSuchElementException("Element is null");
+            }
+            return wait.until(ExpectedConditions.visibilityOf(element));
+        } catch (NoSuchElementException | StaleElementReferenceException e) {
+            LOGGER.log(Level.SEVERE, "Element not found", e);
+            throw e;
+        }
+    }
+    
+    /**
+     * Wait for element to have specific attribute value
+     * @param element WebElement to wait for
+     * @param attribute Attribute name
+     * @param value Expected attribute value
+     * @return WebElement when condition is met
+     */
+    protected WebElement waitForElementAttributeValue(WebElement element, String attribute, String value) {
+        LOGGER.log(Level.INFO, "Waiting for element to have attribute {0} with value {1}", new Object[]{attribute, value});
+        try {
+            // First ensure element is visible
+            waitForElement(element);
+            // Then wait for the attribute to have the expected value
+            wait.until(driver -> {
+                String attributeValue = element.getAttribute(attribute);
+                return attributeValue != null && attributeValue.contains(value);
+            });
+            return element;
+        } catch (TimeoutException e) {
+            LOGGER.log(Level.SEVERE, "Element attribute condition not met within timeout", e);
+            throw e;
+        }
+    }
+
+    /**
+     * Wait for element to be clickable
+     *
+     * @param element WebElement to wait for
+     */
+    protected void waitForElementToBeClickable(WebElement element) {
+        try {
+            wait.until(ExpectedConditions.elementToBeClickable(element));
+        } catch (NoSuchElementException | StaleElementReferenceException e) {
+            LOGGER.log(Level.SEVERE, "Element not clickable", e);
+            throw e;
+        }
+    }
+
+    /**
+     * Wait for element to be visible by locator
+     * @param locator By locator
+     * @return WebElement when visible
+     */
+    protected WebElement waitForElementByLocator(By locator) {
+        try {
+            return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+        } catch (NoSuchElementException | StaleElementReferenceException e) {
+            LOGGER.log(Level.SEVERE, "Element not found by locator: {0}", locator);
+            throw e;
+        }
+    }
+
+
+    /**
+     * Get element information for logging
+     * @param element WebElement to get info for
+     * @return String with element information
+     */
+    private String getElementInfo(WebElement element) {
+        try {
+            // Try to get useful attributes to identify the element
+            String id = element.getAttribute("resource-id");
+            String text = element.getText();
+            String className = element.getAttribute("class");
+
+            StringBuilder info = new StringBuilder();
+            if (id != null && !id.isEmpty()) {
+                info.append("id='").append(id).append("' ");
+            }
+            if (text != null && !text.isEmpty()) {
+                info.append("text='").append(text).append("' ");
+            }
+            if (className != null && !className.isEmpty()) {
+                info.append("class='").append(className).append("'");
+            }
+
+            return info.length() > 0 ? info.toString() : element.toString();
+        } catch (Exception e) {
+            // If we can't get attributes, return toString
+            return element.toString();
+        }
+    }
+
+    /**
+     * Check if element is displayed
+     * @param element WebElement to check
+     * @return true if element is displayed, false otherwise
+     */
+    protected boolean isElementDisplayed(WebElement element) {
+        try {
+            return element.isDisplayed();
+        } catch (NoSuchElementException | StaleElementReferenceException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Enter text in a field
+     * @param element WebElement to enter text in
+     * @param text Text to enter
+     */
+    protected void enterText(WebElement element, String text) {
+        String elementInfo = getElementInfo(element);
+        LOGGER.log(Level.INFO, "Entering text in {0}: {1}", new Object[]{elementInfo, text});
+
+        try {
+            WebElement visibleElement = waitForElement(element);
+
+            // Log detailed operations at FINE level
+            LOGGER.log(Level.FINE, "Clearing element: {0}", elementInfo);
+            visibleElement.clear();
+
+            LOGGER.log(Level.FINE, "Sending keys to element: {0}", elementInfo);
+            visibleElement.sendKeys(text);
+
+            LOGGER.log(Level.FINE, "Text entered successfully in: {0}", elementInfo);
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Failed to enter text in: {0}", elementInfo);
+            LOGGER.log(Level.FINE, "Text entry failure details", e);
+            throw e;
         }
     }
 }

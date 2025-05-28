@@ -3,6 +3,7 @@ package A2BTA.DriverApp.pages;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import A2BTA.DriverApp.utils.DriverManager;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -16,25 +17,37 @@ import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 /**
  * Page object for the Setup screen
  */
-public class SetupPage extends AndroidActions {
+public class SetupPage extends BasePage {
     private static final Logger LOGGER = Logger.getLogger(SetupPage.class.getName());
     
-    // Element locators
-    private static final By ADMIN_PIN_LOCATOR = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/AdminPINTextView");
-    private static final By URI_LOCATOR = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/ServerAddress_Text");
-    private static final By PORT_LOCATOR = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/Port_Text");
-    private static final By ASSET_ID_LOCATOR = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/AssetId_Text");
-    private static final By CONNECT_BUTTON_LOCATOR = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/UpdateSettingsButton");
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AdminPINTextView")
+    private WebElement adminPinTextView;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/ServerAddress_Text")
+    private WebElement uriText;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Port_Text")
+    private WebElement portText;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AssetId_Text")
+    private WebElement assetIdText;
     
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/UpdateSettingsButton")
     private WebElement connectButton;
     
-    // Configuration manager
-    private ConfigManager config;
+    @FindBy(xpath = "//android.widget.Button[@resource-id=\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/ButtonTextButton\" and @text='CLR']")
+    private WebElement clearButton;
+
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/SetupButton")
+    private WebElement settingButton;
+
     
-    public SetupPage(AndroidDriver driver) {
-        super(driver);
-        PageFactory.initElements(new AppiumFieldDecorator(driver), this);
+    // Configuration manager
+    private final ConfigManager config;
+    
+    public SetupPage() {
+        super();
+        // Page elements are initialized in BasePage constructor
         
         // Initialize configuration manager
         config = ConfigManager.getInstance();
@@ -54,7 +67,7 @@ public class SetupPage extends AndroidActions {
         LOGGER.log(Level.INFO, "Entering admin PIN: {0}", pin);
         
         // Wait until the element is visible
-        waitForElementToBeVisible(ADMIN_PIN_LOCATOR);
+//        waitForElement(adminPinTextView);
         
         // Enter the value of pin
         enterText(pin);
@@ -73,9 +86,9 @@ public class SetupPage extends AndroidActions {
         }
         
         // Wait until the element is visible
-        WebElement element = waitForElementToBeVisible(URI_LOCATOR);
+//        waitForElement(uriText);
         
-        element.click();
+        uriText.click();
         clickClear();
         
         // Enter the URI
@@ -97,9 +110,9 @@ public class SetupPage extends AndroidActions {
         LOGGER.log(Level.INFO, "Entering port: {0}", serverPort);
         
         // Wait until the element is visible
-        WebElement element = waitForElementToBeVisible(PORT_LOCATOR);
+//        waitForElement(portText);
         
-        element.click();
+        portText.click();
         clickClear();
         
         // Enter the port
@@ -121,9 +134,9 @@ public class SetupPage extends AndroidActions {
         LOGGER.log(Level.INFO, "Entering asset ID: {0}", id);
         
         // Wait until the element is visible
-        WebElement element = waitForElementToBeVisible(ASSET_ID_LOCATOR);
+//        waitForElement(assetIdText);
         
-        element.click();
+        assetIdText.click();
         clickClear();
         
         // Enter the asset ID
@@ -136,7 +149,7 @@ public class SetupPage extends AndroidActions {
      */
     public void clickClear() {
         LOGGER.log(Level.INFO, "Clicking clear button");
-        WebElement clearButton = driver.findElement(CLEAR_BUTTON_LOCATOR);
+//        waitForElementToBeClickable(clearButton);
         clearButton.click();
         LOGGER.log(Level.INFO, "Clear button clicked");
     }
@@ -146,9 +159,19 @@ public class SetupPage extends AndroidActions {
      */
     public void clickConnect() {
         LOGGER.log(Level.INFO, "Clicking connect button");
-        WebElement connectButton = waitForElementToBeClickable(CONNECT_BUTTON_LOCATOR);
+//        waitForElementToBeClickable(connectButton);
         connectButton.click();
         LOGGER.log(Level.INFO, "Connect button clicked");
+    }
+
+    /**
+     * Click setting button
+     */
+    public void clickSetting() {
+        LOGGER.log(Level.INFO, "Clicking setting button");
+//        waitForElementToBeClickable(settingButton);
+        settingButton.click();
+        LOGGER.log(Level.INFO, "setting button clicked");
     }
     
     /**
@@ -181,7 +204,7 @@ public class SetupPage extends AndroidActions {
      */
     public boolean isSetupPageDisplayed() {
         try {
-            waitForElementToBeVisible(ADMIN_PIN_LOCATOR);
+            waitForElement(adminPinTextView);
             LOGGER.log(Level.INFO, "Setup page is displayed");
             return true;
         } catch (Exception e) {

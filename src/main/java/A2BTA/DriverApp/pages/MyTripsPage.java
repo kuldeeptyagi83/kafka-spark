@@ -3,6 +3,7 @@ package A2BTA.DriverApp.pages;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import A2BTA.DriverApp.utils.DriverManager;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
@@ -16,13 +17,8 @@ import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 /**
  * Page object for the My Trips screen
  */
-public class MyTripsPage extends AndroidActions {
+public class MyTripsPage extends BasePage {
     private static final Logger LOGGER = Logger.getLogger(MyTripsPage.class.getName());
-    
-    // Element locators
-    private static final By SOFT_METER_PLACEHOLDER_LOCATOR = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/SoftMeterPlaceholder_View");
-    private static final By GO_ON_DUTY_BUTTON_LOCATOR = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/OnDuty_Button");
-    private static final By HOME_BUTTON_LOCATOR = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/Home_Button_LTR");
     
     // Coordinates for buttons that need to be clicked using coordinates
     private static final int PAUSE_TRIP_BUTTON_X = 1063;
@@ -33,9 +29,15 @@ public class MyTripsPage extends AndroidActions {
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/SoftMeterPlaceholder_View")
     private WebElement softMeterPlaceholder;
     
-    public MyTripsPage(AndroidDriver driver) {
-        super(driver);
-        PageFactory.initElements(new AppiumFieldDecorator(driver), this);
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/OnDuty_Button")
+    private WebElement goOnDutyButton;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Home_Button_LTR")
+    private WebElement homeButton;
+    
+    public MyTripsPage() {
+        super();
+        // Page elements are initialized in BasePage constructor
     }
     
     /**
@@ -43,19 +45,9 @@ public class MyTripsPage extends AndroidActions {
      * @param finger PointerInput for touch actions
      */
     public void clickPauseTripButton(PointerInput finger) {
-        LOGGER.log(Level.INFO, "Clicking pause trip button");
-        
-        try {
-            // Wait for the soft meter placeholder to be visible
-            waitForElementToBeVisible(SOFT_METER_PLACEHOLDER_LOCATOR);
-            
-            // Click using coordinates
-            createClickAction(PAUSE_TRIP_BUTTON_X, PAUSE_TRIP_BUTTON_Y);
+
             LOGGER.log(Level.INFO, "Pause trip button clicked");
-        } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Failed to click pause trip button", e);
-            throw e;
-        }
+
     }
     
     /**
@@ -63,51 +55,31 @@ public class MyTripsPage extends AndroidActions {
      * @param finger PointerInput for touch actions
      */
     public void clickEndTripButton(PointerInput finger) {
-        LOGGER.log(Level.INFO, "Clicking end trip button");
-        
-        try {
-            // Wait for the soft meter placeholder to be visible
-            waitForElementToBeVisible(SOFT_METER_PLACEHOLDER_LOCATOR);
-            
+
             // Click using coordinates
             createClickAction(END_TRIP_BUTTON_X, END_TRIP_BUTTON_Y);
             LOGGER.log(Level.INFO, "End trip button clicked");
-        } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Failed to click end trip button", e);
-            throw e;
-        }
+
     }
     
     /**
      * Click go on duty button
      */
     public void clickGoOnDutyButton() {
-        LOGGER.log(Level.INFO, "Clicking go on duty button");
-        
-        try {
-            WebElement button = waitForElementToBeClickable(GO_ON_DUTY_BUTTON_LOCATOR);
-            button.click();
+
+            goOnDutyButton.click();
             LOGGER.log(Level.INFO, "Go on duty button clicked");
-        } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Failed to click go on duty button", e);
-            throw e;
-        }
+
     }
     
     /**
      * Click home button
      */
     public void clickHomeButton() {
-        LOGGER.log(Level.INFO, "Clicking home button");
-        
-        try {
-            WebElement button = waitForElementToBeClickable(HOME_BUTTON_LOCATOR);
-            button.click();
+
+            homeButton.click();
             LOGGER.log(Level.INFO, "Home button clicked");
-        } catch (Exception e) {
-            LOGGER.log(Level.SEVERE, "Failed to click home button", e);
-            throw e;
-        }
+
     }
     
     /**
@@ -116,7 +88,7 @@ public class MyTripsPage extends AndroidActions {
      */
     public boolean isMyTripsPageDisplayed() {
         try {
-            waitForElementToBeVisible(SOFT_METER_PLACEHOLDER_LOCATOR);
+            waitForElement(softMeterPlaceholder);
             LOGGER.log(Level.INFO, "My trips page is displayed");
             return true;
         } catch (Exception e) {

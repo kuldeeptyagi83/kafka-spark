@@ -1,12 +1,15 @@
 package A2BTA.DriverApp.pages;
 
 import java.time.Duration;
+import java.util.Arrays;
 
 import javax.print.attribute.standard.DateTimeAtCompleted;
 
+import A2BTA.DriverApp.utils.DriverManager;
 import org.openqa.selenium.By;
 
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -16,60 +19,32 @@ import io.appium.java_client.android.AndroidDriver;
 
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 
-public class TransactionPage{
+public class TransactionPage extends BasePage {
 	
-	AndroidDriver driver;
+	@FindBy(xpath = "//android.widget.Button[@resource-id=\"au.com.dmg.axispay:id/buttonCash\"]")
+	private WebElement cashButton;
 		
-	public TransactionPage(AndroidDriver driver)
+	public TransactionPage()
 	{
-		this.driver = driver;
-		PageFactory.initElements(new AppiumFieldDecorator(driver), this);
-		
+		// Call the BasePage constructor which will initialize driver, wait, and finger from AndroidActions
+		super();
+		// Page elements are initialized in BasePage constructor
 	}
-    
+	
 	public void ClickCashButton()
 	{
-		System.out.println("Purchase Transaction Page - select cash");
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-		By cashButton = By.xpath("//android.widget.Button[@resource-id=\"au.com.dmg.axispay:id/buttonCash\"]");
-        WebElement ele = wait.until(ExpectedConditions.visibilityOfElementLocated(cashButton));
-        ele.click();
-	  
-	    System.out.println("Cash Button: Clicked");
-	    
+		// Use BasePage methods for waiting and clicking
+		cashButton.click();
 	}
 	
 	public void ClickCashPaymentButton() {
-		
-		
-		System.out.println("Purchase Transaction Page - Cash Received");
-		try {
-			Thread.sleep(10000);
-		} catch (InterruptedException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		new AndroidActions(driver).CreateClickAction(200, 1000);
-		System.out.println("Cash received - yes is clicked");
-		
-		
-		
+		// Use AndroidActions method for creating click actions
+		createClickAction(200, 1000);
 	}
 	
 	public void ClickNoButton() {
-		
-		System.out.println("Print Receipt - select No");
-		try {
-			Thread.sleep(5000);
-		} catch (InterruptedException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		new AndroidActions(driver).CreateClickAction(200, 1000);
-		System.out.println("No Button is clicked");
-		
-		
-		
+		// Use AndroidActions method for creating click actions
+		createClickAction(200, 1000);
 	}
 	
 }

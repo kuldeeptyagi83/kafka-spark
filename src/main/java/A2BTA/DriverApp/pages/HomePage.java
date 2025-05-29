@@ -1,72 +1,121 @@
 package A2BTA.DriverApp.pages;
 
-import java.time.Duration;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
+import A2BTA.DriverApp.utils.DriverManager;
 import org.openqa.selenium.By;
-
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import A2BTA.DriverApp.utils.AndroidActions;
 import io.appium.java_client.android.AndroidDriver;
-
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 
-public class HomePage {
-	
-	AndroidDriver driver;
-		
-	public HomePage(AndroidDriver driver)
-	{
-		this.driver = driver;
-		PageFactory.initElements(new AppiumFieldDecorator(driver), this);
-		
-	}
+/**
+ * Page object for the Home screen
+ */
+public class HomePage extends BasePage {
+    private static final Logger LOGGER = Logger.getLogger(HomePage.class.getName());
     
-	public void ClickLogoffButton()
-	{
-		System.out.println("Home Page");
-		WebElement logoffButton = driver.findElement(By.xpath("//android.widget.Button[@resource-id=\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/LogoffButton_LTR\"]"));
-		logoffButton.click();
-	    System.out.println("Logoff Button: Clicked");
-	}
-	public void ClickConfirmLogoffButton()
-	{
-		System.out.println("Confim Logoff Page");
-		try {
-			Thread.sleep(5000);
-		} catch (InterruptedException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		WebElement confirmLogoffButton = driver.findElement(By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/Button1TextButton"));
-		confirmLogoffButton.click();
-	    System.out.println("Logoff Button: Clicked");
-	}
-	public void ClickStartMeterButton()
-	{
-		System.out.println("Home Page: ClickStartMeterButton");
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-		By startMeterButton = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/StartMeter_Button_LTR");
-		
-		// Wait until the element is visible
-        WebElement ele = wait.until(ExpectedConditions.visibilityOfElementLocated(startMeterButton));
+    @FindBy(xpath = "//android.widget.Button[@resource-id=\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/LogoffButton_LTR\"]")
+    private WebElement logoffButton;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Button1TextButton")
+    private WebElement confirmLogoffButton;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/StartMeter_Button_LTR")
+    private WebElement startMeterButton;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Button1TextButton")
+    private WebElement confirmStartMeterButton;
+    
+    public HomePage() {
+        super();
+        // Page elements are initialized in BasePage constructor
+    }
+    
+    /**
+     * Click logoff button
+     */
+    public void clickLogoffButton() {
+        LOGGER.log(Level.INFO, "Clicking logoff button");
         
-        ele.click();
-	  
-	    System.out.println("Start Meter Button: Clicked");
-	}
-	public void ClickConfirmStartMeterButton(PointerInput finger)
-	{
-		System.out.println("ClickConfirmStartMeterButton");
-		new WebDriverWait(driver, Duration.ofSeconds(10));
-			
-		new AndroidActions(driver).CreateClickAction(1380, 1058);
-		System.out.println("ConfirmStartMeterButton: Clicked");
-	
-		
-	}
+        try {
+            waitForElementToBeClickable(logoffButton);
+            logoffButton.click();
+            LOGGER.log(Level.INFO, "Logoff button clicked");
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Failed to click logoff button", e);
+            throw e;
+        }
+    }
+    
+    /**
+     * Click confirm logoff button
+     */
+    public void clickConfirmLogoffButton() {
+        LOGGER.log(Level.INFO, "Clicking confirm logoff button");
+        
+
+            confirmLogoffButton.click();
+            LOGGER.log(Level.INFO, "Confirm logoff button clicked");
+
+    }
+    
+    /**
+     * Click start meter button
+     */
+    public void clickStartMeterButton() {
+        LOGGER.log(Level.INFO, "Clicking start meter button");
+
+            startMeterButton.click();
+            LOGGER.log(Level.INFO, "Start meter button clicked");
+
+    }
+    
+    /**
+     * Click confirm start meter button
+     * @param finger PointerInput for touch actions
+     */
+    public void clickConfirmStartMeterButton(PointerInput finger) {
+        LOGGER.log(Level.INFO, "Clicking confirm start meter button");
+        
+                    confirmStartMeterButton.click();
+                    LOGGER.log(Level.INFO, "Confirm start meter button clicked directly");
+
+    }
+    
+    /**
+     * Check if home page is displayed
+     * @return true if home page is displayed, false otherwise
+     */
+    public boolean isHomePageDisplayed() {
+        try {
+            waitForElement(startMeterButton);
+            LOGGER.log(Level.INFO, "Home page is displayed");
+            return true;
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Home page is not displayed", e);
+            return false;
+        }
+    }
+
+      
+    /**
+     * Check if home page is displayed
+     * @return true if home page is displayed, false otherwise
+     */
+    public boolean isLogInFailedDisplayed() {
+        try {
+            waitForElement(startMeterButton);
+            LOGGER.log(Level.INFO, "Home page is displayed");
+            return true;
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Home page is not displayed", e);
+            return false;
+        }
+    }
 }

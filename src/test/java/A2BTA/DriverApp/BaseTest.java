@@ -1,122 +1,150 @@
 package A2BTA.DriverApp;
-
-
-import java.io.File;
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
-import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
-import A2BTA.DriverApp.pages.*;
-import io.appium.java_client.service.local.AppiumServiceBuilder;
-import org.openqa.selenium.*;
-import org.openqa.selenium.interactions.PointerInput;
-import org.openqa.selenium.support.ui.WebDriverWait;
-import org.testng.annotations.AfterClass;
-import org.testng.annotations.BeforeClass;
-
-import A2BTA.DriverApp.pages.TermsConditionPage;
 import io.appium.java_client.android.AndroidDriver;
-import io.appium.java_client.android.options.UiAutomator2Options;
-import io.appium.java_client.service.local.AppiumDriverLocalService;
+import io.appium.java_client.pagefactory.AppiumFieldDecorator;
+import org.openqa.selenium.support.PageFactory;
+import org.testng.annotations.AfterClass;
+import org.testng.annotations.AfterMethod;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Listeners;
+import A2BTA.DriverApp.pages.DevicesPage;
+import A2BTA.DriverApp.pages.DisclaimerPage;
+import A2BTA.DriverApp.pages.HomePage;
+import A2BTA.DriverApp.pages.LoginPage;
+import A2BTA.DriverApp.pages.MyTripsPage;
+import A2BTA.DriverApp.pages.SetupPage;
+import A2BTA.DriverApp.pages.TermsConditionPage;
+import A2BTA.DriverApp.pages.TransactionPage;
+import A2BTA.DriverApp.utils.AppiumServerManager;
+import A2BTA.DriverApp.utils.ConfigManager;
+import A2BTA.DriverApp.utils.DriverManager;
 
+/**
+ * Base test class that handles setup and teardown for all tests
+ */
 public class BaseTest {
-    public AndroidDriver driver;
-    public AndroidDriver driver2;
-    public AppiumDriverLocalService service;
-    public WebDriverWait wait;
-    public DisclaimerPage disclaimerPage;
-    public SetupPage setupPage;
-    public TermsConditionPage termsConditionPage;
-    public LoginPage loginPage;
-    public DevicesPage devicePage;
-    public HomePage homePage;
-    public MyTripsPage myTripsPage;
-    public TransactionPage transactionPage;
-    public PointerInput finger;
+    private static final Logger LOGGER = Logger.getLogger(BaseTest.class.getName());
+    
+    // Page objects
+    protected DisclaimerPage disclaimerPage;
+    protected SetupPage setupPage;
+    protected TermsConditionPage termsConditionPage;
+    protected LoginPage loginPage;
+    protected DevicesPage devicePage;
+    protected HomePage homePage;
+    protected MyTripsPage myTripsPage;
+    protected TransactionPage transactionPage;
+    
+    // Configuration
+    protected ConfigManager config;
 
-
+    /**
+     * Setup method that runs before each test class
+     */
     @BeforeClass
-    public void ConfigTest() throws MalformedURLException, URISyntaxException, InterruptedException {
+    public void configureApp() throws MalformedURLException, URISyntaxException, InterruptedException {
+        LOGGER.log(Level.INFO, "Setting up test environment");
+        
+        // Initialize configuration
+        config = ConfigManager.getInstance();
+        
+        // Start Appium server
+        startAppiumServer();
 
-        service = new AppiumServiceBuilder().withAppiumJS(new File("C:\\Users\\kuldeep.tyagi\\AppData\\Roaming\\npm\\node_modules\\appium\\build\\lib\\main.js"))
-                .withIPAddress("127.0.0.1").usingPort(4723)
-                .withArgument(() -> "--session-override").build();
-        service.start();
+        // Initialize driver
+        initializeDriver();
 
-        UiAutomator2Options options = new UiAutomator2Options();
-        options.setPlatformName("Android");
-        options.setPlatformVersion("13");
-//		options.setDeviceName("samsung SM-T575");
-//		options.setAppPackage("mtdata_taxi_tablet.mtdata_taxi_tablet");
-//		options.setAppActivity("crc64ac03c840c2735c0d.SplashScreen");
-        options.setDeviceName("Samsung Tab Active3");
-        options.setAppPackage("mtdata_taxi_tablet.mtdata_taxi_tablet");
-        options.setAppActivity("crc643ff5b1a2c1d37782.MainActivity");
-        options.setAutomationName("UiAutomator2");
-        options.setCapability("noReset", false); // Clear app data
-        options.setCapability("fullReset", false); // Avoid reinstalling the app
-        options.setCapability("autoGrantPermissions", true); // Automatically grant app permissions
-
-        driver = new AndroidDriver(service.getUrl(), options);
-        disclaimerPage = new DisclaimerPage(driver);
-        setupPage = new SetupPage(driver);
-        termsConditionPage = new TermsConditionPage(driver);
-        loginPage = new LoginPage(driver);
-        devicePage = new DevicesPage(driver);
-        homePage = new HomePage(driver);
-        myTripsPage = new MyTripsPage(driver);
-
-//        driver.terminateApp("mtdata_taxi_tablet.mtdata_taxi_tablet");
-//        driver.activateApp("mtdata_taxi_tablet.mtdata_taxi_tablet");
-
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-        clickElementIfPresent(By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/SetupButton"));
-
-        setupPage.EnterAdminPin("445566");
-        setupPage.EnterURI("auv-tcs-001.13cabs.com.au");
-        setupPage.EnterPort("13162");
-        setupPage.EnterAssetId("28041911");
-        setupPage.ClickConnect();
-        disclaimerPage.clickAcceptButton(finger);
-//        mtdata_taxi_tablet.mtdata_taxi_tablet:id/AcceptButton
-//        mtdata_taxi_tablet.mtdata_taxi_tablet:id/AcceptButton
-//        mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView - > Disclaimer
-//        mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView - > Terms And Conditions
-        clickElementIfPresent(By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView"));
+        // Setup app for testing
+        setupApp();
     }
 
+    /**
+     * Launch app before each test method
+     */
+    @BeforeMethod
+    public void setUpClean() {
+        LOGGER.log(Level.INFO, "Terminating and launching app ...");
+        String appPackage = config.getProperty("app.package");
+
+        DriverManager.getDriver().executeScript("mobile: terminateApp", Map.of("appId", appPackage));
+        DriverManager.getDriver().executeScript("mobile: activateApp", Map.of("appId", appPackage));
+        LOGGER.log(Level.INFO, "Terminated and launched app...");
+    }
+    
+    /**
+     * Start Appium server
+     */
+    private void startAppiumServer() {
+        String appiumJsPath = config.getProperty("appium.js.path");
+        String serverIp = config.getProperty("appium.server.ip");
+        int serverPort = config.getIntProperty("appium.server.port", 4723);
+        // Use String.format to avoid comma in the port number
+        LOGGER.log(Level.INFO, "Starting Appium server at " + serverIp + ":" + serverPort);
+        AppiumServerManager.startServer(appiumJsPath, serverIp, serverPort);
+        LOGGER.log(Level.INFO, "Appium server started successfully");
+    }
+    
+    /**
+     * Initialize Android driver
+     */
+    private void initializeDriver() throws MalformedURLException {
+        LOGGER.log(Level.INFO, "Initializing Android driver");
+        String platformName = config.getProperty("device.platform");
+        String deviceName = config.getProperty("device.name");
+        String platformVersion = config.getProperty("device.version");
+        String appPackage = config.getProperty("app.package");
+        String appActivity = config.getProperty("app.activity");
+        DriverManager.initializeDriver(platformName, deviceName, platformVersion, appPackage, appActivity);
+        LOGGER.log(Level.INFO, "Android driver initialized successfully");
+    }
+    
+
+    /**
+     * Setup app for testing
+     */
+    private void setupApp() {
+        LOGGER.log(Level.INFO, "Setting up app for testing");
+        
+        // Initialize page objects
+        setupPage = new SetupPage();
+        disclaimerPage = new DisclaimerPage();
+        termsConditionPage = new TermsConditionPage();
+        loginPage = new LoginPage();
+        devicePage = new DevicesPage();
+        homePage = new HomePage();
+        myTripsPage = new MyTripsPage();
+        transactionPage = new TransactionPage();
+        
+        LOGGER.log(Level.INFO, "Page objects initialized successfully");
+        
+        // Click setup button if present
+        setupPage.clickSetting();
+        
+        // Setup with default values from config.properties
+        setupPage.setupWithDefaultValues();
+        // Accept disclaimer
+        disclaimerPage.clickAcceptButton();
+        LOGGER.log(Level.INFO, "App setup completed successfully");
+    }
+
+    /**
+     * Teardown method that runs after each test class
+     */
     @AfterClass
-    public void TearDown() {
-        driver.quit();
+    public void tearDown() {
+        LOGGER.log(Level.INFO, "Tearing down test environment");
+        // Quit the driver
+        DriverManager.quitDriver();
+        LOGGER.log(Level.INFO, "Driver quit successfully");
+        // Stop the Appium server
+        AppiumServerManager.stopServer();
+        LOGGER.log(Level.INFO, "Appium server stopped successfully");
     }
-
-
-    public void clickElementIfPresent(By locator) {
-        if (isElementPresent(locator)) {
-            WebElement element = driver.findElement(locator);
-            element.click();
-        } else {
-            System.out.println("Element with locator: " + locator + " not found.");
-        }
-    }
-
-    private boolean isElementPresent(By locator) {
-        try {
-            driver.findElement(locator);
-            return true;
-        } catch (WebDriverException e) {
-            return false;
-        }
-    }
-
-    public void enterTExt(String text)
-    {
-        String strButtonIdentifier = ".//android.widget.Button[@text='@BUTTON@']";
-        char[] textEntered = text.toCharArray();
-        for (char c : textEntered)
-        {
-            driver.findElement(By.xpath(strButtonIdentifier.replace("@BUTTON@", Character.toString(c)))).click();
-        }
-    }
-
 }

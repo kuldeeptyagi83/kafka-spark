@@ -1,118 +1,215 @@
 package A2BTA.DriverApp.pages;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
-import java.time.Duration;
-
+import A2BTA.DriverApp.utils.DriverManager;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import A2BTA.DriverApp.utils.AndroidActions;
+import A2BTA.DriverApp.utils.ConfigManager;
 import io.appium.java_client.android.AndroidDriver;
-
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 
-public class SetupPage extends AndroidActions {
-	
-	AndroidDriver driver;
+/**
+ * Page object for the Setup screen
+ */
+public class SetupPage extends BasePage {
+    private static final Logger LOGGER = Logger.getLogger(SetupPage.class.getName());
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AdminPINTextView")
+    private WebElement adminPinTextView;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/ServerAddress_Text")
+    private WebElement uriText;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Port_Text")
+    private WebElement portText;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AssetId_Text")
+    private WebElement assetIdText;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/UpdateSettingsButton")
+    private WebElement connectButton;
+    
+    @FindBy(xpath = "//android.widget.Button[@resource-id=\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/ButtonTextButton\" and @text='CLR']")
+    private WebElement clearButton;
 
-	public SetupPage(AndroidDriver driver)
-	{
-		super(driver);
-		this.driver = driver;
-		PageFactory.initElements(new AppiumFieldDecorator(driver), this);
-	
-	}  
-	
-	public void EnterAdminPin(String adminPin)
-	{
-		System.out.println("Enter Admin Pin");
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/SetupButton")
+    private WebElement settingButton;
 
-		By aeAdminPin = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/AdminPINTextView");
-		
-		// Wait until the element is visible
-        wait.until(ExpectedConditions.visibilityOfElementLocated(aeAdminPin));
-  
-        // Enter the value of pin
-        Enter(adminPin);
-		System.out.println("Admin Pin is Entered: "+adminPin);
-	}
-	
-	public void EnterURI(String strUri)
-	{
-		System.out.println("Enter URI");
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-		
-		//Define the locator for the element
-		By aeUri = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/ServerAddress_Text");
-		
-		// Wait until the element is visible
-        WebElement ele = wait.until(ExpectedConditions.visibilityOfElementLocated(aeUri));
+    
+    // Configuration manager
+    private final ConfigManager config;
+    
+    public SetupPage() {
+        super();
+        // Page elements are initialized in BasePage constructor
         
-        ele.click();
-        ClickClear();
+        // Initialize configuration manager
+        config = ConfigManager.getInstance();
+    }
+    
+    /**
+     * Enter admin PIN
+     * @param adminPin PIN to enter (optional, reads from config if null)
+     */
+    public void enterAdminPin(String adminPin) {
+        String pin = adminPin;
         
-        // Enter the value of URI
-        Enter(strUri);
-		System.out.println("URI is Entered: "+strUri );
-	}
-	
-	public void EnterPort(String port)
-	{
-		System.out.println("Enter Port");
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-		
-		//Define the locator for the element
-		By aePort = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/Port_Text");
-		
-		// Wait until the element is visible
-        WebElement ele = wait.until(ExpectedConditions.visibilityOfElementLocated(aePort));
+        if (pin == null) {
+            pin = config.getProperty("default.admin.pin", "445566");
+        }
         
-        ele.click();
-        ClickClear();
+        LOGGER.log(Level.INFO, "Entering admin PIN: {0}", pin);
+        
+        // Wait until the element is visible
+//        waitForElement(adminPinTextView);
         
         // Enter the value of pin
-        Enter(port);
-		System.out.println("Port is Entered: "+port);
-	}
-	public void EnterAssetId(String assetId)
-	{
-		System.out.println("Enter Asset Id");
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-		
-		//Define the locator for the element
-		By aeAssetId = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/AssetId_Text");
-		
-		// Wait until the element is visible
-        WebElement ele = wait.until(ExpectedConditions.visibilityOfElementLocated(aeAssetId));
+        enterText(pin);
+        LOGGER.log(Level.INFO, "Admin PIN entered successfully");
+    }
+    
+    /**
+     * Enter URI
+     * @param uri URI to enter (optional, reads from config if null)
+     */
+    public void enterURI(String uri) {
+        String serverUri = uri;
         
-        ele.click();
-        ClickClear();
+        if (serverUri == null) {
+            serverUri = config.getProperty("setup.uri", "auv-tcs-001.13cabs.com.au");
+        }
         
-        // Enter the value of pin
-        Enter(assetId);
-		System.out.println("Asset Id is Entered: " +assetId);
-	}
-	
-	
-	public void ClickClear()
-	{
-		System.out.println("SoftKeyboardPage: Click Clear");
-		//Define the locator for the element
-		WebElement aeClear =  driver.findElement(By.xpath("//android.widget.Button[@resource-id=\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/ButtonTextButton\" and @text='CLR']"));
-		aeClear.click();
-	    System.out.println("Clear: Clicked");
-	}
-	public void ClickConnect()
-	{
-		System.out.println("SetupPage: Connect Button");
-		//Define the locator for the element
-		WebElement aeConnectButton =  driver.findElement(By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/UpdateSettingsButton"));
-		aeConnectButton.click();
-	    System.out.println("Connect: Clicked");
-	}
-	
+        // Wait until the element is visible
+//        waitForElement(uriText);
+        
+        uriText.click();
+        clickClear();
+        
+        // Enter the URI
+        enterText(serverUri);
+        LOGGER.log(Level.INFO, "URI entered successfully");
+    }
+    
+    /**
+     * Enter port
+     * @param port Port to enter (optional, reads from config if null)
+     */
+    public void enterPort(String port) {
+        String serverPort = port;
+        
+        if (serverPort == null) {
+            serverPort = config.getProperty("setup.port", "13162");
+        }
+        
+        LOGGER.log(Level.INFO, "Entering port: {0}", serverPort);
+        
+        // Wait until the element is visible
+//        waitForElement(portText);
+        
+        portText.click();
+        clickClear();
+        
+        // Enter the port
+        enterText(serverPort);
+        LOGGER.log(Level.INFO, "Port entered successfully");
+    }
+    
+    /**
+     * Enter asset ID
+     * @param assetId Asset ID to enter (optional, reads from config if null)
+     */
+    public void enterAssetId(String assetId) {
+        String id = assetId;
+        
+        if (id == null) {
+            id = config.getProperty("setup.asset.id", "28041911");
+        }
+        
+        LOGGER.log(Level.INFO, "Entering asset ID: {0}", id);
+        
+        // Wait until the element is visible
+//        waitForElement(assetIdText);
+        
+        assetIdText.click();
+        clickClear();
+        
+        // Enter the asset ID
+        enterText(id);
+        LOGGER.log(Level.INFO, "Asset ID entered successfully");
+    }
+    
+    /**
+     * Click clear button
+     */
+    public void clickClear() {
+        LOGGER.log(Level.INFO, "Clicking clear button");
+//        waitForElementToBeClickable(clearButton);
+        clearButton.click();
+        LOGGER.log(Level.INFO, "Clear button clicked");
+    }
+    
+    /**
+     * Click connect button
+     */
+    public void clickConnect() {
+        LOGGER.log(Level.INFO, "Clicking connect button");
+//        waitForElementToBeClickable(connectButton);
+        connectButton.click();
+        LOGGER.log(Level.INFO, "Connect button clicked");
+    }
+
+    /**
+     * Click setting button
+     */
+    public void clickSetting() {
+        LOGGER.log(Level.INFO, "Clicking setting button");
+//        waitForElementToBeClickable(settingButton);
+        settingButton.click();
+        LOGGER.log(Level.INFO, "setting button clicked");
+    }
+    
+    /**
+     * Setup with default values from config.properties
+     */
+    public void setupWithDefaultValues() {
+        LOGGER.log(Level.INFO, "Setting up with default values from config.properties");
+        
+        // Enter admin PIN
+        enterAdminPin(null);
+        
+        // Enter URI
+        enterURI(null);
+        
+        // Enter port
+        enterPort(null);
+        
+        // Enter asset ID
+        enterAssetId(null);
+        
+        // Click connect
+        clickConnect();
+        
+        LOGGER.log(Level.INFO, "Setup completed with default values");
+    }
+    
+    /**
+     * Check if setup page is displayed
+     * @return true if setup page is displayed, false otherwise
+     */
+    public boolean isSetupPageDisplayed() {
+        try {
+            waitForElement(adminPinTextView);
+            LOGGER.log(Level.INFO, "Setup page is displayed");
+            return true;
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Setup page is not displayed", e);
+            return false;
+        }
+    }
 }

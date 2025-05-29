@@ -2,10 +2,12 @@ package A2BTA.DriverApp.pages;
 
 import java.time.Duration;
 
+import A2BTA.DriverApp.utils.DriverManager;
 import org.openqa.selenium.By;
 
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -15,40 +17,30 @@ import io.appium.java_client.android.AndroidDriver;
 
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 
-public class TermsConditionPage {
+public class TermsConditionPage extends BasePage {
 	
-	AndroidDriver driver;
+	@FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView")
+	private WebElement titleTextView;
 	
-	WebElement cancelButton;
-
+	@FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AcceptButton")
+	private WebElement acceptButton;
 	
-	public TermsConditionPage(AndroidDriver driver)
+	@FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeclineButton")
+	private WebElement cancelButton;
+	
+	public TermsConditionPage()
 	{
-		this.driver = driver;
-		PageFactory.initElements(new AppiumFieldDecorator(driver), this);
-		
+		super();
+		// Page elements are initialized in BasePage constructor
 	}
     
-	public void clickTCAcceptButton(PointerInput finger) throws InterruptedException
+	public void clickTCAcceptButton() throws InterruptedException
 	{
-		/*System.out.println("Terms and Condition Page");
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-		By acceptButton = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/AcceptButton");
-	    WebElement ele = wait.until(ExpectedConditions.visibilityOfElementLocated(acceptButton));
-	    ele.click();*/
-		System.out.println("Terms and Condition Page");
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
-		wait.until(ExpectedConditions.attributeContains(driver.findElement(By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView")), "text", "Terms And Conditions"));
-	   	new AndroidActions(driver).CreateClickAction(1678, 1130);
-		System.out.println("Accept Button is clicked");
-			
+	acceptButton.click();
 	}
 	
 	public void clickTCCancelButton()
 	{
-		System.out.println("Terms and Condition Page");
-		WebElement cancelButton = driver.findElement(By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeclineButton"));
 		cancelButton.click();
-		System.out.println("Cancel Button:Clicked");
 	}
 }

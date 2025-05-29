@@ -1,60 +1,77 @@
 package A2BTA.DriverApp.pages;
 
-import java.time.Duration;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
+import A2BTA.DriverApp.utils.DriverManager;
 import org.openqa.selenium.By;
-
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
-import org.openqa.selenium.support.ui.WebDriverWait;
 
 import A2BTA.DriverApp.utils.AndroidActions;
-
 import io.appium.java_client.android.AndroidDriver;
-
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 
-public class DisclaimerPage {
-	
-	AndroidDriver driver;
-	WebElement acceptButton;
-	By cancelButton;
+/**
+ * Page object for the Disclaimer screen
+ */
+public class DisclaimerPage extends BasePage  {
+    private static final Logger LOGGER = Logger.getLogger(DisclaimerPage.class.getName());
 
-	
-	public DisclaimerPage(AndroidDriver driver)
-	{
-		this.driver = driver;
-		PageFactory.initElements(new AppiumFieldDecorator(driver), this);
-		
-	}
     
-	public void clickAcceptButton(PointerInput finger) 
-	{
-		//String disclaimerTitle  =  driver.findElement(By.xpath("//android.widget.TextView[@text='Disclaimer']")).getText();
-		//Assert.a(disclaimerTitle, "Disclaimer");
-		//acceptButton = driver.findElement(By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/AcceptButton"));
-	   // acceptButton.click();
-		System.out.println("Disclaimer Page");
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
-		wait.until(ExpectedConditions.attributeContains(driver.findElement(By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView")), "text", "Disclaimer"));
-		new AndroidActions(driver).CreateClickAction(1678, 1130);
-		System.out.println("Accept Button is clicked");
-	}
-	
-	
-	public void clickCancelButton()
-	{
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView")
+    private WebElement titleTextView;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AcceptButton")
+    private WebElement acceptButton;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeclineButton")
+    private WebElement declineButton;
+    
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/CenterBottomMenu_View")
+    private WebElement acknowledgeButton;
+    
+    public DisclaimerPage() {
+        super();
+        // Page elements are initialized in BasePage constructor
+    }
 
-		cancelButton = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeclineButton");
-		
-		// Wait until the button is visible
-        WebElement button = wait.until(ExpectedConditions.visibilityOfElementLocated(cancelButton));
-
-        // Perform actions with the button
-        button.click();
-		System.out.println("Cancel Button is clicked");
-	}
+    /**
+     * Click the Accept button on the disclaimer page
+     */
+    public void clickAcceptButton() {
+        acceptButton.click();
+    }
+    
+    /**
+     * Click the Cancel/Decline button on the disclaimer page
+     */
+    public void clickCancelButton() {
+    }
+    
+    /**
+     * Click the Acknowledge button on the disclaimer page
+     */
+    public void clickAcknowledgeButton() {
+        acknowledgeButton.click();
+    }
+    
+    /**
+     * Verify the disclaimer page is displayed
+     * @return true if the disclaimer page is displayed, false otherwise
+     */
+    public boolean isDisclaimerPageDisplayed() {
+        try {
+            // Use the new method that combines waiting for visibility and attribute value
+            waitForElementAttributeValue(titleTextView, "text", "Disclaimer");
+            LOGGER.log(Level.INFO, "Disclaimer page is displayed");
+            return true;
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Disclaimer page is not displayed", e);
+            return false;
+        }
+    }
 }

@@ -2,9 +2,12 @@ package A2BTA.DriverApp.pages;
 
 import java.time.Duration;
 
+import A2BTA.DriverApp.utils.AndroidActions;
+import A2BTA.DriverApp.utils.DriverManager;
 import org.openqa.selenium.By;
 
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -13,30 +16,23 @@ import io.appium.java_client.android.AndroidDriver;
 
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 
-public class DevicesPage {
+public class DevicesPage extends BasePage {
 	
-	AndroidDriver driver;
+	@FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Close_Button_Left")
+	private WebElement backButton;
 		
-	public DevicesPage(AndroidDriver driver)
+	public DevicesPage()
 	{
-		this.driver = driver;
-		PageFactory.initElements(new AppiumFieldDecorator(driver), this);
-		
+		// Call the BasePage constructor which will initialize driver, wait, and finger from AndroidActions
+		super();
+		// Page elements are initialized in BasePage constructor
 	}
     
 	public void ClickBackButton()
 	{
-		System.out.println("Devices Page");
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-		By backButton = By.id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/Close_Button_Left");
-		
-		// Wait until the element is visible
-        WebElement ele = wait.until(ExpectedConditions.visibilityOfElementLocated(backButton));
-        
-        ele.click();
-	  
-	    System.out.println("Back Button: Clicked");
-	    
+		// Use BasePage methods for waiting and clicking
+		waitForElement(backButton);
+		backButton.click();
 	}
 	
 }

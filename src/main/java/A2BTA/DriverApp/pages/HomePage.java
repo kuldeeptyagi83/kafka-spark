@@ -103,19 +103,4 @@ public class HomePage extends BasePage {
         }
     }
 
-      
-    /**
-     * Check if home page is displayed
-     * @return true if home page is displayed, false otherwise
-     */
-    public boolean isLogInFailedDisplayed() {
-        try {
-            waitForElement(startMeterButton);
-            LOGGER.log(Level.INFO, "Home page is displayed");
-            return true;
-        } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Home page is not displayed", e);
-            return false;
-        }
-    }
 }

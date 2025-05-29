@@ -41,6 +41,11 @@ public class SetupPage extends BasePage {
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/SetupButton")
     private WebElement settingButton;
 
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView")
+    private WebElement title;
+
+
+
     
     // Configuration manager
     private final ConfigManager config;
@@ -204,7 +209,7 @@ public class SetupPage extends BasePage {
      */
     public boolean isSetupPageDisplayed() {
         try {
-            waitForElement(adminPinTextView);
+            waitForElement(title);
             LOGGER.log(Level.INFO, "Setup page is displayed");
             return true;
         } catch (Exception e) {

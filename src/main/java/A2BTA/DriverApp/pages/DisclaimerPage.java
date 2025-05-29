@@ -29,7 +29,7 @@ public class DisclaimerPage extends BasePage  {
     private WebElement acceptButton;
     
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeclineButton")
-    private WebElement declineButton;
+    private WebElement cancelButton;
     
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/CenterBottomMenu_View")
     private WebElement acknowledgeButton;
@@ -50,6 +50,7 @@ public class DisclaimerPage extends BasePage  {
      * Click the Cancel/Decline button on the disclaimer page
      */
     public void clickCancelButton() {
+        cancelButton.click();
     }
     
     /**

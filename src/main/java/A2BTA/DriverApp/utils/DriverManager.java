@@ -9,7 +9,8 @@ import io.appium.java_client.android.options.UiAutomator2Options;
  * Centralized driver management class using ThreadLocal for thread safety
  */
 public class DriverManager {
-    private static ThreadLocal<AndroidDriver> driver = new ThreadLocal<>();
+    private static final ThreadLocal<AndroidDriver> driver = new ThreadLocal<>();
+    private static final ConfigManager config = ConfigManager.getInstance();
     
     /**
      * Get the driver instance for the current thread
@@ -35,7 +36,7 @@ public class DriverManager {
      * @param appPackage Application package
      * @param appActivity Application activity
      */
-    public static void initializeDriver(String platformName, String deviceName, String platformVersion, 
+    public static void initializeAndroidDriver(String platformName, String deviceName, String platformVersion,
                                         String appPackage, String appActivity) {
         UiAutomator2Options options = new UiAutomator2Options();
         options.setPlatformName(platformName);
@@ -44,12 +45,15 @@ public class DriverManager {
         options.setAppPackage(appPackage);
         options.setAppActivity(appActivity);
         options.setAutomationName("UiAutomator2");
-        options.setCapability("noReset", false);
-        options.setCapability("fullReset", false);
+        options.setCapability("noReset", false);  // Don't clear the app data, such as its cache
+        options.setCapability("fullReset", false);  // Uninstall and reinstall the newer version of app
         options.setCapability("autoGrantPermissions", true);
         
         setDriver(new AndroidDriver(AppiumServerManager.getServiceUrl(), options));
-        getDriver().manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+        
+        // Read implicit wait value from config.properties
+        int implicitWaitSeconds = config.getIntProperty("test.implicit.wait", 10);
+        getDriver().manage().timeouts().implicitlyWait(Duration.ofSeconds(implicitWaitSeconds));
     }
     
     /**

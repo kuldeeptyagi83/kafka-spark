@@ -5,30 +5,63 @@ import java.net.URISyntaxException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import A2BTA.DriverApp.pages.TermsConditionPage;
+import A2BTA.DriverApp.utils.AppiumUtils;
+import A2BTA.DriverApp.utils.ConfigManager;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import A2BTA.DriverApp.pages.HomePage;
 import A2BTA.DriverApp.pages.MyTripsPage;
 
+import static org.testng.Assert.assertFalse;
+import static org.testng.Assert.assertTrue;
+
 /**
  * Test class for trip-related functionality
  */
 public class SmokeTests extends BaseTest {
     private static final Logger LOGGER = Logger.getLogger(SmokeTests.class.getName());
+    private static final ConfigManager coonfig= ConfigManager.getInstance();
+
+    @Test(description = "verify the app is running in the foreground, not in the background")
+    public void verifyAppIsNotInBackground()  {
+
+        AppiumUtils.checkAppIsNotInBackground(config.getProperty("app.package"));
+
+    }
+
+    @Test(description = "Cancel on disclaimer screen navigate back to setup screen")
+    public void clickCancelOnDisclaimer()  {
+
+        disclaimerPage.clickCancelButton();
+
+        assertTrue(setupPage.isSetupPageDisplayed(),"Setup page should be displayed");
+    }
+
+    @Test(description = "Accept on disclaimer screen navigate to T&A screen")
+    public void clickAcceptOnDisclaimer()  {
+
+        disclaimerPage.clickAcceptButton();
+
+        assertTrue(termsConditionPage.isTermsAndConditionPageDisplayed(),"Terms and Condition page should be displayed");
+    }
 
     @Test(description = "Verify login functionality with valid credentials")
     public void loginWithValidCredentials()  {
 
         // Accept disclaimer
         disclaimerPage.clickAcceptButton();
-        
+
+        // Accept T&A
+        termsConditionPage.clickAcceptButton();
+
         // Login with default credentials from config.properties
         // Using method chaining and fluent interface
         HomePage homePage = loginPage.loginWithDefaultCredentials();
 
         // Verify home page is displayed
-        Assert.assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
+        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
     }
 
     @Test(description = "Verify login functionality with Invalid credentials")
@@ -36,13 +69,16 @@ public class SmokeTests extends BaseTest {
 
         // Accept disclaimer
         disclaimerPage.clickAcceptButton();
-        
+
+        // Accept T&A
+        termsConditionPage.clickAcceptButton();
+
         // Login with invalid credentials
         // The login method returns HomePage, but in this case it should fail
         loginPage.login("123", "456");
 
         // Verify home page is not displayed
-        Assert.assertFalse(homePage.isHomePageDisplayed(), "Home page should not be displayed after Invalid login");
+        assertTrue(loginPage.isLoginFailedDisplayed(), "Login Failed screen should be displayed");
     }
 
     @Test(description = "Verify cancel on login screen navigate back to disclaimer or T&C page")
@@ -50,13 +86,16 @@ public class SmokeTests extends BaseTest {
 
         // Accept disclaimer
         disclaimerPage.clickAcceptButton();
-        
+
+        // Accept T&A
+        termsConditionPage.clickAcceptButton();
+
         // Click cancel button on login page
         // Using method chaining and fluent interface
-        disclaimerPage = loginPage.clickCancelButton();
+      loginPage.clickCancelButton();
 
         // Verify disclaimer page is displayed
-        Assert.assertTrue(disclaimerPage.isDisclaimerPageDisplayed(), "Disclaimer page should be displayed after clicking cancel");
+        assertTrue(termsConditionPage.isTermsAndConditionPageDisplayed(), "Terms and condition page should be displayed after clicking cancel on login");
     }
 
     /**
@@ -69,12 +108,12 @@ public class SmokeTests extends BaseTest {
 //        LOGGER.log(Level.INFO, "Step 1: Login to application");
 //        disclaimerPage.clickAcceptButton();
 //        HomePage homePage = loginPage.loginWithDefaultCredentials();
-//        Assert.assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
+//        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
 //
 //        // Step 2: Start meter
 //        LOGGER.log(Level.INFO, "Step 2: Starting meter");
 //        homePage.clickStartMeterButton();
-//        Assert.assertTrue(myTripsPage.isMyTripsPageDisplayed(), "My trips page should be displayed after starting meter");
+//        assertTrue(myTripsPage.isMyTripsPageDisplayed(), "My trips page should be displayed after starting meter");
 //
 //        // Step 3: Pause trip
 //        LOGGER.log(Level.INFO, "Step 3: Pausing trip");
@@ -83,13 +122,13 @@ public class SmokeTests extends BaseTest {
 //        // Step 4: End trip
 //        LOGGER.log(Level.INFO, "Step 4: Ending trip");
 //         myTripsPage.clickEndTripButton();
-//        Assert.assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after ending trip");
+//        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after ending trip");
 //
 //        // Step 5: Logoff
 //        LOGGER.log(Level.INFO, "Step 5: Logging off");
 //        homePage.clickLogoffButton();
 //        homePage.clickConfirmLogoffButton();
-//        Assert.assertTrue(loginPage.isLoginPageDisplayed(), "Login page should be displayed after logoff");
+//        assertTrue(loginPage.isLoginPageDisplayed(), "Login page should be displayed after logoff");
 //
 //    }
 }

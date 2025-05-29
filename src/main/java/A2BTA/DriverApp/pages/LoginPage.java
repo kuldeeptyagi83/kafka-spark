@@ -5,6 +5,7 @@ import java.util.logging.Logger;
 
 import A2BTA.DriverApp.utils.AndroidActions;
 import A2BTA.DriverApp.utils.DriverManager;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 
@@ -28,6 +29,16 @@ public class LoginPage extends BasePage {
 
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/CancelButton")
     private WebElement cancelButton;
+    
+    // Login Failed screen elements
+    @FindBy(xpath = "//android.widget.TextView[contains(@text, 'Login Failed')]")
+    private WebElement loginFailedText;
+    
+    @FindBy(xpath = "//android.widget.TextView[contains(@text, 'No Driver Number')]")
+    private WebElement noDriverNumberText;
+    
+    @FindBy(xpath = "//android.widget.Button[contains(@text, 'Acknowledge')]")
+    private WebElement acknowledgeButton;
 
     // Configuration manager
     private ConfigManager config;
@@ -88,10 +99,9 @@ public class LoginPage extends BasePage {
      *
      * @return DisclaimerPage instance (navigation)
      */
-    public DisclaimerPage clickCancelButton() {
+    public void clickCancelButton() {
         cancelButton.click();
         LOGGER.log(Level.INFO, "Cancel button clicked successfully");
-        return new DisclaimerPage();
     }
 
     /**
@@ -155,6 +165,103 @@ public class LoginPage extends BasePage {
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "Login page is not displayed", e);
             return false;
+        }
+    }
+    
+    /**
+     * Check if login failed screen is displayed
+     *
+     * @return true if login failed screen is displayed, false otherwise
+     */
+    public boolean isLoginFailedDisplayed() {
+        try {
+            // Try different approaches to find the login failed text
+            // 1. Using the loginFailedText element
+            if (isElementDisplayed(loginFailedText)) {
+                LOGGER.log(Level.INFO, "Login failed screen is displayed (found by loginFailedText)");
+                return true;
+            }
+            
+            // 2. Using XPath directly
+            try {
+                boolean isDisplayed = isElementDisplayed(By.xpath("//android.widget.TextView[@text='Login Failed']"));
+                if (isDisplayed) {
+                    LOGGER.log(Level.INFO, "Login failed screen is displayed (found by direct XPath)");
+                    return true;
+                }
+            } catch (Exception e) {
+                LOGGER.log(Level.FINE, "Could not find Login Failed text using direct XPath", e);
+            }
+            
+            // 3. Using contains for partial text match
+            try {
+                boolean isDisplayed = isElementDisplayed(By.xpath("//android.widget.TextView[contains(@text, 'Login')]"));
+                if (isDisplayed) {
+                    LOGGER.log(Level.INFO, "Login failed screen is displayed (found by partial text match)");
+                    return true;
+                }
+            } catch (Exception e) {
+                LOGGER.log(Level.FINE, "Could not find Login Failed text using partial match", e);
+            }
+            
+            // 4. Check for the Acknowledge button
+            if (isElementDisplayed(acknowledgeButton)) {
+                LOGGER.log(Level.INFO, "Login failed screen is displayed (found by acknowledgeButton)");
+                return true;
+            }
+            
+            LOGGER.log(Level.WARNING, "Login failed screen is not displayed");
+            return false;
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Error checking if login failed screen is displayed", e);
+            return false;
+        }
+    }
+    
+    /**
+     * Click the acknowledge button on the login failed screen
+     */
+    public void clickAcknowledgeButton() {
+        try {
+            LOGGER.log(Level.INFO, "Clicking acknowledge button");
+            
+            // Try different approaches to find and click the acknowledge button
+            // 1. Using the acknowledgeButton element
+            if (isElementDisplayed(acknowledgeButton)) {
+                acknowledgeButton.click();
+                LOGGER.log(Level.INFO, "Acknowledge button clicked (using element)");
+                return;
+            }
+            
+            // 2. Using XPath directly
+            try {
+                WebElement button = driver.findElement(By.xpath("//android.widget.Button[@text='Acknowledge']"));
+                button.click();
+                LOGGER.log(Level.INFO, "Acknowledge button clicked (using direct XPath)");
+                return;
+            } catch (Exception e) {
+                LOGGER.log(Level.FINE, "Could not click Acknowledge button using direct XPath", e);
+            }
+            
+            // 3. Using contains for partial text match
+            try {
+                WebElement button = driver.findElement(By.xpath("//android.widget.Button[contains(@text, 'Acknowledge')]"));
+                button.click();
+                LOGGER.log(Level.INFO, "Acknowledge button clicked (using partial text match)");
+                return;
+            } catch (Exception e) {
+                LOGGER.log(Level.FINE, "Could not click Acknowledge button using partial match", e);
+            }
+            
+            // 4. Try clicking by coordinates (bottom center of screen)
+            int screenWidth = driver.manage().window().getSize().width;
+            int screenHeight = driver.manage().window().getSize().height;
+            createClickAction(screenWidth / 2, (int)(screenHeight * 0.9));
+            LOGGER.log(Level.INFO, "Attempted to click acknowledge button by coordinates");
+            
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Failed to click acknowledge button", e);
+            throw e;
         }
     }
 }

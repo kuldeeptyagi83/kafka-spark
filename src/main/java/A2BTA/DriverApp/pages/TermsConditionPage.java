@@ -1,6 +1,7 @@
 package A2BTA.DriverApp.pages;
 
 import java.time.Duration;
+import java.util.logging.Level;
 
 import A2BTA.DriverApp.utils.DriverManager;
 import org.openqa.selenium.By;
@@ -34,7 +35,7 @@ public class TermsConditionPage extends BasePage {
 		// Page elements are initialized in BasePage constructor
 	}
     
-	public void clickTCAcceptButton() throws InterruptedException
+	public void clickAcceptButton()
 	{
 	acceptButton.click();
 	}
@@ -42,5 +43,21 @@ public class TermsConditionPage extends BasePage {
 	public void clickTCCancelButton()
 	{
 		cancelButton.click();
+	}
+
+	/**
+	 * Verify the T&A page is displayed
+	 * @return true if the T&A page is displayed, false otherwise
+	 */
+	public boolean isTermsAndConditionPageDisplayed() {
+		try {
+			// Use the new method that combines waiting for visibility and attribute value
+			waitForElementAttributeValue(titleTextView, "text", "Terms And Conditions");
+			LOGGER.log(Level.INFO, "T&A page is displayed");
+			return true;
+		} catch (Exception e) {
+			LOGGER.log(Level.WARNING, "T&A page is not displayed", e);
+			return false;
+		}
 	}
 }

@@ -117,19 +117,7 @@ public class AppiumUtils {
         }
     }
     
-    /**
-     * Check if element exists
-     * @param locator Element locator
-     * @return true if element exists, false otherwise
-     */
-    public boolean isElementPresent(By locator) {
-        try {
-            driver.findElement(locator);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
+
     
     /**
      * Take screenshot and save to specified path
@@ -149,47 +137,39 @@ public class AppiumUtils {
             return null;
         }
     }
-    
 
     /**
-     * Click on element if it exists
-     * @param locator Element locator
-     * @return true if element was clicked, false otherwise
+     * Check if element exists
+     * @param element WebElement to check
+     * @return true if element exists, false otherwise
      */
-    public boolean clickElementIfPresent(By locator) {
-        if (isElementPresent(locator)) {
-            try {
-                WebElement element = driver.findElement(locator);
-                element.click();
-                LOGGER.log(Level.INFO, "Clicked element: {0}", locator);
-                return true;
-            } catch (Exception e) {
-                LOGGER.log(Level.WARNING, "Failed to click element: " + locator, e);
-                return false;
-            }
-        } else {
-            LOGGER.log(Level.INFO, "Element not found: {0}", locator);
+    public boolean isElementPresent(WebElement element) {
+        try {
+           return element.isDisplayed();
+        } catch (Exception e) {
             return false;
         }
     }
-    
+
     /**
-     * Get text from element
-     * @param locator Element locator
-     * @return Text from element or empty string if element not found
+     * Click on element if it exists
+     *
+     * @param element WebElement to check
      */
-    public String getElementText(By locator) {
-        try {
-            WebElement element = waitForElementToBeVisible(locator);
-            String text = element.getText();
-            LOGGER.log(Level.INFO, "Got text from element {0}: {1}", new Object[]{locator, text});
-            return text;
-        } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Failed to get text from element: " + locator, e);
-            return "";
+    public void clickElementIfPresent(WebElement element) {
+        if (isElementPresent(element)) {
+            try {
+                element.click();
+                LOGGER.log(Level.INFO, "Clicked element: {0}", element);
+            } catch (Exception e) {
+                LOGGER.log(Level.WARNING, "Failed to click element: " + element, e);
+            }
+        } else {
+            LOGGER.log(Level.INFO, "Element not found: {0}", element);
         }
     }
-    
+
+
     /**
      * Check if element is displayed
      * @param locator Element locator
@@ -215,6 +195,24 @@ public class AppiumUtils {
             return false;
         }
     }
+    
+    /**
+     * Get text from element
+     * @param locator Element locator
+     * @return Text from element or empty string if element not found
+     */
+    public String getElementText(By locator) {
+        try {
+            WebElement element = waitForElementToBeVisible(locator);
+            String text = element.getText();
+            LOGGER.log(Level.INFO, "Got text from element {0}: {1}", new Object[]{locator, text});
+            return text;
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Failed to get text from element: " + locator, e);
+            return "";
+        }
+    }
+
 
 
     /**

@@ -37,9 +37,14 @@ public class TermsConditionPage extends BasePage {
     
 	public void clickAcceptButton()
 	{
-	acceptButton.click();
+//		TODO: Fix T & A screen flow as per configuration
+		if (isElementDisplayed(acceptButton)) {
+			acceptButton.click();
+		} else {
+			LOGGER.log(Level.WARNING, "No Terms and Condition screen displayed in flow");
+		}
 	}
-	
+
 	public void clickTCCancelButton()
 	{
 		cancelButton.click();

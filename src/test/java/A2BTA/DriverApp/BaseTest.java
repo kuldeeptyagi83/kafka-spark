@@ -1,4 +1,5 @@
 package A2BTA.DriverApp;
+
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.util.HashMap;
@@ -29,7 +30,7 @@ import static org.testng.Assert.assertTrue;
  */
 public class BaseTest {
     private static final Logger LOGGER = Logger.getLogger(BaseTest.class.getName());
-    
+
     // Page objects
     protected DisclaimerPage disclaimerPage;
     protected SetupPage setupPage;
@@ -39,7 +40,7 @@ public class BaseTest {
     protected HomePage homePage;
     protected MyTripsPage myTripsPage;
     protected TransactionPage transactionPage;
-    
+
     // Configuration
     protected ConfigManager config;
 
@@ -49,10 +50,10 @@ public class BaseTest {
     @BeforeSuite
     public void globalAppSetup() throws MalformedURLException, URISyntaxException, InterruptedException {
         LOGGER.log(Level.INFO, "Setting up test environment");
-        
+
         // Initialize configuration
         config = ConfigManager.getInstance();
-        
+
         // Start Appium server
         startAppiumServer();
 
@@ -76,7 +77,7 @@ public class BaseTest {
 
         // Terminate the app if it's running
         DriverManager.getDriver().executeScript("mobile: terminateApp", Map.of("appId", appPackage));
-        
+
         // Launch the app
         DriverManager.getDriver().executeScript("mobile: activateApp", Map.of("appId", appPackage));
 
@@ -96,7 +97,7 @@ public class BaseTest {
         AppiumServerManager.startServer(appiumJsPath, serverIp, serverPort);
         LOGGER.log(Level.INFO, "Appium server started successfully");
     }
-    
+
     /**
      * Initialize Android driver
      */
@@ -129,16 +130,19 @@ public class BaseTest {
      * Setup app for testing
      */
     private void setupApp() {
-        LOGGER.log(Level.INFO, "Setting up app for testing");
-
-        // Click setup button if present
-        setupPage.clickSetting();
-        
-        // Setup with default values from config.properties
-        setupPage.setupWithDefaultValues();
+        setupPage.enterUriPortAndAssett();
         assertTrue(disclaimerPage.isDisclaimerPageDisplayed(), "Disclaimer page should be displayed");
+
         // Accept disclaimer
         disclaimerPage.clickAcceptButton();
+
+        // Accept T&A
+        termsConditionPage.clickAcceptButton();
+
+        //TODO: Fix as per flow
+        // Verify disclaimer page is displayed
+//        assertTrue(termsConditionPage.isTermsAndConditionPageDisplayed(), "Terms and condition page should be displayed.");
+
         LOGGER.log(Level.INFO, "App setup completed successfully");
     }
 

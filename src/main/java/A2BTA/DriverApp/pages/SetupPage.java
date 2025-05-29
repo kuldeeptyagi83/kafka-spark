@@ -14,6 +14,8 @@ import A2BTA.DriverApp.utils.ConfigManager;
 import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 
+import static org.testng.Assert.assertTrue;
+
 /**
  * Page object for the Setup screen
  */
@@ -57,7 +59,20 @@ public class SetupPage extends BasePage {
         // Initialize configuration manager
         config = ConfigManager.getInstance();
     }
-    
+
+    /**
+     * Setup app for testing
+     */
+    public void enterUriPortAndAssett() {
+        LOGGER.log(Level.INFO, "Setting up app for testing");
+
+        // Click setup button if present
+        clickSetting();
+
+        // Setup with default values from config.properties
+        setupWithDefaultValues();
+    }
+
     /**
      * Enter admin PIN
      * @param adminPin PIN to enter (optional, reads from config if null)
@@ -174,7 +189,6 @@ public class SetupPage extends BasePage {
      */
     public void clickSetting() {
         LOGGER.log(Level.INFO, "Clicking setting button");
-//        waitForElementToBeClickable(settingButton);
         settingButton.click();
         LOGGER.log(Level.INFO, "setting button clicked");
     }

@@ -125,25 +125,32 @@ public class BaseTest {
      * Setup app for testing
      */
     private void setupApp() {
-        setupPage.clickSettingOnDispatchSystem();
-        assertTrue(setupPage.isSetupPageDisplayedForAdminPin(), "Setup screen for Admin pin should be displayed");
-        setupPage.enterAdminPinOnSetup(null);
-        assertTrue(setupPage.isSetupPageDisplayedForURI(), "Setup screen for URI,POrt and Asset Id should be displayed");
-        setupPage.enterUriPortAndAssett();
-        assertTrue(disclaimerPage.isDisclaimerPageDisplayed(), "Disclaimer page should be displayed");
+        try {
+            setupPage.clickSettingOnDispatchSystem();
+            assertTrue(setupPage.isSetupPageDisplayedForAdminPin(), "Setup screen for Admin pin should be displayed");
 
-        // Accept disclaimer
-        disclaimerPage.clickAcceptButton();
+            setupPage.enterAdminPinOnSetup(null);
+            assertTrue(setupPage.isSetupPageDisplayedForURI(), "Setup screen for URI,POrt and Asset Id should be displayed");
 
-        // Accept T&A
-        termsConditionPage.clickAcceptButton();
+            setupPage.enterUriPortAndAsset();
+            assertTrue(disclaimerPage.isDisclaimerPageDisplayed(), "Disclaimer page should be displayed");
 
-        //TODO: Fix as per flow
-        // Verify disclaimer page is displayed
+            // Accept disclaimer
+            disclaimerPage.clickAcceptButton();
+
+            // Accept T&A
+            termsConditionPage.clickAcceptButton();
+
+            //TODO: Fix as per flow
+            // Verify disclaimer page is displayed
 //        assertTrue(termsConditionPage.isTermsAndConditionPageDisplayed(), "Terms and condition page should be displayed.");
-
-        LOGGER.log(Level.INFO, "App setup completed successfully");
+            LOGGER.log(Level.INFO, "App setup completed successfully");
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Failed to setup app", e);
+            throw new RuntimeException("Failed to setup app", e);
+        }
     }
+
 
     /**
      * Teardown method that runs after each test class

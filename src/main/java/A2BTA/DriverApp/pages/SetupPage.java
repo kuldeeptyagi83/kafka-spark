@@ -67,11 +67,22 @@ public class SetupPage extends BasePage {
     /**
      * Setup app for testing
      */
-    public void enterUriPortAndAssett() {
+    public void enterUriPortAndAsset() {
         LOGGER.log(Level.INFO, "Setting up app with connection details");
 
-        // Setup with default values from config.properties
-        setupWithDefaultValues();
+        // Enter URI
+        enterURI(null);
+
+        // Enter port
+        enterPort(null);
+
+        // Enter asset ID
+        enterAssetId(null);
+
+        // Click connect
+        clickConnect();
+
+        LOGGER.log(Level.INFO, "Setup completed with default values");
     }
 
     /**
@@ -191,54 +202,33 @@ public class SetupPage extends BasePage {
         settingButton.click();
         LOGGER.log(Level.INFO, "setting button clicked");
     }
-    
-    /**
-     * Setup with default values from config.properties
-     */
-    public void setupWithDefaultValues() {
-        LOGGER.log(Level.INFO, "Setting up with default values from config.properties");
 
-        // Enter URI
-        enterURI(null);
-        
-        // Enter port
-        enterPort(null);
-        
-        // Enter asset ID
-        enterAssetId(null);
-        
-        // Click connect
-        clickConnect();
-        
-        LOGGER.log(Level.INFO, "Setup completed with default values");
-    }
-    
     /**
-     * Check if setup page is displayed
-     * @return true if setup page is displayed, false otherwise
+     * Check if SetupPageForURI is displayed
+     * @return true if SetupPageForURI is displayed, false otherwise
      */
     public boolean isSetupPageDisplayedForURI() {
         try {
             waitForElement(title);
-            LOGGER.log(Level.INFO, "Setup page is displayed");
+            LOGGER.log(Level.INFO, "SetupPageForURI is displayed");
             return true;
         } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Setup page is not displayed", e);
+            LOGGER.log(Level.WARNING, "SetupPageForURI is not displayed", e);
             return false;
         }
     }
 
     /**
-     * Check if setup page is displayed
-     * @return true if setup page is displayed, false otherwise
+     * Check if SetupForAdminPin is displayed
+     * @return true if SetupForAdminPin is displayed, false otherwise
      */
     public boolean isSetupPageDisplayedForAdminPin() {
         try {
             waitForElement(connectionSettingPinTitle);
-            LOGGER.log(Level.INFO, "Setup page is displayed");
+            LOGGER.log(Level.INFO, "SetupForAdminPin is displayed");
             return true;
         } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Setup page is not displayed", e);
+            LOGGER.log(Level.WARNING, "SetupForAdminPin is not displayed", e);
             return false;
         }
     }

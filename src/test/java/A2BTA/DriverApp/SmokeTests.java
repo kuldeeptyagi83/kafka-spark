@@ -1,5 +1,6 @@
 package A2BTA.DriverApp;
 
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import A2BTA.DriverApp.utils.AppiumUtils;
@@ -17,32 +18,25 @@ public class SmokeTests extends BaseTest {
 
     @Test(description = "verify the app is running in the foreground, not in the background")
     public void verifyAppIsNotInBackground() {
-
         AppiumUtils.checkAppIsNotInBackground(config.getProperty("app.package"));
-
     }
 
     @Test(description = "Cancel on disclaimer screen navigate back to setup screen")
     public void clickCancelOnDisclaimer() {
-
         disclaimerPage.clickCancelButton();
-
         assertTrue(setupPage.isSetupPageDisplayedForURI(), "Setup page should be displayed");
     }
 
     @Test(description = "Accept on disclaimer screen navigate to T&A screen")
     public void clickAcceptOnDisclaimer() {
-
         disclaimerPage.clickAcceptButton();
 //TODO: Fix as per flow
 //        assertTrue(termsConditionPage.isTermsAndConditionPageDisplayed(),"Terms and Condition page should be displayed");
-
         assertTrue(loginPage.isLoginPageDisplayed(), "Login page should be displayed");
     }
 
     @Test(description = "Verify login functionality with valid credentials")
     public void loginWithValidCredentials() {
-
         // Accept disclaimer
         disclaimerPage.clickAcceptButton();
 //TODO: Fix as per flow
@@ -58,7 +52,6 @@ public class SmokeTests extends BaseTest {
 
     @Test(description = "Verify login functionality with Invalid credentials")
     public void loginWithInvalidCredentials() {
-
         // Accept disclaimer
         disclaimerPage.clickAcceptButton();
 //TODO: Fix as per flow
@@ -74,7 +67,6 @@ public class SmokeTests extends BaseTest {
 
     @Test(description = "Verify cancel on login screen navigate back to disclaimer or T&C page")
     public void clickCancelOnLoginScreen() {
-
         // Accept disclaimer
         disclaimerPage.clickAcceptButton();
 //TODO: Fix as per flow
@@ -90,6 +82,59 @@ public class SmokeTests extends BaseTest {
         // Verify disclaimer page is displayed
         assertTrue(disclaimerPage.isDisclaimerPageDisplayed(), "Disclaimer page should be displayed after clicking cancel on login");
     }
+    
+    @Test(description = "Verify Shadow Meter is displayed and connected")
+    public void verifyShadowMeterDetails() {
+        LOGGER.log(Level.INFO, "Starting test to verify Shadow Meter details");
+        
+        // Login and navigate to home page
+        disclaimerPage.clickAcceptButton();
+        HomePage homePage = loginPage.loginWithDefaultCredentials();
+        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
+        
+        // Navigate to Devices page
+        homePage.navigateToDevices();
+        
+        // Verify Devices page is displayed
+        assertTrue(devicePage.isDevicesPageDisplayed(), "Devices page should be displayed");
+        
+        // Verify Shadow Meter details
+        String expectedBluetoothAddress = "A920Pro-1850480451";
+        assertTrue(devicePage.isShadowMeterDisplayed(), "Shadow Meter should be displayed in the devices list");
+        assertTrue(devicePage.isShadowMeterDisconnected(), "Shadow Meter status should be Disconnected");
+        devicePage.selectTerminalForShadowMeter();
+        assertTrue(devicePage.isShadowMeterBluetoothAddressMatching(expectedBluetoothAddress), 
+                "Shadow Meter Bluetooth address should match " + expectedBluetoothAddress);
+        assertTrue(devicePage.isShadowMeterConnectButtonDisplayed(), "Shadow Meter Connect button should be displayed");
+        
+        // Alternative approach using the findDeviceRowByDetails method
+        assertTrue(devicePage.findDeviceRowByDetails("Shadow Meter", "Disconnected", expectedBluetoothAddress),
+                "Should find Shadow Meter row with Disconnected status and correct Bluetooth address");
+        
+        LOGGER.log(Level.INFO, "Shadow Meter details verified successfully");
+    }
+    
+//    @Test(description = "Verify clicking Connect button for Shadow Meter")
+//    public void clickShadowMeterConnectButton() {
+//        LOGGER.log(Level.INFO, "Starting test to click Shadow Meter Connect button");
+//
+//        // Login and navigate to home page
+//        disclaimerPage.clickAcceptButton();
+//        HomePage homePage = loginPage.loginWithDefaultCredentials();
+//        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
+//
+//        // Navigate to Devices page
+//        homePage.navigateToDevices();
+//
+//        // Verify Devices page is displayed
+//        assertTrue(devicePage.isDevicesPageDisplayed(), "Devices page should be displayed");
+//
+//        // Click Connect button for Shadow Meter
+//        assertTrue(devicePage.clickConnectForDevice("Shadow Meter"),
+//                "Should be able to click Connect button for Shadow Meter");
+//
+//        LOGGER.log(Level.INFO, "Shadow Meter Connect button clicked successfully");
+//    }
 
     /**
      * Test a complete trip flow: login, start meter, pause trip, end trip, and logoff

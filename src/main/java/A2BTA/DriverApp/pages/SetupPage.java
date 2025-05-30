@@ -68,7 +68,7 @@ public class SetupPage extends BasePage {
      * Setup app for testing
      */
     public void enterUriPortAndAsset() {
-        LOGGER.log(Level.INFO, "Setting up app with connection details");
+        LOGGER.log(Level.INFO, "Entering app connection details");
 
         // Enter URI
         enterURI(null);
@@ -82,7 +82,7 @@ public class SetupPage extends BasePage {
         // Click connect
         clickConnect();
 
-        LOGGER.log(Level.INFO, "Setup completed with default values");
+        LOGGER.log(Level.INFO, "App connection details completed successfully");
     }
 
     /**

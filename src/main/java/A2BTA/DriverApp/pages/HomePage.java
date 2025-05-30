@@ -3,16 +3,10 @@ package A2BTA.DriverApp.pages;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import A2BTA.DriverApp.utils.DriverManager;
-import org.openqa.selenium.By;
+import io.appium.java_client.pagefactory.AndroidFindBy;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
-
-import A2BTA.DriverApp.utils.AndroidActions;
-import io.appium.java_client.android.AndroidDriver;
-import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 
 /**
  * Page object for the Home screen
@@ -32,6 +26,13 @@ public class HomePage extends BasePage {
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Button1TextButton")
     private WebElement confirmStartMeterButton;
     
+    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/DevicesButton")
+    private WebElement devicesButton;
+
+    @AndroidFindBy(accessibility  = "location_svg : configured_connected")
+    private WebElement navigateToDeviceButton;
+
+
     public HomePage() {
         super();
         // Page elements are initialized in BasePage constructor
@@ -86,6 +87,23 @@ public class HomePage extends BasePage {
                     confirmStartMeterButton.click();
                     LOGGER.log(Level.INFO, "Confirm start meter button clicked directly");
 
+    }
+    
+    /**
+     * Navigate to Devices page
+     */
+    public void navigateToDevices() {
+        LOGGER.log(Level.INFO, "Navigating to Devices page");
+        
+        try {
+            waitForElementToBeClickable(navigateToDeviceButton);
+            navigateToDeviceButton.click();
+            LOGGER.log(Level.INFO, "Devices button clicked");
+            new DevicesPage();
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Failed to navigate to Devices page", e);
+            throw e;
+        }
     }
     
     /**

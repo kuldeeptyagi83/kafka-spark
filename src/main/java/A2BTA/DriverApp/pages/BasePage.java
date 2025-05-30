@@ -3,9 +3,7 @@ package A2BTA.DriverApp.pages;
 import java.time.Duration;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
 import org.openqa.selenium.support.PageFactory;
-
 import A2BTA.DriverApp.utils.AndroidActions;
 import A2BTA.DriverApp.utils.DriverManager;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;

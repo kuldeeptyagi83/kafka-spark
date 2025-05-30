@@ -1,19 +1,11 @@
 package A2BTA.DriverApp;
+
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-import io.appium.java_client.android.AndroidDriver;
-import io.appium.java_client.pagefactory.AppiumFieldDecorator;
-import org.openqa.selenium.support.PageFactory;
-import org.testng.annotations.AfterClass;
-import org.testng.annotations.AfterMethod;
-import org.testng.annotations.BeforeClass;
-import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.Listeners;
+import org.testng.annotations.*;
 import A2BTA.DriverApp.pages.DevicesPage;
 import A2BTA.DriverApp.pages.DisclaimerPage;
 import A2BTA.DriverApp.pages.HomePage;
@@ -26,12 +18,14 @@ import A2BTA.DriverApp.utils.AppiumServerManager;
 import A2BTA.DriverApp.utils.ConfigManager;
 import A2BTA.DriverApp.utils.DriverManager;
 
+import static org.testng.Assert.assertTrue;
+
 /**
  * Base test class that handles setup and teardown for all tests
  */
 public class BaseTest {
     private static final Logger LOGGER = Logger.getLogger(BaseTest.class.getName());
-    
+
     // Page objects
     protected DisclaimerPage disclaimerPage;
     protected SetupPage setupPage;
@@ -41,25 +35,28 @@ public class BaseTest {
     protected HomePage homePage;
     protected MyTripsPage myTripsPage;
     protected TransactionPage transactionPage;
-    
+
     // Configuration
     protected ConfigManager config;
 
     /**
      * Setup method that runs before each test class
      */
-    @BeforeClass
-    public void configureApp() throws MalformedURLException, URISyntaxException, InterruptedException {
+    @BeforeSuite
+    public void globalAppSetup() throws MalformedURLException, URISyntaxException, InterruptedException {
         LOGGER.log(Level.INFO, "Setting up test environment");
-        
+
         // Initialize configuration
         config = ConfigManager.getInstance();
-        
+
         // Start Appium server
         startAppiumServer();
 
         // Initialize driver
-        initializeDriver();
+        initializeAndroidDriver();
+
+        // Initialize pages
+        initializePages();
 
         // Setup app for testing
         setupApp();
@@ -69,15 +66,20 @@ public class BaseTest {
      * Launch app before each test method
      */
     @BeforeMethod
-    public void setUpClean() {
+    public void cleanSetup() {
         LOGGER.log(Level.INFO, "Terminating and launching app ...");
         String appPackage = config.getProperty("app.package");
 
+        // Terminate the app if it's running
         DriverManager.getDriver().executeScript("mobile: terminateApp", Map.of("appId", appPackage));
+
+        // Launch the app
         DriverManager.getDriver().executeScript("mobile: activateApp", Map.of("appId", appPackage));
-        LOGGER.log(Level.INFO, "Terminated and launched app...");
+
+        LOGGER.log(Level.INFO, "Terminated and launched app successfully");
     }
-    
+
+
     /**
      * Start Appium server
      */
@@ -90,28 +92,22 @@ public class BaseTest {
         AppiumServerManager.startServer(appiumJsPath, serverIp, serverPort);
         LOGGER.log(Level.INFO, "Appium server started successfully");
     }
-    
+
     /**
      * Initialize Android driver
      */
-    private void initializeDriver() throws MalformedURLException {
+    private void initializeAndroidDriver() throws MalformedURLException {
         LOGGER.log(Level.INFO, "Initializing Android driver");
         String platformName = config.getProperty("device.platform");
         String deviceName = config.getProperty("device.name");
         String platformVersion = config.getProperty("device.version");
         String appPackage = config.getProperty("app.package");
         String appActivity = config.getProperty("app.activity");
-        DriverManager.initializeDriver(platformName, deviceName, platformVersion, appPackage, appActivity);
+        DriverManager.initializeAndroidDriver(platformName, deviceName, platformVersion, appPackage, appActivity);
         LOGGER.log(Level.INFO, "Android driver initialized successfully");
     }
-    
 
-    /**
-     * Setup app for testing
-     */
-    private void setupApp() {
-        LOGGER.log(Level.INFO, "Setting up app for testing");
-        
+    private void initializePages() {
         // Initialize page objects
         setupPage = new SetupPage();
         disclaimerPage = new DisclaimerPage();
@@ -121,23 +117,40 @@ public class BaseTest {
         homePage = new HomePage();
         myTripsPage = new MyTripsPage();
         transactionPage = new TransactionPage();
-        
+
         LOGGER.log(Level.INFO, "Page objects initialized successfully");
-        
-        // Click setup button if present
-        setupPage.clickSetting();
-        
-        // Setup with default values from config.properties
-        setupPage.setupWithDefaultValues();
+    }
+
+    /**
+     * Setup app for testing
+     */
+    private void setupApp() {
+        setupPage.clickSettingOnDispatchSystem();
+        assertTrue(setupPage.isSetupPageDisplayedForAdminPin(), "Setup screen for Admin pin should be displayed");
+
+        setupPage.enterAdminPinOnSetup(null);
+        assertTrue(setupPage.isSetupPageDisplayedForURI(), "Setup screen for URI,POrt and Asset Id should be displayed");
+
+        setupPage.enterUriPortAndAsset();
+        assertTrue(disclaimerPage.isDisclaimerPageDisplayed(), "Disclaimer page should be displayed");
+
         // Accept disclaimer
         disclaimerPage.clickAcceptButton();
+
+        // Accept T&A
+        termsConditionPage.clickAcceptButton();
+
+        //TODO: Fix as per flow
+        // Verify disclaimer page is displayed
+//        assertTrue(termsConditionPage.isTermsAndConditionPageDisplayed(), "Terms and condition page should be displayed.");
+
         LOGGER.log(Level.INFO, "App setup completed successfully");
     }
 
     /**
      * Teardown method that runs after each test class
      */
-    @AfterClass
+    @AfterSuite
     public void tearDown() {
         LOGGER.log(Level.INFO, "Tearing down test environment");
         // Quit the driver

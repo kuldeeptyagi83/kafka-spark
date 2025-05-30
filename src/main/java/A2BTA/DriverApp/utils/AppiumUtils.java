@@ -3,6 +3,7 @@ package A2BTA.DriverApp.utils;
 import java.io.File;
 import java.io.IOException;
 import java.time.Duration;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -28,28 +29,30 @@ public class AppiumUtils {
     protected AndroidDriver driver;
     protected Wait<AndroidDriver> wait;
     
-    // Default timeout values
-    private static final int DEFAULT_TIMEOUT_SECONDS = 30;
-    private static final int DEFAULT_POLLING_INTERVAL_MS = 500;
+    // Configuration manager
+    private final ConfigManager config;
     
     public AppiumUtils(AndroidDriver driver) {
         this.driver = driver;
-        initializeWait(DEFAULT_TIMEOUT_SECONDS);
+        this.config = ConfigManager.getInstance();
+        initializeWait();
     }
-
-
     
     /**
-     * Initialize the wait with default timeout
-     * @param timeoutInSeconds Timeout in seconds
+     * Initialize the wait with timeout and polling interval from config
      */
-    private void initializeWait(int timeoutInSeconds) {
+    private void initializeWait() {
+        // Read timeout and polling interval from config.properties
+        int timeoutInSeconds = config.getIntProperty("test.explicit.wait", 30);
+        int pollingIntervalMs = config.getIntProperty("test.polling.interval", 500);
+        
         this.wait = new FluentWait<>(driver)
                 .withTimeout(Duration.ofSeconds(timeoutInSeconds))
-                .pollingEvery(Duration.ofMillis(DEFAULT_POLLING_INTERVAL_MS))
+                .pollingEvery(Duration.ofMillis(pollingIntervalMs))
                 .ignoring(NoSuchElementException.class)
                 .ignoring(StaleElementReferenceException.class);
-        LOGGER.log(Level.INFO, "Wait initialized with timeout: {0} seconds", timeoutInSeconds);
+        LOGGER.log(Level.INFO, "Wait initialized with timeout: {0} seconds, polling interval: {1} ms", 
+                new Object[]{timeoutInSeconds, pollingIntervalMs});
     }
     
     /**
@@ -114,19 +117,7 @@ public class AppiumUtils {
         }
     }
     
-    /**
-     * Check if element exists
-     * @param locator Element locator
-     * @return true if element exists, false otherwise
-     */
-    public boolean isElementPresent(By locator) {
-        try {
-            driver.findElement(locator);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
+
     
     /**
      * Take screenshot and save to specified path
@@ -146,26 +137,61 @@ public class AppiumUtils {
             return null;
         }
     }
-    
+
+    /**
+     * Check if element exists
+     * @param element WebElement to check
+     * @return true if element exists, false otherwise
+     */
+    public boolean isElementPresent(WebElement element) {
+        try {
+           return element.isDisplayed();
+        } catch (Exception e) {
+            return false;
+        }
+    }
 
     /**
      * Click on element if it exists
-     * @param locator Element locator
-     * @return true if element was clicked, false otherwise
+     *
+     * @param element WebElement to check
      */
-    public boolean clickElementIfPresent(By locator) {
-        if (isElementPresent(locator)) {
+    public void clickElementIfPresent(WebElement element) {
+        if (isElementPresent(element)) {
             try {
-                WebElement element = driver.findElement(locator);
                 element.click();
-                LOGGER.log(Level.INFO, "Clicked element: {0}", locator);
-                return true;
+                LOGGER.log(Level.INFO, "Clicked element: {0}", element);
             } catch (Exception e) {
-                LOGGER.log(Level.WARNING, "Failed to click element: " + locator, e);
-                return false;
+                LOGGER.log(Level.WARNING, "Failed to click element: " + element, e);
             }
         } else {
-            LOGGER.log(Level.INFO, "Element not found: {0}", locator);
+            LOGGER.log(Level.INFO, "Element not found: {0}", element);
+        }
+    }
+
+
+    /**
+     * Check if element is displayed
+     * @param locator Element locator
+     * @return true if element is displayed, false otherwise
+     */
+    public boolean isElementDisplayed(By locator) {
+        try {
+            return driver.findElement(locator).isDisplayed();
+        } catch (NoSuchElementException | StaleElementReferenceException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Check if element is displayed
+     * @param element WebElement to check
+     * @return true if element is displayed, false otherwise
+     */
+    protected boolean isElementDisplayed(WebElement element) {
+        try {
+            return element.isDisplayed();
+        } catch (NoSuchElementException | StaleElementReferenceException e) {
             return false;
         }
     }
@@ -186,19 +212,7 @@ public class AppiumUtils {
             return "";
         }
     }
-    
-    /**
-     * Check if element is displayed
-     * @param locator Element locator
-     * @return true if element is displayed, false otherwise
-     */
-    public boolean isElementDisplayed(By locator) {
-        try {
-            return driver.findElement(locator).isDisplayed();
-        } catch (Exception e) {
-            return false;
-        }
-    }
+
 
 
     /**
@@ -221,12 +235,12 @@ public class AppiumUtils {
     
     /**
      * Wait for element to have specific attribute value
-     * @param element WebElement to wait for
+     *
+     * @param element   WebElement to wait for
      * @param attribute Attribute name
-     * @param value Expected attribute value
-     * @return WebElement when condition is met
+     * @param value     Expected attribute value
      */
-    protected WebElement waitForElementAttributeValue(WebElement element, String attribute, String value) {
+    protected void waitForElementAttributeValue(WebElement element, String attribute, String value) {
         LOGGER.log(Level.INFO, "Waiting for element to have attribute {0} with value {1}", new Object[]{attribute, value});
         try {
             // First ensure element is visible
@@ -236,9 +250,8 @@ public class AppiumUtils {
                 String attributeValue = element.getAttribute(attribute);
                 return attributeValue != null && attributeValue.contains(value);
             });
-            return element;
         } catch (TimeoutException e) {
-            LOGGER.log(Level.SEVERE, "Element attribute condition not met within timeout", e);
+            LOGGER.log(Level.SEVERE, "Element with attribute '{0}' and value '{1}' condition not met within timeout", new Object[]{attribute, value});
             throw e;
         }
     }
@@ -302,18 +315,7 @@ public class AppiumUtils {
         }
     }
 
-    /**
-     * Check if element is displayed
-     * @param element WebElement to check
-     * @return true if element is displayed, false otherwise
-     */
-    protected boolean isElementDisplayed(WebElement element) {
-        try {
-            return element.isDisplayed();
-        } catch (NoSuchElementException | StaleElementReferenceException e) {
-            return false;
-        }
-    }
+
 
     /**
      * Enter text in a field
@@ -339,6 +341,49 @@ public class AppiumUtils {
             LOGGER.log(Level.SEVERE, "Failed to enter text in: {0}", elementInfo);
             LOGGER.log(Level.FINE, "Text entry failure details", e);
             throw e;
+        }
+    }
+
+
+    /**
+     * Verify that the app is not running in the background after launch
+     * @param appPackage The package name of the app
+     */
+    public static void checkAppIsNotInBackground(String appPackage) {
+        LOGGER.log(Level.INFO, "Verifying app is not running in background...");
+
+        try {
+            // Query the app state
+            // 0=Not installed, 1=Not running, 2=Running in background/suspended,
+            // 3=Running in background, 4=Running in foreground
+            Object appState = DriverManager.getDriver().executeScript("mobile: queryAppState", Map.of("appId", appPackage));
+
+            LOGGER.log(Level.INFO, "App state: {0}", appState);
+
+            // Convert to integer for comparison
+            int state = 0;
+            if (appState instanceof Number) {
+                state = ((Number) appState).intValue();
+            } else if (appState instanceof String) {
+                state = Integer.parseInt((String) appState);
+            }
+
+            // Check if the app is running in the foreground (state 4)
+            if (state != 4) {
+                LOGGER.log(Level.WARNING, "App is not running in foreground! Current state: {0}", state);
+
+                // Try to activate the app again
+                LOGGER.log(Level.INFO, "Attempting to activate app again...");
+                DriverManager.getDriver().executeScript("mobile: activateApp", Map.of("appId", appPackage));
+
+                // Check state again
+                appState = DriverManager.getDriver().executeScript("mobile: queryAppState", Map.of("appId", appPackage));
+                LOGGER.log(Level.INFO, "App state after reactivation: {0}", appState);
+            } else {
+                LOGGER.log(Level.INFO, "App is running in foreground as expected");
+            }
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Failed to verify app state", e);
         }
     }
 }

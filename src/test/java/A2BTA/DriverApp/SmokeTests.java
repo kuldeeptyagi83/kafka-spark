@@ -1,20 +1,11 @@
 package A2BTA.DriverApp;
 
-import java.net.MalformedURLException;
-import java.net.URISyntaxException;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import A2BTA.DriverApp.pages.TermsConditionPage;
 import A2BTA.DriverApp.utils.AppiumUtils;
 import A2BTA.DriverApp.utils.ConfigManager;
-import org.testng.Assert;
 import org.testng.annotations.Test;
-
 import A2BTA.DriverApp.pages.HomePage;
-import A2BTA.DriverApp.pages.MyTripsPage;
-
-import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertTrue;
 
 /**
@@ -36,7 +27,7 @@ public class SmokeTests extends BaseTest {
 
         disclaimerPage.clickCancelButton();
 
-        assertTrue(setupPage.isSetupPageDisplayed(), "Setup page should be displayed");
+        assertTrue(setupPage.isSetupPageDisplayedForURI(), "Setup page should be displayed");
     }
 
     @Test(description = "Accept on disclaimer screen navigate to T&A screen")

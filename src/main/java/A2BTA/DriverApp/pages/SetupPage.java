@@ -46,6 +46,10 @@ public class SetupPage extends BasePage {
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView")
     private WebElement title;
 
+    // Enter PIN to modify connection settings element
+    @FindBy(xpath = "//android.widget.TextView[contains(@text, 'Enter PIN to modify connection settings')]")
+    private WebElement connectionSettingPinTitle;
+
 
 
     
@@ -64,10 +68,7 @@ public class SetupPage extends BasePage {
      * Setup app for testing
      */
     public void enterUriPortAndAssett() {
-        LOGGER.log(Level.INFO, "Setting up app for testing");
-
-        // Click setup button if present
-        clickSetting();
+        LOGGER.log(Level.INFO, "Setting up app with connection details");
 
         // Setup with default values from config.properties
         setupWithDefaultValues();
@@ -77,7 +78,7 @@ public class SetupPage extends BasePage {
      * Enter admin PIN
      * @param adminPin PIN to enter (optional, reads from config if null)
      */
-    public void enterAdminPin(String adminPin) {
+    public void enterAdminPinOnSetup(String adminPin) {
         String pin = adminPin;
         
         if (pin == null) {
@@ -169,7 +170,6 @@ public class SetupPage extends BasePage {
      */
     public void clickClear() {
         LOGGER.log(Level.INFO, "Clicking clear button");
-//        waitForElementToBeClickable(clearButton);
         clearButton.click();
         LOGGER.log(Level.INFO, "Clear button clicked");
     }
@@ -179,7 +179,6 @@ public class SetupPage extends BasePage {
      */
     public void clickConnect() {
         LOGGER.log(Level.INFO, "Clicking connect button");
-//        waitForElementToBeClickable(connectButton);
         connectButton.click();
         LOGGER.log(Level.INFO, "Connect button clicked");
     }
@@ -187,7 +186,7 @@ public class SetupPage extends BasePage {
     /**
      * Click setting button
      */
-    public void clickSetting() {
+    public void clickSettingOnDispatchSystem() {
         LOGGER.log(Level.INFO, "Clicking setting button");
         settingButton.click();
         LOGGER.log(Level.INFO, "setting button clicked");
@@ -198,10 +197,7 @@ public class SetupPage extends BasePage {
      */
     public void setupWithDefaultValues() {
         LOGGER.log(Level.INFO, "Setting up with default values from config.properties");
-        
-        // Enter admin PIN
-        enterAdminPin(null);
-        
+
         // Enter URI
         enterURI(null);
         
@@ -221,9 +217,24 @@ public class SetupPage extends BasePage {
      * Check if setup page is displayed
      * @return true if setup page is displayed, false otherwise
      */
-    public boolean isSetupPageDisplayed() {
+    public boolean isSetupPageDisplayedForURI() {
         try {
             waitForElement(title);
+            LOGGER.log(Level.INFO, "Setup page is displayed");
+            return true;
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Setup page is not displayed", e);
+            return false;
+        }
+    }
+
+    /**
+     * Check if setup page is displayed
+     * @return true if setup page is displayed, false otherwise
+     */
+    public boolean isSetupPageDisplayedForAdminPin() {
+        try {
+            waitForElement(connectionSettingPinTitle);
             LOGGER.log(Level.INFO, "Setup page is displayed");
             return true;
         } catch (Exception e) {

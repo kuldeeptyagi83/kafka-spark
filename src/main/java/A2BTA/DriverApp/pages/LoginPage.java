@@ -2,13 +2,9 @@ package A2BTA.DriverApp.pages;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-import A2BTA.DriverApp.utils.AndroidActions;
-import A2BTA.DriverApp.utils.DriverManager;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-
 import A2BTA.DriverApp.utils.ConfigManager;
 
 /**

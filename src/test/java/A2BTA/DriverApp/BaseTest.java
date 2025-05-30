@@ -2,14 +2,9 @@ package A2BTA.DriverApp;
 
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-import io.appium.java_client.android.AndroidDriver;
-import io.appium.java_client.pagefactory.AppiumFieldDecorator;
-import org.openqa.selenium.support.PageFactory;
 import org.testng.annotations.*;
 import A2BTA.DriverApp.pages.DevicesPage;
 import A2BTA.DriverApp.pages.DisclaimerPage;
@@ -130,6 +125,10 @@ public class BaseTest {
      * Setup app for testing
      */
     private void setupApp() {
+        setupPage.clickSettingOnDispatchSystem();
+        assertTrue(setupPage.isSetupPageDisplayedForAdminPin(), "Setup screen for Admin pin should be displayed");
+        setupPage.enterAdminPinOnSetup(null);
+        assertTrue(setupPage.isSetupPageDisplayedForURI(), "Setup screen for URI,POrt and Asset Id should be displayed");
         setupPage.enterUriPortAndAssett();
         assertTrue(disclaimerPage.isDisclaimerPageDisplayed(), "Disclaimer page should be displayed");
 

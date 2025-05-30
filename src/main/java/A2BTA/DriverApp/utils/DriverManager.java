@@ -1,7 +1,5 @@
 package A2BTA.DriverApp.utils;
-
 import java.time.Duration;
-
 import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.android.options.UiAutomator2Options;
 

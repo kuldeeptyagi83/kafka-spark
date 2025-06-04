@@ -18,6 +18,7 @@ import A2BTA.DriverApp.utils.AppiumServerManager;
 import A2BTA.DriverApp.utils.ConfigManager;
 import A2BTA.DriverApp.utils.DriverManager;
 
+import static A2BTA.DriverApp.utils.DriverManager.developmentMode;
 import static org.testng.Assert.assertTrue;
 
 /**
@@ -58,8 +59,13 @@ public class BaseTest {
         // Initialize pages
         initializePages();
 
-        // Setup app for testing
-        setupApp();
+       // Skip setupApp if in development mode
+        if (!developmentMode) {
+            // Setup app for testing
+            setupApp();
+        } else {
+            System.out.println("Development mode: Skipping setupApp to preserve app state");
+        }
     }
 
     /**

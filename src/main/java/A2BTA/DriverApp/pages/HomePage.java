@@ -14,23 +14,27 @@ import org.openqa.selenium.support.FindBy;
 public class HomePage extends BasePage {
     private static final Logger LOGGER = Logger.getLogger(HomePage.class.getName());
     
-    @FindBy(xpath = "//android.widget.Button[@resource-id=\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/LogoffButton_LTR\"]")
+    @AndroidFindBy(xpath = "//android.widget.Button[@resource-id=\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/LogoffButton_LTR\"]")
     private WebElement logoffButton;
     
-    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Button1TextButton")
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Button1TextButton")
     private WebElement confirmLogoffButton;
     
-    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/StartMeter_Button_LTR")
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/StartMeter_Button_LTR")
     private WebElement startMeterButton;
     
-    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Button1TextButton")
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Button1TextButton")
     private WebElement confirmStartMeterButton;
     
-    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/DevicesButton")
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/DevicesButton")
     private WebElement devicesButton;
 
     @AndroidFindBy(accessibility  = "location_svg : configured_connected")
     private WebElement navigateToDeviceButton;
+    
+    @AndroidFindBy(id  = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/SettingsButton_LTR")
+    private WebElement settingButton;
+
 
 
     public HomePage() {
@@ -76,6 +80,17 @@ public class HomePage extends BasePage {
             LOGGER.log(Level.INFO, "Start meter button clicked");
 
     }
+
+    /**
+     * Click setting button
+     */
+    public void clickSettingButton() {
+        LOGGER.log(Level.INFO, "Clicking setting button");
+
+        settingButton.click();
+        LOGGER.log(Level.INFO, "Setting button clicked");
+
+    }
     
     /**
      * Click confirm start meter button
@@ -105,7 +120,7 @@ public class HomePage extends BasePage {
             throw e;
         }
     }
-    
+
     /**
      * Check if home page is displayed
      * @return true if home page is displayed, false otherwise

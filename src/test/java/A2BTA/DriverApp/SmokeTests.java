@@ -121,27 +121,26 @@ public class SmokeTests extends BaseTest {
         LOGGER.log(Level.INFO, "Shadow Meter details verified successfully");
     }
     
-//    @Test(description = "Verify clicking Connect button for Shadow Meter")
-//    public void clickShadowMeterConnectButton() {
-//        LOGGER.log(Level.INFO, "Starting test to click Shadow Meter Connect button");
-//
-//        // Login and navigate to home page
-//        disclaimerPage.clickAcceptButton();
-//        HomePage homePage = loginPage.loginWithDefaultCredentials();
-//        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
-//
-//        // Navigate to Devices page
-//        homePage.navigateToDevices();
-//
-//        // Verify Devices page is displayed
-//        assertTrue(devicePage.isDevicesPageDisplayed(), "Devices page should be displayed");
-//
-//        // Click Connect button for Shadow Meter
-//        assertTrue(devicePage.clickConnectForDevice("Shadow Meter"),
-//                "Should be able to click Connect button for Shadow Meter");
-//
-//        LOGGER.log(Level.INFO, "Shadow Meter Connect button clicked successfully");
-//    }
+    @Test(description = "Verify all the modules are loaded")
+    public void verifyAllTheModulesAreLoaded() {
+
+        // Login and navigate to home page
+        disclaimerPage.clickAcceptButton();
+        HomePage homePage = loginPage.loginWithDefaultCredentials();
+        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
+
+        // Navigate to Devices page
+        homePage.clickSettingButton();
+
+        modulesPage.clickModulesButton();
+
+        // Verify Devices page is displayed
+        assertTrue(modulesPage.isModulesPageDisplayed(), "Modules page should be displayed");
+
+        modulesPage.areAllModulesProperlyLoaded();
+
+        LOGGER.log(Level.INFO, "All modules are loaded successfully");
+    }
 
     /**
      * Test a complete trip flow: login, start meter, pause trip, end trip, and logoff
@@ -174,6 +173,5 @@ public class SmokeTests extends BaseTest {
 //        homePage.clickLogoffButton();
 //        homePage.clickConfirmLogoffButton();
 //        assertTrue(loginPage.isLoginPageDisplayed(), "Login page should be displayed after logoff");
-//
 //    }
 }

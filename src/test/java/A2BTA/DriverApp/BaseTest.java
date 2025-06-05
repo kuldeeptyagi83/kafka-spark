@@ -5,15 +5,9 @@ import java.net.URISyntaxException;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import A2BTA.DriverApp.pages.*;
 import org.testng.annotations.*;
-import A2BTA.DriverApp.pages.DevicesPage;
-import A2BTA.DriverApp.pages.DisclaimerPage;
-import A2BTA.DriverApp.pages.HomePage;
-import A2BTA.DriverApp.pages.LoginPage;
-import A2BTA.DriverApp.pages.MyTripsPage;
-import A2BTA.DriverApp.pages.SetupPage;
-import A2BTA.DriverApp.pages.TermsConditionPage;
-import A2BTA.DriverApp.pages.TransactionPage;
 import A2BTA.DriverApp.utils.AppiumServerManager;
 import A2BTA.DriverApp.utils.ConfigManager;
 import A2BTA.DriverApp.utils.DriverManager;
@@ -36,6 +30,7 @@ public class BaseTest {
     protected HomePage homePage;
     protected MyTripsPage myTripsPage;
     protected TransactionPage transactionPage;
+    protected ModulesPage modulesPage;
 
     // Configuration
     protected ConfigManager config;
@@ -123,6 +118,7 @@ public class BaseTest {
         homePage = new HomePage();
         myTripsPage = new MyTripsPage();
         transactionPage = new TransactionPage();
+        modulesPage = new ModulesPage();
 
         LOGGER.log(Level.INFO, "Page objects initialized successfully");
     }

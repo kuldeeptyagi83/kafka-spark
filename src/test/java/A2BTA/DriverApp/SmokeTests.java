@@ -142,36 +142,95 @@ public class SmokeTests extends BaseTest {
         LOGGER.log(Level.INFO, "All modules are loaded successfully");
     }
 
-    /**
-     * Test a complete trip flow: login, start meter, pause trip, end trip, and logoff
+       /**
+     * Test to verify all details on the My Trips page
      */
-//    @Test(description = "Verify complete trip flow with valid login")
-//    public void validTripFlow() throws InterruptedException, MalformedURLException, URISyntaxException {
+    @Test(description = "Verify all details on the My Trips page")
+    public void verifyMyTripsPageDetails() {
+        LOGGER.log(Level.INFO, "Starting test to verify My Trips page details");
+        // Use SoftAssert to continue testing even if some assertions fail
+        SoftAssert softAssert = new SoftAssert();
+        // Step 1: Accept disclaimer and login
+        LOGGER.log(Level.INFO, "Step 1: Login to application");
+        disclaimerPage.clickAcceptButton();
+        HomePage homePage = loginPage.loginWithDefaultCredentials();
+        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
+
+        // Step 1: Start meter to navigate to My Trips page
+        LOGGER.log(Level.INFO, "Step 1: Starting meter to navigate to My Trips page");
+        homePage.clickStartMeterButton();
+        assertTrue(myTripsPage.isMyTripsPageDisplayed(), "My trips page should be displayed after starting meter");
+
+        // Step 2: Verify all elements are displayed on the My Trips page
+        LOGGER.log(Level.INFO, "Step 2: Verifying all elements on My Trips page");
+        assertTrue(myTripsPage.verifyAllMyTripsPageElements(), "All elements should be displayed on My Trips page");
+
+        // Step 3: Verify specific values on the My Trips page
+        LOGGER.log(Level.INFO, "Step 3: Verifying specific values on My Trips page");
+
+        // Get and verify trip number
+        String tripNumber = myTripsPage.getTripNumber();
+        softAssert.assertFalse(tripNumber.isEmpty(), "Trip number should not be empty");
+        LOGGER.log(Level.INFO, "Trip number: " + tripNumber);
 //
-//        // Step 1: Accept disclaimer and login
-//        LOGGER.log(Level.INFO, "Step 1: Login to application");
-//        disclaimerPage.clickAcceptButton();
-//        HomePage homePage = loginPage.loginWithDefaultCredentials();
-//        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
+//        // Get and verify fare amount
+//        String fareAmount = myTripsPage.getFareAmount();
+//        softAssert.assertEquals(fareAmount, "5.12", "Fare amount should be 5.12");
+//        LOGGER.log(Level.INFO, "Fare amount: " + fareAmount);
 //
-//        // Step 2: Start meter
-//        LOGGER.log(Level.INFO, "Step 2: Starting meter");
-//        homePage.clickStartMeterButton();
-//        assertTrue(myTripsPage.isMyTripsPageDisplayed(), "My trips page should be displayed after starting meter");
+//        // Get and verify fees amount
+//        String feesAmount = myTripsPage.getFeesAmount();
+//        softAssert.assertEquals(feesAmount, "3.60", "Fees amount should be 3.60");
+//        LOGGER.log(Level.INFO, "Fees amount: " + feesAmount);
 //
-//        // Step 3: Pause trip
-//        LOGGER.log(Level.INFO, "Step 3: Pausing trip");
-//        myTripsPage.clickPauseTripButton();
+//        // Get and verify extras amount
+//        String extrasAmount = myTripsPage.getExtrasAmount();
+//        softAssert.assertEquals(extrasAmount, "1.32", "Extras amount should be 1.32");
+//        LOGGER.log(Level.INFO, "Extras amount: " + extrasAmount);
+
+        // Step 4: Test functionality of buttons
+        LOGGER.log(Level.INFO, "Step 4: Testing functionality of buttons");
+
+        // Click VIEW button for fees
+//        myTripsPage.clickViewButton();
+//        // Add verification for VIEW button functionality if needed
 //
-//        // Step 4: End trip
-//        LOGGER.log(Level.INFO, "Step 4: Ending trip");
-//         myTripsPage.clickEndTripButton();
-//        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after ending trip");
-//
-//        // Step 5: Logoff
-//        LOGGER.log(Level.INFO, "Step 5: Logging off");
-//        homePage.clickLogoffButton();
-//        homePage.clickConfirmLogoffButton();
-//        assertTrue(loginPage.isLoginPageDisplayed(), "Login page should be displayed after logoff");
-//    }
+//        // Click EDIT button for extras
+//        myTripsPage.clickEditButton();
+//        // Add verification for EDIT button functionality if needed
+
+        // Click Trip Issues button
+        myTripsPage.clickTripIssuesButton();
+        // Add verification for Trip Issues button functionality if needed
+
+        // Click Payments button
+        myTripsPage.clickPaymentsButton();
+        // Add verification for Payments button functionality if needed
+
+        // Click Home button
+        myTripsPage.clickHomeButton();
+        // Verify navigation to Home page
+        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after clicking Home button");
+
+        homePage.clickMyTripsButton();
+
+          // Click Pause trip button
+        myTripsPage.clickPauseTripButton();
+        // Add verification for Payments button functionality if needed
+
+
+          // Click End Trip  button
+        myTripsPage.clickEndTripButton();
+        // Add verification for Payments button functionality if needed
+
+        fareBreakdownPage.isFareBreakdownPageDisplayed();
+        fareBreakdownPage.clickEndTripButton();
+
+        tripPage.clickHomeButton();
+
+        // Assert all soft assertions
+        softAssert.assertAll();
+
+        LOGGER.log(Level.INFO, "My Trips page details verified successfully");
+    }
 }

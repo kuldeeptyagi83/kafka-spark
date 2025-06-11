@@ -9,7 +9,9 @@ import io.appium.java_client.android.options.UiAutomator2Options;
 public class DriverManager {
     private static final ThreadLocal<AndroidDriver> driver = new ThreadLocal<>();
     private static final ConfigManager config = ConfigManager.getInstance();
-    
+
+    public static final boolean developmentMode = Boolean.parseBoolean(config.getProperty("development.mode", "false"));
+
     /**
      * Get the driver instance for the current thread
      * @return AndroidDriver instance
@@ -43,7 +45,7 @@ public class DriverManager {
         options.setAppPackage(appPackage);
         options.setAppActivity(appActivity);
         options.setAutomationName("UiAutomator2");
-        options.setCapability("noReset", false);  // Don't clear the app data, such as its cache
+        options.setCapability("noReset", developmentMode);  // Don't clear the app data, such as its cache
         options.setCapability("fullReset", false);  // Uninstall and reinstall the newer version of app
         options.setCapability("autoGrantPermissions", true);
         

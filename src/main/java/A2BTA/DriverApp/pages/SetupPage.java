@@ -3,16 +3,10 @@ package A2BTA.DriverApp.pages;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import A2BTA.DriverApp.utils.DriverManager;
-import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
-import org.openqa.selenium.support.PageFactory;
 
-import A2BTA.DriverApp.utils.AndroidActions;
 import A2BTA.DriverApp.utils.ConfigManager;
-import io.appium.java_client.android.AndroidDriver;
-import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 
 import static org.testng.Assert.assertTrue;
 
@@ -121,7 +115,7 @@ public class SetupPage extends BasePage {
 //        waitForElement(uriText);
         
         uriText.click();
-        clickClear();
+        clickClearButton();
         
         // Enter the URI
         enterText(serverUri);
@@ -145,7 +139,7 @@ public class SetupPage extends BasePage {
 //        waitForElement(portText);
         
         portText.click();
-        clickClear();
+        clickClearButton();
         
         // Enter the port
         enterText(serverPort);
@@ -169,7 +163,7 @@ public class SetupPage extends BasePage {
 //        waitForElement(assetIdText);
         
         assetIdText.click();
-        clickClear();
+        clickClearButton();
         
         // Enter the asset ID
         enterText(id);
@@ -179,7 +173,7 @@ public class SetupPage extends BasePage {
     /**
      * Click clear button
      */
-    public void clickClear() {
+    public void clickClearButton() {
         LOGGER.log(Level.INFO, "Clicking clear button");
         clearButton.click();
         LOGGER.log(Level.INFO, "Clear button clicked");

@@ -20,7 +20,7 @@ import io.appium.java_client.android.AndroidDriver;
 /**
  * Utility class for Android-specific actions
  */
-public class AndroidActions extends AppiumUtils {
+public class AndroidActions extends UiAutomatorUtils {
     private static final Logger LOGGER = Logger.getLogger(AndroidActions.class.getName());
     protected PointerInput finger;
     protected static final By CLEAR_BUTTON_LOCATOR = By.xpath("//android.widget.Button[@resource-id=\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/ButtonTextButton\" and @text='CLR']");
@@ -35,7 +35,7 @@ public class AndroidActions extends AppiumUtils {
      * @param text Text to enter
      */
     public void enterText(String text) {
-        clickClear();
+        clickClearButton();
         LOGGER.log(Level.INFO, "Entering text: {0}", text);
         String buttonIdentifier = ".//android.widget.Button[@text='@BUTTON@']";
         char[] textEntered = text.toCharArray();
@@ -138,10 +138,10 @@ public class AndroidActions extends AppiumUtils {
         driver.perform(Arrays.asList(longPress));
     }
 
-            /**
+    /**
      * Click clear button
      */
-    public void clickClear() {
+    public void clickClearButton() {
         LOGGER.log(Level.INFO, "Clicking clear button");
         WebElement clearButton = driver.findElement(CLEAR_BUTTON_LOCATOR);
         clearButton.click();

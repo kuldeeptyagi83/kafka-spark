@@ -5,8 +5,7 @@ import java.util.logging.Logger;
 
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.interactions.PointerInput;
-import org.openqa.selenium.support.FindBy;
+
 
 /**
  * Page object for the Home screen
@@ -41,8 +40,11 @@ public class HomePage extends BasePage {
     @AndroidFindBy(xpath = "//android.widget.Button[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/Button1TextButton']")
     private WebElement areYouSureStartMeterButton;
 
-    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/JobButton_Compact")
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/MyTripsTextView")
     private WebElement myTripsButton;
+
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/LogoffButton_LTR")
+    private WebElement logOffButton;
 
 
     public HomePage() {
@@ -111,18 +113,7 @@ public class HomePage extends BasePage {
 
     }
 
-    /**
-     * Click confirm start meter button
-     *
-     * @param finger PointerInput for touch actions
-     */
-    public void clickConfirmStartMeterButton(PointerInput finger) {
-        LOGGER.log(Level.INFO, "Clicking confirm start meter button");
 
-        confirmStartMeterButton.click();
-        LOGGER.log(Level.INFO, "Confirm start meter button clicked directly");
-
-    }
 
     /**
      * Navigate to Devices page
@@ -147,7 +138,7 @@ public class HomePage extends BasePage {
      */
     public boolean isHomePageDisplayed() {
         try {
-            waitForElement(myTripsButton);
+            waitForElement(logOffButton);
             LOGGER.log(Level.INFO, "Home page is displayed");
             return true;
         } catch (Exception e) {

@@ -2,9 +2,8 @@ package A2BTA.DriverApp.pages;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.support.FindBy;
-import io.appium.java_client.pagefactory.AndroidFindBy;
+
 
 
 /**

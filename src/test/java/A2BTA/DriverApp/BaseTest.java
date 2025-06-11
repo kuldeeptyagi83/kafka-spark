@@ -31,6 +31,8 @@ public class BaseTest {
     protected MyTripsPage myTripsPage;
     protected TransactionPage transactionPage;
     protected ModulesPage modulesPage;
+    protected FareBreakdownPage fareBreakdownPage;
+    protected TripPage tripPage;
 
     // Configuration
     protected ConfigManager config;
@@ -114,11 +116,13 @@ public class BaseTest {
         disclaimerPage = new DisclaimerPage();
         termsConditionPage = new TermsConditionPage();
         loginPage = new LoginPage();
+        fareBreakdownPage = new FareBreakdownPage();
         devicePage = new DevicesPage();
         homePage = new HomePage();
         myTripsPage = new MyTripsPage();
         transactionPage = new TransactionPage();
         modulesPage = new ModulesPage();
+        tripPage = new TripPage();
 
         LOGGER.log(Level.INFO, "Page objects initialized successfully");
     }

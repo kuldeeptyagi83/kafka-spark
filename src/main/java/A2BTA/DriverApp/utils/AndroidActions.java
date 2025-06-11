@@ -2,6 +2,7 @@ package A2BTA.DriverApp.utils;
 
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -23,31 +24,13 @@ import io.appium.java_client.android.AndroidDriver;
 public class AndroidActions extends UiAutomatorUtils {
     private static final Logger LOGGER = Logger.getLogger(AndroidActions.class.getName());
     protected PointerInput finger;
-    protected static final By CLEAR_BUTTON_LOCATOR = By.xpath("//android.widget.Button[@resource-id=\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/ButtonTextButton\" and @text='CLR']");
-    
+
     public AndroidActions(AndroidDriver driver) {
         super(driver);
         this.finger = new PointerInput(Kind.TOUCH, "finger");
     }
     
-    /**
-     * Enter text by clicking on virtual keyboard buttons
-     * @param text Text to enter
-     */
-    public void enterText(String text) {
-        clickClearButton();
-        LOGGER.log(Level.INFO, "Entering text: {0}", text);
-        String buttonIdentifier = ".//android.widget.Button[@text='@BUTTON@']";
-        char[] textEntered = text.toCharArray();
-        for (char c : textEntered) {
-            try {
-                driver.findElement(By.xpath(buttonIdentifier.replace("@BUTTON@", Character.toString(c)))).click();
-            } catch (Exception e) {
-                LOGGER.log(Level.WARNING, "Failed to click button for character: " + c, e);
-            }
-        }
-    }
-    
+
     /**
      * Create and perform a click action at specific coordinates
      *
@@ -62,7 +45,7 @@ public class AndroidActions extends UiAutomatorUtils {
         clickSequence.addAction(new Pause(this.finger, Duration.ofMillis(250)));
         clickSequence.addAction(this.finger.createPointerUp(MouseButton.LEFT.asArg()));
         
-        this.driver.perform(Arrays.asList(clickSequence));
+        this.driver.perform(List.of(clickSequence));
     }
     
     /**
@@ -118,6 +101,8 @@ public class AndroidActions extends UiAutomatorUtils {
         int endY = (int) (size.getHeight() * 0.7);
         swipe(startX, startY, startX, endY, 500);
     }
+
+
     
     /**
      * Long press on an element
@@ -135,16 +120,75 @@ public class AndroidActions extends UiAutomatorUtils {
         longPress.addAction(finger.createPointerDown(MouseButton.LEFT.asArg()));
         longPress.addAction(new Pause(finger, Duration.ofMillis(durationMs)));
         longPress.addAction(finger.createPointerUp(MouseButton.LEFT.asArg()));
-        driver.perform(Arrays.asList(longPress));
+        driver.perform(List.of(longPress));
     }
 
-    /**
-     * Click clear button
-     */
-    public void clickClearButton() {
-        LOGGER.log(Level.INFO, "Clicking clear button");
-        WebElement clearButton = driver.findElement(CLEAR_BUTTON_LOCATOR);
-        clearButton.click();
-        LOGGER.log(Level.INFO, "Clear button clicked");
+    //Pinch (Zoom Out)
+    public void pinch(int centerX, int centerY, int distance) {
+        // First finger
+        PointerInput finger1 = new PointerInput(PointerInput.Kind.TOUCH, "finger1");
+        Sequence sequence1 = new Sequence(finger1, 0);
+
+        // Second finger
+        PointerInput finger2 = new PointerInput(PointerInput.Kind.TOUCH, "finger2");
+        Sequence sequence2 = new Sequence(finger2, 0);
+
+        // Move fingers to starting positions (apart)
+        sequence1.addAction(finger1.createPointerMove(Duration.ofMillis(0),
+                PointerInput.Origin.viewport(), centerX + distance, centerY));
+        sequence2.addAction(finger2.createPointerMove(Duration.ofMillis(0),
+                PointerInput.Origin.viewport(), centerX - distance, centerY));
+
+        // Press down with both fingers
+        sequence1.addAction(finger1.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+        sequence2.addAction(finger2.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+
+        // Move both fingers to center (pinch)
+        sequence1.addAction(finger1.createPointerMove(Duration.ofMillis(500),
+                PointerInput.Origin.viewport(), centerX, centerY));
+        sequence2.addAction(finger2.createPointerMove(Duration.ofMillis(500),
+                PointerInput.Origin.viewport(), centerX, centerY));
+
+        // Release both fingers
+        sequence1.addAction(finger1.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+        sequence2.addAction(finger2.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+
+        // Perform both sequences
+        driver.perform(Arrays.asList(sequence1, sequence2));
     }
+
+//    Spread (Zoom In)
+    public void spread(int centerX, int centerY, int distance) {
+        // First finger
+        PointerInput finger1 = new PointerInput(PointerInput.Kind.TOUCH, "finger1");
+        Sequence sequence1 = new Sequence(finger1, 0);
+
+        // Second finger
+        PointerInput finger2 = new PointerInput(PointerInput.Kind.TOUCH, "finger2");
+        Sequence sequence2 = new Sequence(finger2, 0);
+
+        // Move fingers to starting positions (center)
+        sequence1.addAction(finger1.createPointerMove(Duration.ofMillis(0),
+                PointerInput.Origin.viewport(), centerX, centerY));
+        sequence2.addAction(finger2.createPointerMove(Duration.ofMillis(0),
+                PointerInput.Origin.viewport(), centerX, centerY));
+
+        // Press down with both fingers
+        sequence1.addAction(finger1.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+        sequence2.addAction(finger2.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+
+        // Move fingers apart
+        sequence1.addAction(finger1.createPointerMove(Duration.ofMillis(500),
+                PointerInput.Origin.viewport(), centerX + distance, centerY));
+        sequence2.addAction(finger2.createPointerMove(Duration.ofMillis(500),
+                PointerInput.Origin.viewport(), centerX - distance, centerY));
+
+        // Release both fingers
+        sequence1.addAction(finger1.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+        sequence2.addAction(finger2.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+
+        // Perform both sequences
+        driver.perform(Arrays.asList(sequence1, sequence2));
+    }
+
 }

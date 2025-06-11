@@ -1,59 +1,43 @@
 package A2BTA.DriverApp.pages;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
+import A2BTA.DriverApp.utils.ConfigManager;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 
-import A2BTA.DriverApp.utils.ConfigManager;
-
-import static org.testng.Assert.assertTrue;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Page object for the Setup screen
  */
 public class SetupPage extends BasePage {
     private static final Logger LOGGER = Logger.getLogger(SetupPage.class.getName());
-    
+    // Configuration manager
+    private final ConfigManager config;
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AdminPINTextView")
     private WebElement adminPinTextView;
-    
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/ServerAddress_Text")
     private WebElement uriText;
-    
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Port_Text")
     private WebElement portText;
-    
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AssetId_Text")
     private WebElement assetIdText;
-    
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/UpdateSettingsButton")
     private WebElement connectButton;
-    
     @FindBy(xpath = "//android.widget.Button[@resource-id=\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/ButtonTextButton\" and @text='CLR']")
     private WebElement clearButton;
-
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/SetupButton")
     private WebElement settingButton;
-
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView")
     private WebElement title;
-
     // Enter PIN to modify connection settings element
     @FindBy(xpath = "//android.widget.TextView[contains(@text, 'Enter PIN to modify connection settings')]")
     private WebElement connectionSettingPinTitle;
 
-
-
-    
-    // Configuration manager
-    private final ConfigManager config;
-    
     public SetupPage() {
         super();
         // Page elements are initialized in BasePage constructor
-        
+
         // Initialize configuration manager
         config = ConfigManager.getInstance();
     }
@@ -81,95 +65,86 @@ public class SetupPage extends BasePage {
 
     /**
      * Enter admin PIN
+     *
      * @param adminPin PIN to enter (optional, reads from config if null)
      */
     public void enterAdminPinOnSetup(String adminPin) {
         String pin = adminPin;
-        
+
         if (pin == null) {
             pin = config.getProperty("default.admin.pin", "445566");
         }
-        
+
         LOGGER.log(Level.INFO, "Entering admin PIN: {0}", pin);
-        
-        // Wait until the element is visible
-//        waitForElement(adminPinTextView);
-        
+
+
         // Enter the value of pin
-        enterText(pin);
+        ClearAndEnterText(pin);
         LOGGER.log(Level.INFO, "Admin PIN entered successfully");
     }
-    
+
     /**
      * Enter URI
+     *
      * @param uri URI to enter (optional, reads from config if null)
      */
     public void enterURI(String uri) {
         String serverUri = uri;
-        
+
         if (serverUri == null) {
             serverUri = config.getProperty("setup.uri", "auv-tcs-001.13cabs.com.au");
         }
-        
-        // Wait until the element is visible
-//        waitForElement(uriText);
-        
+
         uriText.click();
-        clickClearButton();
-        
+
         // Enter the URI
-        enterText(serverUri);
+        ClearAndEnterText(serverUri);
         LOGGER.log(Level.INFO, "URI entered successfully");
     }
-    
+
     /**
      * Enter port
+     *
      * @param port Port to enter (optional, reads from config if null)
      */
     public void enterPort(String port) {
         String serverPort = port;
-        
+
         if (serverPort == null) {
             serverPort = config.getProperty("setup.port", "13162");
         }
-        
+
         LOGGER.log(Level.INFO, "Entering port: {0}", serverPort);
-        
-        // Wait until the element is visible
-//        waitForElement(portText);
-        
+
+
         portText.click();
-        clickClearButton();
-        
+
         // Enter the port
-        enterText(serverPort);
+        ClearAndEnterText(serverPort);
         LOGGER.log(Level.INFO, "Port entered successfully");
     }
-    
+
     /**
      * Enter asset ID
+     *
      * @param assetId Asset ID to enter (optional, reads from config if null)
      */
     public void enterAssetId(String assetId) {
         String id = assetId;
-        
+
         if (id == null) {
             id = config.getProperty("setup.asset.id", "28041911");
         }
-        
+
         LOGGER.log(Level.INFO, "Entering asset ID: {0}", id);
-        
-        // Wait until the element is visible
-//        waitForElement(assetIdText);
-        
+
         assetIdText.click();
-        clickClearButton();
-        
+
         // Enter the asset ID
-        enterText(id);
+        ClearAndEnterText(id);
         LOGGER.log(Level.INFO, "Asset ID entered successfully");
     }
-    
+
     /**
      * Click clear button
      */
@@ -178,7 +153,7 @@ public class SetupPage extends BasePage {
         clearButton.click();
         LOGGER.log(Level.INFO, "Clear button clicked");
     }
-    
+
     /**
      * Click connect button
      */
@@ -199,6 +174,7 @@ public class SetupPage extends BasePage {
 
     /**
      * Check if SetupPageForURI is displayed
+     *
      * @return true if SetupPageForURI is displayed, false otherwise
      */
     public boolean isSetupPageDisplayedForURI() {
@@ -214,6 +190,7 @@ public class SetupPage extends BasePage {
 
     /**
      * Check if SetupForAdminPin is displayed
+     *
      * @return true if SetupForAdminPin is displayed, false otherwise
      */
     public boolean isSetupPageDisplayedForAdminPin() {

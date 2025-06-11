@@ -1,13 +1,13 @@
 package A2BTA.DriverApp;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
+import A2BTA.DriverApp.pages.HomePage;
 import A2BTA.DriverApp.utils.AppiumUtils;
 import A2BTA.DriverApp.utils.ConfigManager;
 import org.testng.annotations.Test;
-import A2BTA.DriverApp.pages.HomePage;
 import org.testng.asserts.SoftAssert;
+
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static org.testng.Assert.assertTrue;
 
@@ -86,24 +86,26 @@ public class SmokeTests extends BaseTest {
         // Verify disclaimer page is displayed
         assertTrue(disclaimerPage.isDisclaimerPageDisplayed(), "Disclaimer page should be displayed after clicking cancel on login");
     }
-    
+
     @Test(description = "Verify Shadow Meter is displayed and connected")
     public void verifyShadowMeterDetails() {
 
         SoftAssert softAssert = new SoftAssert();
         LOGGER.log(Level.INFO, "Starting test to verify Shadow Meter details");
-        
+
         // Login and navigate to home page
-        disclaimerPage.clickAcceptButton();
-        HomePage homePage = loginPage.loginWithDefaultCredentials();
-        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
-        
+        if (!homePage.isHomePageDisplayed()) {
+            disclaimerPage.clickAcceptButton();
+            HomePage homePage = loginPage.loginWithDefaultCredentials();
+            assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
+        }
+
         // Navigate to Devices page
         homePage.navigateToDevices();
-        
+
         // Verify Devices page is displayed
         assertTrue(devicePage.isDevicesPageDisplayed(), "Devices page should be displayed");
-        
+
         // Verify Shadow Meter details
         assertTrue(devicePage.isShadowMeterDisplayed(), "Shadow Meter should be displayed in the devices list");
         assertTrue(devicePage.isShadowMeterDisconnected(), "Shadow Meter status should be Disconnected");
@@ -117,17 +119,19 @@ public class SmokeTests extends BaseTest {
         // Alternative approach using the findDeviceRowByDetails method
         assertTrue(devicePage.findDeviceRowByDetails("Shadow Meter", "Disconnected", expectedBluetoothAddress),
                 "Should find Shadow Meter row with Disconnected status and correct Bluetooth address");
-        
+
         LOGGER.log(Level.INFO, "Shadow Meter details verified successfully");
     }
-    
+
     @Test(description = "Verify all the modules are loaded")
     public void verifyAllTheModulesAreLoaded() {
 
         // Login and navigate to home page
-        disclaimerPage.clickAcceptButton();
-        HomePage homePage = loginPage.loginWithDefaultCredentials();
-        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
+        if (!homePage.isHomePageDisplayed()) {
+            disclaimerPage.clickAcceptButton();
+            HomePage homePage = loginPage.loginWithDefaultCredentials();
+            assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
+        }
 
         // Navigate to Devices page
         homePage.clickSettingButton();
@@ -142,7 +146,7 @@ public class SmokeTests extends BaseTest {
         LOGGER.log(Level.INFO, "All modules are loaded successfully");
     }
 
-       /**
+    /**
      * Test to verify all details on the My Trips page
      */
     @Test(description = "Verify all details on the My Trips page")
@@ -150,11 +154,13 @@ public class SmokeTests extends BaseTest {
         LOGGER.log(Level.INFO, "Starting test to verify My Trips page details");
         // Use SoftAssert to continue testing even if some assertions fail
         SoftAssert softAssert = new SoftAssert();
-        // Step 1: Accept disclaimer and login
-        LOGGER.log(Level.INFO, "Step 1: Login to application");
-        disclaimerPage.clickAcceptButton();
-        HomePage homePage = loginPage.loginWithDefaultCredentials();
-        assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
+
+        // Login and navigate to home page
+        if (!homePage.isHomePageDisplayed()) {
+            disclaimerPage.clickAcceptButton();
+            HomePage homePage = loginPage.loginWithDefaultCredentials();
+            assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
+        }
 
         // Step 1: Start meter to navigate to My Trips page
         LOGGER.log(Level.INFO, "Step 1: Starting meter to navigate to My Trips page");
@@ -214,12 +220,12 @@ public class SmokeTests extends BaseTest {
 
         homePage.clickMyTripsButton();
 
-          // Click Pause trip button
+        // Click Pause trip button
         myTripsPage.clickPauseTripButton();
         // Add verification for Payments button functionality if needed
 
 
-          // Click End Trip  button
+        // Click End Trip  button
         myTripsPage.clickEndTripButton();
         // Add verification for Payments button functionality if needed
 

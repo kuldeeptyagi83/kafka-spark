@@ -60,7 +60,7 @@ public class LoginPage extends BasePage {
     public LoginPage enterDriverNumber(String driverNumber) {
         driverNumberElement.click();
         // Enter the driver number
-        enterText(driverNumber);
+        ClearAndEnterText(driverNumber);
         LOGGER.log(Level.INFO, "Driver number entered successfully");
         return this;
     }
@@ -74,7 +74,7 @@ public class LoginPage extends BasePage {
     public LoginPage enterDriverPIN(String driverPin) {
         driverPinElement.click();
         // Enter the driver number
-        enterText(driverPin);
+        ClearAndEnterText(driverPin);
         LOGGER.log(Level.INFO, "Driver pin entered successfully");
         return this;
     }

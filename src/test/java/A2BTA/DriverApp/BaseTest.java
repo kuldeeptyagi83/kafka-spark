@@ -1,16 +1,17 @@
 package A2BTA.DriverApp;
 
+import A2BTA.DriverApp.pages.*;
+import A2BTA.DriverApp.utils.*;
+import org.testng.annotations.AfterSuite;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.BeforeSuite;
+import org.testng.annotations.Listeners;
+
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-import A2BTA.DriverApp.pages.*;
-import org.testng.annotations.*;
-import A2BTA.DriverApp.utils.AppiumServerManager;
-import A2BTA.DriverApp.utils.ConfigManager;
-import A2BTA.DriverApp.utils.DriverManager;
 
 import static A2BTA.DriverApp.utils.DriverManager.developmentMode;
 import static org.testng.Assert.assertTrue;
@@ -18,6 +19,7 @@ import static org.testng.Assert.assertTrue;
 /**
  * Base test class that handles setup and teardown for all tests
  */
+@Listeners(TestListener.class)
 public class BaseTest {
     private static final Logger LOGGER = Logger.getLogger(BaseTest.class.getName());
 
@@ -56,7 +58,7 @@ public class BaseTest {
         // Initialize pages
         initializePages();
 
-       // Skip setupApp if in development mode
+        // Skip setupApp if in development mode
         if (!developmentMode) {
             // Setup app for testing
             setupApp();
@@ -81,6 +83,24 @@ public class BaseTest {
 
         LOGGER.log(Level.INFO, "Terminated and launched app successfully");
     }
+
+    /**
+     * Launch app before each test method
+     */
+//    TODO:
+//    @BeforeMethod
+//    public void cleanSetup() {
+//        LOGGER.log(Level.INFO, "Terminating and launching app ...");
+//        String appPackage = config.getProperty("app.package");
+//
+//        // Terminate the app if it's running
+//        DriverManager.getDriver().executeScript("mobile: terminateApp", Map.of("appId", appPackage));
+//
+//        // Launch the app
+//        DriverManager.getDriver().executeScript("mobile: activateApp", Map.of("appId", appPackage));
+//
+//        LOGGER.log(Level.INFO, "Terminated and launched app successfully");
+//    }
 
 
     /**
@@ -151,6 +171,18 @@ public class BaseTest {
 //        assertTrue(termsConditionPage.isTermsAndConditionPageDisplayed(), "Terms and condition page should be displayed.");
 
         LOGGER.log(Level.INFO, "App setup completed successfully");
+    }
+
+    /**
+     * Take a screenshot manually during test execution
+     *
+     * @param screenshotName Name of the screenshot
+     * @return Path to the saved screenshot
+     */
+    protected String takeScreenshot(String screenshotName) {
+        LOGGER.log(Level.INFO, "Taking manual screenshot: {0}", screenshotName);
+        AppiumUtils appiumUtils = new AppiumUtils(DriverManager.getDriver());
+        return appiumUtils.takeScreenshot(screenshotName);
     }
 
     /**

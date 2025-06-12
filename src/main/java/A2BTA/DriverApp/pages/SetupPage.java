@@ -1,6 +1,7 @@
 package A2BTA.DriverApp.pages;
 
 import A2BTA.DriverApp.utils.ConfigManager;
+import io.appium.java_client.pagefactory.AndroidFindBy;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 
@@ -14,6 +15,10 @@ public class SetupPage extends BasePage {
     private static final Logger LOGGER = Logger.getLogger(SetupPage.class.getName());
     // Configuration manager
     private final ConfigManager config;
+
+
+    @AndroidFindBy(uiAutomator = "new UiSelector().resourceId(\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/AdminPINTextView\")")
+    private WebElement ele;
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AdminPINTextView")
     private WebElement adminPinTextView;
     @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/ServerAddress_Text")

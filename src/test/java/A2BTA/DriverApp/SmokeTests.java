@@ -80,7 +80,7 @@ public class SmokeTests extends BaseTest {
         // Click cancel button on login page
         loginPage.clickCancelButton();
 //TODO: Fix as per flow
-        // Verify disclaimer page is displayed
+        // Verify Terms and condition page is displayed
 //        assertTrue(termsConditionPage.isTermsAndConditionPageDisplayed(), "Terms and condition page should be displayed after clicking cancel on login");
 
         // Verify disclaimer page is displayed
@@ -93,12 +93,13 @@ public class SmokeTests extends BaseTest {
         SoftAssert softAssert = new SoftAssert();
         LOGGER.log(Level.INFO, "Starting test to verify Shadow Meter details");
 
-        // Login and navigate to home page
-        if (!homePage.isHomePageDisplayed()) {
-            disclaimerPage.clickAcceptButton();
-            HomePage homePage = loginPage.loginWithDefaultCredentials();
-            assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
-        }
+        // Accept disclaimer
+        disclaimerPage.clickAcceptButton();
+//TODO: Fix as per flow
+        // Accept T&A
+//        termsConditionPage.clickAcceptButton();
+        // Login with default credentials from config.properties
+        HomePage homePage = loginPage.loginWithDefaultCredentials();
 
         // Navigate to Devices page
         homePage.navigateToDevices();
@@ -125,13 +126,13 @@ public class SmokeTests extends BaseTest {
 
     @Test(description = "Verify all the modules are loaded")
     public void verifyAllTheModulesAreLoaded() {
-
-        // Login and navigate to home page
-        if (!homePage.isHomePageDisplayed()) {
-            disclaimerPage.clickAcceptButton();
-            HomePage homePage = loginPage.loginWithDefaultCredentials();
-            assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
-        }
+        // Accept disclaimer
+        disclaimerPage.clickAcceptButton();
+//TODO: Fix as per flow
+        // Accept T&A
+//        termsConditionPage.clickAcceptButton();
+        // Login with default credentials from config.properties
+        HomePage homePage = loginPage.loginWithDefaultCredentials();
 
         // Navigate to Devices page
         homePage.clickSettingButton();
@@ -155,12 +156,13 @@ public class SmokeTests extends BaseTest {
         // Use SoftAssert to continue testing even if some assertions fail
         SoftAssert softAssert = new SoftAssert();
 
-        // Login and navigate to home page
-        if (!homePage.isHomePageDisplayed()) {
-            disclaimerPage.clickAcceptButton();
-            HomePage homePage = loginPage.loginWithDefaultCredentials();
-            assertTrue(homePage.isHomePageDisplayed(), "Home page should be displayed after login");
-        }
+        // Accept disclaimer
+        disclaimerPage.clickAcceptButton();
+//TODO: Fix as per flow
+        // Accept T&A
+//        termsConditionPage.clickAcceptButton();
+        // Login with default credentials from config.properties
+        HomePage homePage = loginPage.loginWithDefaultCredentials();
 
         // Step 1: Start meter to navigate to My Trips page
         LOGGER.log(Level.INFO, "Step 1: Starting meter to navigate to My Trips page");

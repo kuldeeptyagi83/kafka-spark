@@ -9,11 +9,9 @@ import org.testng.annotations.Listeners;
 
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
-import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import static A2BTA.DriverApp.utils.DriverManager.developmentMode;
 import static org.testng.Assert.assertTrue;
 
 /**
@@ -52,45 +50,14 @@ public class BaseTest {
         // Start Appium server
         startAppiumServer();
 
-        // Initialize driver
-        initializeAndroidDriver();
-
-        // Initialize pages
-        initializePages();
-
-        // Skip setupApp if in development mode
-        if (!developmentMode) {
-            // Setup app for testing
-            setupApp();
-        } else {
-            System.out.println("Development mode: Skipping setupApp to preserve app state");
-        }
     }
 
     /**
      * Launch app before each test method
      */
     @BeforeMethod
-    public void cleanSetup() {
+    public void cleanSetup() throws MalformedURLException {
         LOGGER.log(Level.INFO, "Terminating and launching app ...");
-        String appPackage = config.getProperty("app.package");
-
-        // Terminate the app if it's running
-        DriverManager.getDriver().executeScript("mobile: terminateApp", Map.of("appId", appPackage));
-
-        // Launch the app
-        DriverManager.getDriver().executeScript("mobile: activateApp", Map.of("appId", appPackage));
-
-        LOGGER.log(Level.INFO, "Terminated and launched app successfully");
-    }
-
-    /**
-     * Launch app before each test method
-     */
-//    TODO:
-//    @BeforeMethod
-//    public void cleanSetup() {
-//        LOGGER.log(Level.INFO, "Terminating and launching app ...");
 //        String appPackage = config.getProperty("app.package");
 //
 //        // Terminate the app if it's running
@@ -98,9 +65,21 @@ public class BaseTest {
 //
 //        // Launch the app
 //        DriverManager.getDriver().executeScript("mobile: activateApp", Map.of("appId", appPackage));
-//
-//        LOGGER.log(Level.INFO, "Terminated and launched app successfully");
-//    }
+
+        // Quit the driver
+        DriverManager.quitDriver();
+
+        // Initialize driver
+        initializeAndroidDriver();
+
+        // Initialize pages
+        initializePages();
+
+        setupApp();
+
+
+        LOGGER.log(Level.INFO, "Terminated and launched app successfully");
+    }
 
 
     /**
@@ -160,13 +139,11 @@ public class BaseTest {
         setupPage.enterUriPortAndAsset();
         assertTrue(disclaimerPage.isDisclaimerPageDisplayed(), "Disclaimer page should be displayed");
 
-        // Accept disclaimer
-        disclaimerPage.clickAcceptButton();
-
-        // Accept T&A
-        termsConditionPage.clickAcceptButton();
-
         //TODO: Fix as per flow
+        // Accept disclaimer
+//        disclaimerPage.clickAcceptButton();
+        // Accept T&A
+//        termsConditionPage.clickAcceptButton();
         // Verify disclaimer page is displayed
 //        assertTrue(termsConditionPage.isTermsAndConditionPageDisplayed(), "Terms and condition page should be displayed.");
 

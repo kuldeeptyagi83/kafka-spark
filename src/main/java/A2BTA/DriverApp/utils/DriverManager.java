@@ -50,11 +50,13 @@ public class DriverManager {
         options.setAppPackage(appPackage);
         options.setAppActivity(appActivity);
         options.setAutomationName("UiAutomator2");
-        options.setCapability("noReset", developmentMode);  // Don't clear the app data, such as its cache
-        options.setCapability("fullReset", false);  // Uninstall and reinstall the newer version of app
+        options.setCapability("noReset", false);  // Don't clear the app data, such as its cache
+//        options.setCapability("fastReset", true);  // Faster alternative to fullReset when app is already installed
+        // Changed fullReset to false as it requires an app capability (APK path), which we don't have
+        options.setCapability("fullReset", false);  // Don't uninstall app before new session
         options.setCapability("autoGrantPermissions", true);
         // 🚀 Key capabilities for keyboard control - Not working as expected
-        options.setCapability("unicodeKeyboard", true); // Enables Appium's Unicode keyboard
+        options.setCapability("hideKeyboard", true); // Enables Appium's Unicode keyboard
         options.setCapability("resetKeyboard", true);   // Resets to original keyboard after test
 
         setDriver(new AndroidDriver(AppiumServerManager.getServiceUrl(), options));

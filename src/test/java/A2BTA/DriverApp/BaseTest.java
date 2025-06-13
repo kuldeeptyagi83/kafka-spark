@@ -9,9 +9,11 @@ import org.testng.annotations.Listeners;
 
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import static A2BTA.DriverApp.utils.DriverManager.initializeAndroidDriver;
 import static org.testng.Assert.assertTrue;
 
 /**
@@ -50,6 +52,11 @@ public class BaseTest {
         // Start Appium server
         startAppiumServer();
 
+        if (config.getProperty("test.reinitialize.driver", "true").equals("false")) {
+            // Full driver reinitialization
+            DriverManager.quitDriver();
+            initializeDriver();
+        }
     }
 
     /**
@@ -58,19 +65,17 @@ public class BaseTest {
     @BeforeMethod
     public void cleanSetup() throws MalformedURLException {
         LOGGER.log(Level.INFO, "Terminating and launching app ...");
-//        String appPackage = config.getProperty("app.package");
-//
-//        // Terminate the app if it's running
-//        DriverManager.getDriver().executeScript("mobile: terminateApp", Map.of("appId", appPackage));
-//
-//        // Launch the app
-//        DriverManager.getDriver().executeScript("mobile: activateApp", Map.of("appId", appPackage));
 
-        // Quit the driver
-        DriverManager.quitDriver();
-
-        // Initialize driver
-        initializeAndroidDriver();
+        if (config.getProperty("test.reinitialize.driver", "true").equals("true")) {
+            // Full driver reinitialization
+            DriverManager.quitDriver();
+            initializeDriver();
+        } else {
+            // Just terminate and relaunch app
+            String appPackage = config.getProperty("app.package");
+            DriverManager.getDriver().executeScript("mobile: terminateApp", Map.of("appId", appPackage));
+            DriverManager.getDriver().executeScript("mobile: activateApp", Map.of("appId", appPackage));
+        }
 
         // Initialize pages
         initializePages();
@@ -98,14 +103,14 @@ public class BaseTest {
     /**
      * Initialize Android driver
      */
-    private void initializeAndroidDriver() throws MalformedURLException {
+    private void initializeDriver() throws MalformedURLException {
         LOGGER.log(Level.INFO, "Initializing Android driver");
         String platformName = config.getProperty("device.platform");
         String deviceName = config.getProperty("device.name");
         String platformVersion = config.getProperty("device.version");
         String appPackage = config.getProperty("app.package");
         String appActivity = config.getProperty("app.activity");
-        DriverManager.initializeAndroidDriver(platformName, deviceName, platformVersion, appPackage, appActivity);
+        initializeAndroidDriver(platformName, deviceName, platformVersion, appPackage, appActivity);
         LOGGER.log(Level.INFO, "Android driver initialized successfully");
     }
 

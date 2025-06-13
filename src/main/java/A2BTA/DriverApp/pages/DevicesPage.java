@@ -1,14 +1,13 @@
 package A2BTA.DriverApp.pages;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
+import io.appium.java_client.AppiumBy;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 
-import io.appium.java_client.AppiumBy;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class DevicesPage extends BasePage {
     private static final Logger LOGGER = Logger.getLogger(DevicesPage.class.getName());
@@ -60,6 +59,7 @@ public class DevicesPage extends BasePage {
 
     /**
      * Check if Devices page is displayed
+     *
      * @return true if Devices page is displayed, false otherwise
      */
     public boolean isDevicesPageDisplayed() {
@@ -85,6 +85,7 @@ public class DevicesPage extends BasePage {
 
     /**
      * Check if Shadow Meter is displayed in the devices list
+     *
      * @return true if Shadow Meter is displayed, false otherwise
      */
     public boolean isShadowMeterDisplayed() {
@@ -100,6 +101,7 @@ public class DevicesPage extends BasePage {
 
     /**
      * Check if Shadow Meter status is Disconnected
+     *
      * @return true if Shadow Meter status is Disconnected, false otherwise
      */
     public boolean isShadowMeterDisconnected() {
@@ -115,6 +117,7 @@ public class DevicesPage extends BasePage {
 
     /**
      * Check if Shadow Meter Bluetooth address matches expected value
+     *
      * @param expectedAddress Expected Bluetooth address
      * @return true if Bluetooth address matches, false otherwise
      */
@@ -133,6 +136,7 @@ public class DevicesPage extends BasePage {
 
     /**
      * Get Shadow Meter Bluetooth address
+     *
      * @return Bluetooth address of Shadow Meter
      */
     public String getShadowMeterBluetoothAddress() {
@@ -150,6 +154,7 @@ public class DevicesPage extends BasePage {
 
     /**
      * Check if Shadow Meter Connect button is displayed
+     *
      * @return true if Connect button is displayed, false otherwise
      */
     public boolean isShadowMeterConnectButtonDisplayed() {
@@ -159,6 +164,35 @@ public class DevicesPage extends BasePage {
             return true;
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "Shadow Meter Connect button is not displayed", e);
+            return false;
+        }
+    }
+
+    /**
+     * Find and click a button associated with a specific device name
+     * Uses parent-child relationship in XPath
+     *
+     * @param deviceName The name of the device to connect to
+     * @return true if the button was found and clicked, false otherwise
+     */
+    public boolean connectToDeviceByName(String deviceName) {
+        LOGGER.log(Level.INFO, "Attempting to connect to device: {0}", deviceName);
+
+        try {
+            // Combined XPath using parent-child relationship
+            String xpath = String.format(
+                    "//android.widget.TextView[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeviceName_TextView' and @text='%s']"
+                            + "/parent::*/parent::*"  // Navigate up to common ancestor
+                            + "//android.widget.Button[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/ConnectButton']",
+                    deviceName);
+
+            WebElement connectButton = driver.findElement(By.xpath(xpath));
+            waitForElementToBeClickable(connectButton);
+            connectButton.click();
+            LOGGER.log(Level.INFO, "Successfully clicked connect button for device: {0}", deviceName);
+            return true;
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Failed to connect to device: " + deviceName, e);
             return false;
         }
     }
@@ -239,6 +273,7 @@ public class DevicesPage extends BasePage {
 
     /**
      * Verify Shadow Meter row details
+     *
      * @param expectedBluetoothAddress Expected Bluetooth address
      * @return true if all details match expectations, false otherwise
      */
@@ -294,6 +329,7 @@ public class DevicesPage extends BasePage {
 
     /**
      * Click Connect button for a specific device
+     *
      * @param deviceName Device name to connect
      * @return true if Connect button was clicked successfully, false otherwise
      */
@@ -321,17 +357,18 @@ public class DevicesPage extends BasePage {
     }
 
 
-    public boolean isShadowMeterConnected(){
-         if (isElementDisplayed(shadowMeterUnableText)) {
-             acknowledgeButton.click();
-             return false ;
+    public boolean isShadowMeterConnected() {
+        if (isElementDisplayed(shadowMeterUnableText)) {
+            acknowledgeButton.click();
+            return false;
         } else
-        return true;
+            return true;
     }
 
     public void clickConnectForShadowMeter() {
         // Click the Connect button
-        getShadowMeterConnectButton.click();
+//        getShadowMeterConnectButton.click();
+        connectToDeviceByName("Shadow Meter");
         LOGGER.log(Level.INFO, "Clicked Connect button for shadow meter");
     }
 }

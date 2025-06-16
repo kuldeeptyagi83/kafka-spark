@@ -110,16 +110,14 @@ public class SmokeTests extends BaseTest {
         // Verify Shadow Meter details
         assertTrue(devicePage.isShadowMeterDisplayed(), "Shadow Meter should be displayed in the devices list");
         assertTrue(devicePage.isShadowMeterDisconnected(), "Shadow Meter status should be Disconnected");
-        devicePage.selectTerminalForShadowMeter();
+        devicePage.selectTerminalForShadowMeter("Shadow Meter", expectedBluetoothAddress);
         devicePage.clickConnectForShadowMeter();
 
 //TODO: Use hard assertion instead of soft
-//assertTrue(devicePage.isShadowMeterConnected(), "Shadow Meter connection Status");
-
         softAssert.assertTrue(devicePage.isShadowMeterConnected(), "Shadow Meter connection Status should be Connected");
         // Alternative approach using the findDeviceRowByDetails method
-        assertTrue(devicePage.findDeviceRowByDetails("Shadow Meter", "Disconnected", expectedBluetoothAddress),
-                "Should find Shadow Meter row with Disconnected status and correct Bluetooth address");
+        assertTrue(devicePage.findDeviceRowByDetails("Shadow Meter", "Connected", expectedBluetoothAddress),
+                "Should find Shadow Meter row with Connected status and correct Bluetooth address");
 
         LOGGER.log(Level.INFO, "Shadow Meter details verified successfully");
     }

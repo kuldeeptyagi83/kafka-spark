@@ -24,9 +24,8 @@ public class BaseTest {
     private static final Logger LOGGER = Logger.getLogger(BaseTest.class.getName());
 
     // Page objects
-    protected DisclaimerPage disclaimerPage;
+    protected DisclaimerAndConditionScreen disclaimerAndConditionScreen;
     protected SetupPage setupPage;
-    protected TermsConditionPage termsConditionPage;
     protected LoginPage loginPage;
     protected DevicesPage devicePage;
     protected HomePage homePage;
@@ -117,8 +116,7 @@ public class BaseTest {
     private void initializePages() {
         // Initialize page objects
         setupPage = new SetupPage();
-        disclaimerPage = new DisclaimerPage();
-        termsConditionPage = new TermsConditionPage();
+        disclaimerAndConditionScreen = new DisclaimerAndConditionScreen();
         loginPage = new LoginPage();
         fareBreakdownPage = new FareBreakdownPage();
         devicePage = new DevicesPage();
@@ -142,15 +140,7 @@ public class BaseTest {
         assertTrue(setupPage.isSetupPageDisplayedForURI(), "Setup screen for URI,POrt and Asset Id should be displayed");
 
         setupPage.enterUriPortAndAsset();
-        assertTrue(disclaimerPage.isDisclaimerPageDisplayed(), "Disclaimer page should be displayed");
-
-        //TODO: Fix as per flow
-        // Accept disclaimer
-//        disclaimerPage.clickAcceptButton();
-        // Accept T&A
-//        termsConditionPage.clickAcceptButton();
-        // Verify disclaimer page is displayed
-//        assertTrue(termsConditionPage.isTermsAndConditionPageDisplayed(), "Terms and condition page should be displayed.");
+        assertTrue(disclaimerAndConditionScreen.isDisclaimerScreenDisplayed(), "Disclaimer page should be displayed");
 
         LOGGER.log(Level.INFO, "App setup completed successfully");
     }

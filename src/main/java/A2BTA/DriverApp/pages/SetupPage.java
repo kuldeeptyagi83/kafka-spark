@@ -3,7 +3,6 @@ package A2BTA.DriverApp.pages;
 import A2BTA.DriverApp.utils.ConfigManager;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.FindBy;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -19,24 +18,24 @@ public class SetupPage extends BasePage {
 
     @AndroidFindBy(uiAutomator = "new UiSelector().resourceId(\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/AdminPINTextView\")")
     private WebElement ele;
-    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AdminPINTextView")
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AdminPINTextView")
     private WebElement adminPinTextView;
-    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/ServerAddress_Text")
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/ServerAddress_Text")
     private WebElement uriText;
-    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Port_Text")
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Port_Text")
     private WebElement portText;
-    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AssetId_Text")
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/AssetId_Text")
     private WebElement assetIdText;
-    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/UpdateSettingsButton")
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/UpdateSettingsButton")
     private WebElement connectButton;
-    @FindBy(xpath = "//android.widget.Button[@resource-id=\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/ButtonTextButton\" and @text='CLR']")
+    @AndroidFindBy(xpath = "//android.widget.Button[@resource-id=\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/ButtonTextButton\" and @text='CLR']")
     private WebElement clearButton;
-    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/SetupButton")
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/SetupButton")
     private WebElement settingButton;
-    @FindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView")
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView")
     private WebElement title;
     // Enter PIN to modify connection settings element
-    @FindBy(xpath = "//android.widget.TextView[contains(@text, 'Enter PIN to modify connection settings')]")
+    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Enter PIN to modify connection settings')]")
     private WebElement connectionSettingPinTitle;
 
     public SetupPage() {

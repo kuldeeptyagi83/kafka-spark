@@ -27,25 +27,25 @@ public class SmokeTests extends BaseTest {
 
     @Test(description = "Cancel on disclaimer screen navigate back to setup screen")
     public void clickCancelOnDisclaimer() {
-        disclaimerPage.clickCancelButton();
+        disclaimerAndConditionScreen.clickDisclaimerAcceptButton();
         assertTrue(setupPage.isSetupPageDisplayedForURI(), "Setup page should be displayed");
     }
 
     @Test(description = "Accept on disclaimer screen navigate to T&A screen")
     public void clickAcceptOnDisclaimer() {
-        disclaimerPage.clickAcceptButton();
+        disclaimerAndConditionScreen.clickDisclaimerAcceptButton();
 //TODO: Fix as per flow
-//        assertTrue(termsConditionPage.isTermsAndConditionPageDisplayed(),"Terms and Condition page should be displayed");
+//        assertTrue(disclaimerAndConditionScreen.isTermsAndConditionPageDisplayed(),"Terms and Condition page should be displayed");
         assertTrue(loginPage.isLoginPageDisplayed(), "Login page should be displayed");
     }
 
     @Test(description = "Verify login functionality with valid credentials")
     public void loginWithValidCredentials() {
         // Accept disclaimer
-        disclaimerPage.clickAcceptButton();
+        disclaimerAndConditionScreen.clickDisclaimerAcceptButton();
 //TODO: Fix as per flow
         // Accept T&A
-//        termsConditionPage.clickAcceptButton();
+//        disclaimerAndConditionScreen.clickTnCAcceptButton();
 
         // Login with default credentials from config.properties
         HomePage homePage = loginPage.loginWithDefaultCredentials();
@@ -57,10 +57,10 @@ public class SmokeTests extends BaseTest {
     @Test(description = "Verify login functionality with Invalid credentials")
     public void loginWithInvalidCredentials() {
         // Accept disclaimer
-        disclaimerPage.clickAcceptButton();
+        disclaimerAndConditionScreen.clickDisclaimerAcceptButton();
 //TODO: Fix as per flow
         // Accept T&A
-//        termsConditionPage.clickAcceptButton();
+//        disclaimerAndConditionScreen.clickTnCAcceptButton();
 
         // Login with invalid credentials
         loginPage.login("123", "456");
@@ -72,19 +72,19 @@ public class SmokeTests extends BaseTest {
     @Test(description = "Verify cancel on login screen navigate back to disclaimer or T&C page")
     public void clickCancelOnLoginScreen() {
         // Accept disclaimer
-        disclaimerPage.clickAcceptButton();
+        disclaimerAndConditionScreen.clickDisclaimerAcceptButton();
 //TODO: Fix as per flow
         // Accept T&A
-//        termsConditionPage.clickAcceptButton();
+//        disclaimerAndConditionScreen.clickTnCAcceptButton();
 
         // Click cancel button on login page
         loginPage.clickCancelButton();
 //TODO: Fix as per flow
         // Verify Terms and condition page is displayed
-//        assertTrue(termsConditionPage.isTermsAndConditionPageDisplayed(), "Terms and condition page should be displayed after clicking cancel on login");
+//        assertTrue(disclaimerAndConditionScreen.isTermsAndConditionPageDisplayed(), "Terms and condition page should be displayed after clicking cancel on login");
 
         // Verify disclaimer page is displayed
-        assertTrue(disclaimerPage.isDisclaimerPageDisplayed(), "Disclaimer page should be displayed after clicking cancel on login");
+        assertTrue(disclaimerAndConditionScreen.isDisclaimerScreenDisplayed(), "Disclaimer page should be displayed after clicking cancel on login");
     }
 
     @Test(description = "Verify Shadow Meter is displayed and connected")
@@ -94,10 +94,10 @@ public class SmokeTests extends BaseTest {
         LOGGER.log(Level.INFO, "Starting test to verify Shadow Meter details");
 
         // Accept disclaimer
-        disclaimerPage.clickAcceptButton();
+        disclaimerAndConditionScreen.clickDisclaimerAcceptButton();
 //TODO: Fix as per flow
         // Accept T&A
-//        termsConditionPage.clickAcceptButton();
+//        disclaimerAndConditionScreen.clickTnCAcceptButton();
         // Login with default credentials from config.properties
         HomePage homePage = loginPage.loginWithDefaultCredentials();
 
@@ -110,16 +110,14 @@ public class SmokeTests extends BaseTest {
         // Verify Shadow Meter details
         assertTrue(devicePage.isShadowMeterDisplayed(), "Shadow Meter should be displayed in the devices list");
         assertTrue(devicePage.isShadowMeterDisconnected(), "Shadow Meter status should be Disconnected");
-        devicePage.selectTerminalForShadowMeter();
+        devicePage.selectTerminalForShadowMeter("Shadow Meter", expectedBluetoothAddress);
         devicePage.clickConnectForShadowMeter();
 
 //TODO: Use hard assertion instead of soft
-//assertTrue(devicePage.isShadowMeterConnected(), "Shadow Meter connection Status");
-
         softAssert.assertTrue(devicePage.isShadowMeterConnected(), "Shadow Meter connection Status should be Connected");
         // Alternative approach using the findDeviceRowByDetails method
-        assertTrue(devicePage.findDeviceRowByDetails("Shadow Meter", "Disconnected", expectedBluetoothAddress),
-                "Should find Shadow Meter row with Disconnected status and correct Bluetooth address");
+        assertTrue(devicePage.findDeviceRowByDetails("Shadow Meter", "Connected", expectedBluetoothAddress),
+                "Should find Shadow Meter row with Connected status and correct Bluetooth address");
 
         LOGGER.log(Level.INFO, "Shadow Meter details verified successfully");
     }
@@ -127,10 +125,10 @@ public class SmokeTests extends BaseTest {
     @Test(description = "Verify all the modules are loaded")
     public void verifyAllTheModulesAreLoaded() {
         // Accept disclaimer
-        disclaimerPage.clickAcceptButton();
+        disclaimerAndConditionScreen.clickDisclaimerAcceptButton();
 //TODO: Fix as per flow
         // Accept T&A
-//        termsConditionPage.clickAcceptButton();
+//        disclaimerAndConditionScreen.clickTnCAcceptButton();
         // Login with default credentials from config.properties
         HomePage homePage = loginPage.loginWithDefaultCredentials();
 
@@ -157,10 +155,10 @@ public class SmokeTests extends BaseTest {
         SoftAssert softAssert = new SoftAssert();
 
         // Accept disclaimer
-        disclaimerPage.clickAcceptButton();
+        disclaimerAndConditionScreen.clickDisclaimerAcceptButton();
 //TODO: Fix as per flow
         // Accept T&A
-//        termsConditionPage.clickAcceptButton();
+//        disclaimerAndConditionScreen.clickTnCAcceptButton();
         // Login with default credentials from config.properties
         HomePage homePage = loginPage.loginWithDefaultCredentials();
 

@@ -1,8 +1,12 @@
 package A2BTA.DriverApp;
 
+import A2BTA.DriverApp.pages.DevicesPage;
 import A2BTA.DriverApp.pages.HomePage;
 import A2BTA.DriverApp.utils.AppiumUtils;
-import A2BTA.DriverApp.utils.ConfigManager;
+import A2BTA.DriverApp.utils.TestConstants;
+
+import static A2BTA.DriverApp.utils.TestConstants.APP_PACKAGE;
+import static A2BTA.DriverApp.utils.TestConstants.BLUETOOTH_TERMINAL_NAME;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 
@@ -16,13 +20,11 @@ import static org.testng.Assert.assertTrue;
  */
 public class SmokeTests extends BaseTest {
     private static final Logger LOGGER = Logger.getLogger(SmokeTests.class.getName());
-    private static final ConfigManager config = ConfigManager.getInstance();
-    private static final String expectedBluetoothAddress = config.getProperty("bluetooth.terminal.name");
 
 
     @Test(description = "verify the app is running in the foreground, not in the background")
     public void verifyAppIsNotInBackground() {
-        AppiumUtils.checkAppIsNotInBackground(config.getProperty("app.package"));
+        AppiumUtils.checkAppIsNotInBackground(APP_PACKAGE);
     }
 
     @Test(description = "Cancel on disclaimer screen navigate back to setup screen")
@@ -110,13 +112,13 @@ public class SmokeTests extends BaseTest {
         // Verify Shadow Meter details
         assertTrue(devicePage.isShadowMeterDisplayed(), "Shadow Meter should be displayed in the devices list");
         assertTrue(devicePage.isShadowMeterDisconnected(), "Shadow Meter status should be Disconnected");
-        devicePage.selectTerminalForShadowMeter("Shadow Meter", expectedBluetoothAddress);
+        devicePage.selectTerminalForShadowMeter("Shadow Meter", BLUETOOTH_TERMINAL_NAME);
         devicePage.clickConnectForShadowMeter();
 
 //TODO: Use hard assertion instead of soft
         softAssert.assertTrue(devicePage.isShadowMeterConnected(), "Shadow Meter connection Status should be Connected");
         // Alternative approach using the findDeviceRowByDetails method
-        assertTrue(devicePage.findDeviceRowByDetails("Shadow Meter", "Connected", expectedBluetoothAddress),
+        assertTrue(devicePage.findDeviceRowByDetails("Shadow Meter", "Connected", BLUETOOTH_TERMINAL_NAME),
                 "Should find Shadow Meter row with Connected status and correct Bluetooth address");
 
         LOGGER.log(Level.INFO, "Shadow Meter details verified successfully");
@@ -162,17 +164,29 @@ public class SmokeTests extends BaseTest {
         // Login with default credentials from config.properties
         HomePage homePage = loginPage.loginWithDefaultCredentials();
 
+        // Ensure Shadow Meter is connected before starting meter
+        LOGGER.log(Level.INFO, "Ensuring Shadow Meter is connected before starting meter");
+        DevicesPage devicesPage = homePage.navigateToDevices();
+        boolean shadowMeterConnected = devicesPage.ensureShadowMeterIsConnected(BLUETOOTH_TERMINAL_NAME);
+        assertTrue(shadowMeterConnected, "Shadow Meter should be connected before starting meter");
+        // Navigate back to home page
+        devicesPage.clickBackButton();
+
         // Step 1: Start meter to navigate to My Trips page
         LOGGER.log(Level.INFO, "Step 1: Starting meter to navigate to My Trips page");
         homePage.clickStartMeterButton();
         assertTrue(myTripsPage.isMyTripsPageDisplayed(), "My trips page should be displayed after starting meter");
 
         // Step 2: Verify all elements are displayed on the My Trips page
-        LOGGER.log(Level.INFO, "Step 2: Verifying all elements on My Trips page");
-        assertTrue(myTripsPage.verifyAllMyTripsPageElements(), "All elements should be displayed on My Trips page");
+        LOGGER.log(Level.INFO, "Step 2: Verifying my trips section elements on My Trips page");
+        assertTrue(myTripsPage.verifyMyTripsSectionElements(), "My trips section elements should be displayed on My Trips page");
+
+        // Step 2: Verify buttons on the My Trips page
+        LOGGER.log(Level.INFO, "Step 3: Verifying MyTripsBottomPanel buttons on My Trips page");
+        assertTrue(myTripsPage.verifyMyTripsBottomPanelButtons(), "MyTripsBottomPanel buttons should be displayed on My Trips page");
 
         // Step 3: Verify specific values on the My Trips page
-        LOGGER.log(Level.INFO, "Step 3: Verifying specific values on My Trips page");
+        LOGGER.log(Level.INFO, "Step 4: Verifying specific values on My Trips page");
 
         // Get and verify trip number
         String tripNumber = myTripsPage.getTripNumber();
@@ -193,9 +207,6 @@ public class SmokeTests extends BaseTest {
 //        String extrasAmount = myTripsPage.getExtrasAmount();
 //        softAssert.assertEquals(extrasAmount, "1.32", "Extras amount should be 1.32");
 //        LOGGER.log(Level.INFO, "Extras amount: " + extrasAmount);
-
-        // Step 4: Test functionality of buttons
-        LOGGER.log(Level.INFO, "Step 4: Testing functionality of buttons");
 
         // Click VIEW button for fees
 //        myTripsPage.clickViewButton();

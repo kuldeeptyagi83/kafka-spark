@@ -21,92 +21,41 @@ public class MyTripsPage extends BasePage {
     private static final int PAYMENTS_TRIP_BUTTON_X = 540;
     private static final int PAYMENTS_TRIP_BUTTON_Y = 1070;
 
-    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView_Compact")
-    private WebElement myTripsTitle;
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Plot_Button_LTR")
+    private WebElement goOnDutyButton;  // Go On Duty
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Home_Button_LTR")
+    private WebElement homeButton; // Home
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/NewQuery_Button_LTR")
+    private WebElement tripIssuesButton;  // Trip Issues
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/ShowPaymentViewButton_LTR")
+    private WebElement paymentsButton; // Payments
 
+    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView_Compact")
+    private WebElement myTripsTitle; // My Trips
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'On Trip #')]")
     private WebElement tripNumberText;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'HIRED')]")
-    private WebElement hiredStatusText;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Fare')]")
-    private WebElement fareText;
-
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Requested Pickup:')]")
     private WebElement requestedPickupText;
-
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'IVTSyd')]")
     private WebElement ivtSydText;
-
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Meter On')]")
     private WebElement meterOnText;
-
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Duration:')]")
     private WebElement durationText;
-
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Pick Up')]")
     private WebElement pickUpText;
-
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Street Hail')]")
     private WebElement streetHailText;
-
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Locate')]")
     private WebElement locateText;
-
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, '1')]")
     private WebElement locateNumberText;
-
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Nav')]")
     private WebElement navText;
-
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Destination')]")
     private WebElement destinationText;
-
     @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'As Directed')]")
     private WebElement asDirectedText;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, '5.12')]")
-    private WebElement fareAmountText;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Incl. Fees')]")
-    private WebElement inclFeesText;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, '3.60')]")
-    private WebElement feesAmountText;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'VIEW')]")
-    private WebElement viewButton;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Incl. Extras')]")
-    private WebElement inclExtrasText;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, '1.32')]")
-    private WebElement extrasAmountText;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'EDIT')]")
-    private WebElement editButton;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'PAUSE TRIP')]")
-    private WebElement pauseTripButton;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'END TRIP')]")
-    private WebElement endTripButton;
-
-    @AndroidFindBy(xpath = "//android.widget.TextView[contains(@text, 'Close')]")
-    private WebElement closeButton;
-
-    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Plot_Button_LTR")
-    private WebElement goOnDutyButton;
-
-    @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/Home_Button_LTR")
-    private WebElement homeButton;
-
-    @AndroidFindBy(xpath = "//android.widget.Button[contains(@text, 'Trip Issues')]")
-    private WebElement tripIssuesButton;
-
-    @AndroidFindBy(xpath = "//android.widget.Button[contains(@text, 'Payments')]")
-    private WebElement paymentsButton;
 
 
     public MyTripsPage() {
@@ -118,7 +67,7 @@ public class MyTripsPage extends BasePage {
      * Click pause trip button
      */
     public void clickPauseTripButton() {
-//pauseTripButton.click(); Did not work
+        // Click using coordinates
         createClickAction(PAUSE_TRIP_BUTTON_X, PAUSE_TRIP_BUTTON_Y);
         LOGGER.log(Level.INFO, "Pause trip button clicked");
 
@@ -128,11 +77,8 @@ public class MyTripsPage extends BasePage {
      * Click end trip button
      */
     public void clickEndTripButton() {
-
         // Click using coordinates
-//        endTripButton.click(); Did not work
         createClickAction(END_TRIP_BUTTON_X, END_TRIP_BUTTON_Y);
-
         LOGGER.log(Level.INFO, "End trip button clicked");
 
     }
@@ -150,7 +96,6 @@ public class MyTripsPage extends BasePage {
      * Click go on duty button
      */
     public void clickGoOnDutyButton() {
-
         goOnDutyButton.click();
         LOGGER.log(Level.INFO, "Go on duty button clicked");
 
@@ -160,41 +105,11 @@ public class MyTripsPage extends BasePage {
      * Click home button
      */
     public void clickHomeButton() {
-
         homeButton.click();
         LOGGER.log(Level.INFO, "Home button clicked");
 
     }
 
-    /**
-     * Click view button for fees
-     */
-    public void clickViewButton() {
-        try {
-            waitForElementToBeClickable(viewButton);
-            viewButton.click();
-            LOGGER.log(Level.INFO, "View button clicked");
-            closeButton.click();
-        } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Failed to click view button", e);
-            throw e;
-        }
-    }
-
-    /**
-     * Click edit button for extras
-     */
-    public void clickEditButton() {
-        try {
-            waitForElementToBeClickable(editButton);
-            editButton.click();
-            LOGGER.log(Level.INFO, "Edit button clicked");
-            closeButton.click();
-        } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Failed to click edit button", e);
-            throw e;
-        }
-    }
 
     /**
      * Click trip issues button
@@ -247,11 +162,10 @@ public class MyTripsPage extends BasePage {
      *
      * @return true if all elements are displayed, false otherwise
      */
-    public boolean verifyAllMyTripsPageElements() {
+    public boolean verifyMyTripsSectionElements() {
         try {
             waitForElement(myTripsTitle);
             waitForElement(tripNumberText);
-//            waitForElement(hiredStatusText);
             waitForElement(requestedPickupText);
             waitForElement(ivtSydText);
             waitForElement(meterOnText);
@@ -263,21 +177,6 @@ public class MyTripsPage extends BasePage {
             waitForElement(navText);
             waitForElement(destinationText);
             waitForElement(asDirectedText);
-//            waitForElement(fareText);
-//            waitForElement(fareAmountText);
-//            waitForElement(inclFeesText);
-//            waitForElement(feesAmountText);
-//            waitForElement(viewButton);
-//            waitForElement(inclExtrasText);
-//            waitForElement(extrasAmountText);
-//            waitForElement(editButton);
-//            waitForElement(pauseTripButton);
-//            waitForElement(endTripButton);
-            waitForElement(goOnDutyButton);
-            waitForElement(homeButton);
-            waitForElement(tripIssuesButton);
-            waitForElement(paymentsButton);
-
             LOGGER.log(Level.INFO, "All elements on My Trips page are displayed");
             return true;
         } catch (Exception e) {
@@ -304,51 +203,107 @@ public class MyTripsPage extends BasePage {
         }
     }
 
+
     /**
-     * Get fare amount
+     * Get button text
      *
-     * @return fare amount
+     * @param ele WebElement to get text from
+     * @return button text
      */
-    public String getFareAmount() {
+    public String getButtonText(WebElement ele) {
         try {
-            String fareAmount = fareAmountText.getText();
-            LOGGER.log(Level.INFO, "Fare amount: " + fareAmount);
-            return fareAmount;
+            String text = ele.getText();
+            LOGGER.log(Level.INFO, "Button text : " + text);
+            return text;
         } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Failed to get fare amount", e);
+            LOGGER.log(Level.WARNING, "Failed to get button text", e);
             throw e;
         }
     }
 
     /**
-     * Get fees amount
+     * Get button color
      *
-     * @return fees amount
+     * @param element WebElement to get color from
+     * @return button color as a string
      */
-    public String getFeesAmount() {
+    public String getButtonColor(WebElement element) {
         try {
-            String feesAmount = feesAmountText.getText();
-            LOGGER.log(Level.INFO, "Fees amount: " + feesAmount);
-            return feesAmount;
+            // Try different attributes that might contain color information
+            String backgroundColor = element.getAttribute("backgroundColor");
+            if (backgroundColor != null && !backgroundColor.isEmpty()) {
+                LOGGER.log(Level.INFO, "Button background color: " + backgroundColor);
+                return backgroundColor;
+            }
+
+            String color = element.getAttribute("color");
+            if (color != null && !color.isEmpty()) {
+                LOGGER.log(Level.INFO, "Button color: " + color);
+                return color;
+            }
+
+            // Try getting the background color using CSS value (may work in some contexts)
+            String cssBackgroundColor = element.getCssValue("background-color");
+            if (cssBackgroundColor != null && !cssBackgroundColor.isEmpty()) {
+                LOGGER.log(Level.INFO, "Button CSS background color: " + cssBackgroundColor);
+                return cssBackgroundColor;
+            }
+
+            LOGGER.log(Level.WARNING, "Could not determine button color");
+            return "";
         } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Failed to get fees amount", e);
-            throw e;
+            LOGGER.log(Level.WARNING, "Failed to get button color", e);
+            return "";
         }
     }
 
     /**
-     * Get extras amount
+     * Verify all buttons on the My Trips page
      *
-     * @return extras amount
+     * @return true if all button texts match expected values, false otherwise
      */
-    public String getExtrasAmount() {
+    public boolean verifyMyTripsBottomPanelButtons() {
         try {
-            String extrasAmount = extrasAmountText.getText();
-            LOGGER.log(Level.INFO, "Extras amount: " + extrasAmount);
-            return extrasAmount;
+            waitForElement(goOnDutyButton);
+            waitForElement(homeButton);
+            waitForElement(tripIssuesButton);
+            waitForElement(paymentsButton);
+
+            // Get button texts
+            String goOnDutyText = getButtonText(goOnDutyButton);
+            String homeText = getButtonText(homeButton);
+            String tripIssuesText = getButtonText(tripIssuesButton);
+            String paymentsText = getButtonText(paymentsButton);
+
+            // Get button colors
+//            String goOnDutyColor = getButtonColor(goOnDutyButton);
+//            String homeColor = getButtonColor(homeButton);
+//            String tripIssuesColor = getButtonColor(tripIssuesButton);
+//            String paymentsColor = getButtonColor(paymentsButton);
+
+            // Verify button texts
+            boolean goOnDutyTextMatch = "Go On Duty".equals(goOnDutyText);
+            boolean homeTextMatch = "Home".equals(homeText);
+            boolean tripIssuesTextMatch = "Trip Issues".equals(tripIssuesText);
+            boolean paymentsTextMatch = "Payments".equals(paymentsText);
+
+            // Log text verification results
+            LOGGER.log(Level.INFO, "Go On Duty button text verification: " + goOnDutyTextMatch);
+            LOGGER.log(Level.INFO, "Home button text verification: " + homeTextMatch);
+            LOGGER.log(Level.INFO, "Trip Issues button text verification: " + tripIssuesTextMatch);
+            LOGGER.log(Level.INFO, "Payments button text verification: " + paymentsTextMatch);
+
+            // Log button colors
+//            LOGGER.log(Level.INFO, "Go On Duty button color: " + goOnDutyColor);
+//            LOGGER.log(Level.INFO, "Home button color: " + homeColor);
+//            LOGGER.log(Level.INFO, "Trip Issues button color: " + tripIssuesColor);
+//            LOGGER.log(Level.INFO, "Payments button color: " + paymentsColor);
+
+            // Return true if all button texts match expected values
+            return goOnDutyTextMatch && homeTextMatch && tripIssuesTextMatch && paymentsTextMatch;
         } catch (Exception e) {
-            LOGGER.log(Level.WARNING, "Failed to get extras amount", e);
-            throw e;
+            LOGGER.log(Level.WARNING, "Failed to verify all My Trips buttons", e);
+            return false;
         }
     }
 }

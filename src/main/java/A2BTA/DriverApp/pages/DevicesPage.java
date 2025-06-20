@@ -26,8 +26,14 @@ public class DevicesPage extends BasePage {
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Shadow Meter']/../..//*[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/Disconnected_TextView']")
     private WebElement shadowMeterDisconnectedStatus;
 
+    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Shadow Meter']/../..//*[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/Connected_TextView']")
+    private WebElement shadowMeterConnectedStatus;
+
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Shadow Meter']/../..//*[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/ConnectButton']")
     private WebElement shadowMeterConnectButton;
+
+    @AndroidFindBy(xpath = "//android.widget.TextView[@text='Shadow Meter']/../..//*[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/DisconnectButton']")
+    private WebElement shadowMeterDisconnectButton;
 
     // Bluetooth/terminal dropdown for Shadow Meter
     @AndroidFindBy(xpath = "//android.widget.TextView[@text='Shadow Meter']/../..//*[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeviceAddress_Spinner']")
@@ -84,6 +90,69 @@ public class DevicesPage extends BasePage {
             return true;
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "Shadow Meter is not displayed in the devices list", e);
+            return false;
+        }
+    }
+
+
+    public boolean isShadowMeterConnected() {
+        try {
+            waitForElement(shadowMeterConnectedStatus);
+            LOGGER.log(Level.INFO, "Shadow Meter status is Connected");
+            return true;
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Shadow Meter status is not Disconnected", e);
+            if (isElementDisplayed(shadowMeterUnableText)) {
+                acknowledgeButton.click();
+                return false;
+            }
+            return false;
+        }
+    }
+
+    public void clickConnectForShadowMeter() {
+        // Click the Connect button
+        connectToDeviceByName("Shadow Meter");
+        LOGGER.log(Level.INFO, "Clicked Connect button for shadow meter");
+    }
+    
+    /**
+     * Ensure Shadow Meter is connected
+     * Checks if Shadow Meter is connected, and if not, connects it
+     * 
+     * @param bluetoothAddress The Bluetooth address to use for connection
+     * @return true if Shadow Meter is connected (either already or after connecting), false otherwise
+     */
+    public boolean ensureShadowMeterIsConnected(String bluetoothAddress) {
+        LOGGER.log(Level.INFO, "Ensuring Shadow Meter is connected");
+        
+        try {
+            // Check if Shadow Meter is already connected
+            if (isShadowMeterConnected()) {
+                LOGGER.log(Level.INFO, "Shadow Meter is already connected");
+                return true;
+            }
+            
+            // Shadow Meter is not connected, so connect it
+            LOGGER.log(Level.INFO, "Shadow Meter is not connected, connecting now");
+            
+            // Select the terminal for Shadow Meter
+            selectTerminalForShadowMeter("Shadow Meter", bluetoothAddress);
+            
+            // Click connect button
+            clickConnectForShadowMeter();
+            
+            // Verify connection was successful
+            boolean connected = isShadowMeterConnected();
+            if (connected) {
+                LOGGER.log(Level.INFO, "Successfully connected Shadow Meter");
+            } else {
+                LOGGER.log(Level.WARNING, "Failed to connect Shadow Meter");
+            }
+            
+            return connected;
+        } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Error ensuring Shadow Meter is connected", e);
             return false;
         }
     }
@@ -207,17 +276,4 @@ public class DevicesPage extends BasePage {
     }
 
 
-    public boolean isShadowMeterConnected() {
-        if (isElementDisplayed(shadowMeterUnableText)) {
-            acknowledgeButton.click();
-            return false;
-        } else
-            return true;
-    }
-
-    public void clickConnectForShadowMeter() {
-        // Click the Connect button
-        connectToDeviceByName("Shadow Meter");
-        LOGGER.log(Level.INFO, "Clicked Connect button for shadow meter");
-    }
 }

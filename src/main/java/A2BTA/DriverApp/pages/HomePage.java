@@ -1,10 +1,12 @@
 package A2BTA.DriverApp.pages;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
+import A2BTA.DriverApp.utils.TestConstants;
+import static A2BTA.DriverApp.utils.TestConstants.BLUETOOTH_TERMINAL_NAME;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import org.openqa.selenium.WebElement;
+
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 
 /**
@@ -114,18 +116,21 @@ public class HomePage extends BasePage {
     }
 
 
-
     /**
      * Navigate to Devices page
+     *
+     * @return DevicesPage instance for method chaining
      */
-    public void navigateToDevices() {
+    public DevicesPage navigateToDevices() {
         LOGGER.log(Level.INFO, "Navigating to Devices page");
 
         try {
             waitForElementToBeClickable(navigateToDeviceButton);
             navigateToDeviceButton.click();
             LOGGER.log(Level.INFO, "Devices button clicked");
-            new DevicesPage();
+
+            // Return a new DevicesPage instance to allow for method chaining
+            return new DevicesPage();
         } catch (Exception e) {
             LOGGER.log(Level.WARNING, "Failed to navigate to Devices page", e);
             throw e;
@@ -133,7 +138,32 @@ public class HomePage extends BasePage {
     }
 
     /**
+     * Navigate to Devices page and ensure Shadow Meter is connected
+     *
+     * @return DevicesPage instance for method chaining
+     */
+    public DevicesPage navigateToDevicesAndConnectShadowMeter() {
+        LOGGER.log(Level.INFO, "Navigating to Devices page and connecting Shadow Meter");
+
+        try {
+            // Navigate to Devices page and get the DevicesPage instance
+            DevicesPage devicesPage = navigateToDevices();
+
+            // Check if shadow meter is connected and connect if needed
+            if (!devicesPage.isShadowMeterConnected()) {
+                devicesPage.connectToDeviceByName(BLUETOOTH_TERMINAL_NAME);
+            }
+
+            return devicesPage;
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Failed to connect Shadow Meter", e);
+            throw e;
+        }
+    }
+
+    /**
      * Check if home page is displayed
+     *
      * @return true if home page is displayed, false otherwise
      */
     public boolean isHomePageDisplayed() {

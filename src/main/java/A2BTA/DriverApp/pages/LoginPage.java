@@ -1,6 +1,5 @@
 package A2BTA.DriverApp.pages;
 
-import A2BTA.DriverApp.utils.ConfigManager;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
@@ -8,13 +7,14 @@ import org.openqa.selenium.WebElement;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import static A2BTA.DriverApp.utils.TestConstants.DEFAULT_DRIVER_NUMBER;
+import static A2BTA.DriverApp.utils.TestConstants.DEFAULT_DRIVER_PIN;
+
 /**
  * Page object for the Login screen
  */
 public class LoginPage extends BasePage {
     private static final Logger LOGGER = Logger.getLogger(LoginPage.class.getName());
-    // Configuration manager
-    private final ConfigManager config;
     // Element locators using @AndroidFindBy annotations
     @AndroidFindBy(id = "mtdata_taxi_tablet.mtdata_taxi_tablet:id/DriverNumberTextView")
     private WebElement driverNumberElement;
@@ -37,10 +37,6 @@ public class LoginPage extends BasePage {
      */
     public LoginPage() {
         super();
-
-        // Initialize configuration manager
-        config = ConfigManager.getInstance();
-
         LOGGER.log(Level.INFO, "LoginPage initialized");
     }
 
@@ -106,11 +102,11 @@ public class LoginPage extends BasePage {
         String pin = driverPin;
 
         if (number == null) {
-            number = config.getProperty("default.driver.number", "11");
+            number = DEFAULT_DRIVER_NUMBER;
         }
 
         if (pin == null) {
-            pin = config.getProperty("default.driver.pin", "11");
+            pin = DEFAULT_DRIVER_PIN;
         }
 
         // Keep high-level business operation logging
@@ -128,14 +124,11 @@ public class LoginPage extends BasePage {
      * @return HomePage instance (navigation)
      */
     public HomePage loginWithDefaultCredentials() {
-        String driverNumber = config.getProperty("default.driver.number", "11");
-        String driverPin = config.getProperty("default.driver.pin", "11");
-
         // Keep high-level business operation logging
-        LOGGER.log(Level.INFO, "Performing login with default driver number: {0}", driverNumber);
+        LOGGER.log(Level.INFO, "Performing login with default driver number: {0}", DEFAULT_DRIVER_NUMBER);
 
         // Method chaining for fluent interface
-        return login(driverNumber, driverPin);
+        return login(DEFAULT_DRIVER_NUMBER, DEFAULT_DRIVER_PIN);
     }
 
     /**

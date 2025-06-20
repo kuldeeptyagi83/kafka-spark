@@ -1,6 +1,10 @@
 package A2BTA.DriverApp.pages;
 
-import A2BTA.DriverApp.utils.ConfigManager;
+import A2BTA.DriverApp.utils.TestConstants;
+import static A2BTA.DriverApp.utils.TestConstants.DEFAULT_ADMIN_PIN;
+import static A2BTA.DriverApp.utils.TestConstants.SETUP_URI;
+import static A2BTA.DriverApp.utils.TestConstants.SETUP_PORT;
+import static A2BTA.DriverApp.utils.TestConstants.SETUP_ASSET_ID;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import org.openqa.selenium.WebElement;
 
@@ -12,8 +16,6 @@ import java.util.logging.Logger;
  */
 public class SetupPage extends BasePage {
     private static final Logger LOGGER = Logger.getLogger(SetupPage.class.getName());
-    // Configuration manager
-    private final ConfigManager config;
 
 
     @AndroidFindBy(uiAutomator = "new UiSelector().resourceId(\"mtdata_taxi_tablet.mtdata_taxi_tablet:id/AdminPINTextView\")")
@@ -41,9 +43,6 @@ public class SetupPage extends BasePage {
     public SetupPage() {
         super();
         // Page elements are initialized in BasePage constructor
-
-        // Initialize configuration manager
-        config = ConfigManager.getInstance();
     }
 
     /**
@@ -76,7 +75,7 @@ public class SetupPage extends BasePage {
         String pin = adminPin;
 
         if (pin == null) {
-            pin = config.getProperty("default.admin.pin", "445566");
+            pin = DEFAULT_ADMIN_PIN;
         }
 
         LOGGER.log(Level.INFO, "Entering admin PIN: {0}", pin);
@@ -96,7 +95,7 @@ public class SetupPage extends BasePage {
         String serverUri = uri;
 
         if (serverUri == null) {
-            serverUri = config.getProperty("setup.uri", "auv-tcs-001.13cabs.com.au");
+            serverUri = SETUP_URI;
         }
 
         uriText.click();
@@ -115,7 +114,7 @@ public class SetupPage extends BasePage {
         String serverPort = port;
 
         if (serverPort == null) {
-            serverPort = config.getProperty("setup.port", "13162");
+            serverPort = SETUP_PORT;
         }
 
         LOGGER.log(Level.INFO, "Entering port: {0}", serverPort);
@@ -137,7 +136,7 @@ public class SetupPage extends BasePage {
         String id = assetId;
 
         if (id == null) {
-            id = config.getProperty("setup.asset.id", "28041911");
+            id = SETUP_ASSET_ID;
         }
 
         LOGGER.log(Level.INFO, "Entering asset ID: {0}", id);

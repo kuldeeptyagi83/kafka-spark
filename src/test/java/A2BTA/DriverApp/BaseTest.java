@@ -74,6 +74,9 @@ public class BaseTest {
             String appPackage = config.getProperty("app.package");
             DriverManager.getDriver().executeScript("mobile: terminateApp", Map.of("appId", appPackage));
             DriverManager.getDriver().executeScript("mobile: activateApp", Map.of("appId", appPackage));
+            
+            // Ensure session is valid
+            ensureValidSession();
         }
 
         // Initialize pages
@@ -83,6 +86,39 @@ public class BaseTest {
 
 
         LOGGER.log(Level.INFO, "Terminated and launched app successfully");
+    }
+    
+    /**
+     * Check and reset the session if needed
+     */
+    private void ensureValidSession() {
+        try {
+            // Check if Appium server is running
+            if (!AppiumServerManager.isServerRunning()) {
+                LOGGER.log(Level.WARNING, "Appium server not responding, restarting...");
+                AppiumServerManager.stopServer();
+                startAppiumServer();
+                initializeDriver();
+                return;
+            }
+            
+            // Try a simple command to check if session is valid
+            DriverManager.getDriver().getPageSource();
+        } catch (Exception e) {
+            LOGGER.log(Level.WARNING, "Session appears to be invalid, resetting...", e);
+            try {
+                DriverManager.quitDriver();
+            } catch (Exception ex) {
+                // Ignore errors when quitting an already dead driver
+                LOGGER.log(Level.FINE, "Error quitting driver, likely already dead", ex);
+            }
+            
+            try {
+                initializeDriver();
+            } catch (MalformedURLException ex) {
+                LOGGER.log(Level.SEVERE, "Failed to reinitialize driver", ex);
+            }
+        }
     }
 
 

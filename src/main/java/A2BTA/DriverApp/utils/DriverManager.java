@@ -59,6 +59,12 @@ public class DriverManager {
         options.setCapability("hideKeyboard", true); // Enables Appium's Unicode keyboard
         options.setCapability("resetKeyboard", true);   // Resets to original keyboard after test
 
+        // To avoid connection timeout or socket hang up issues
+        options.setCapability("newCommandTimeout", 120); // 2 minutes
+        options.setCapability("uiautomator2ServerLaunchTimeout", 60000); // 60 seconds
+        options.setCapability("adbExecTimeout", 60000); // 60 seconds
+
+
         setDriver(new AndroidDriver(AppiumServerManager.getServiceUrl(), options));
 
         // Read implicit wait value from config.properties

@@ -32,6 +32,29 @@ public class TestListener implements ITestListener {
         
         // Take screenshot on failure
         takeScreenshot(result);
+        
+        // Check if failure was due to connection issues
+        Throwable throwable = result.getThrowable();
+        if (throwable != null && throwable.getMessage() != null && 
+            (throwable.getMessage().contains("socket hang up") || 
+             throwable.getMessage().contains("connection refused"))) {
+            
+            LOGGER.log(Level.SEVERE, "Connection issue detected, attempting recovery");
+            try {
+                // Restart Appium server and driver
+                AppiumServerManager.stopServer();
+                DriverManager.quitDriver();
+                
+                // Wait a moment before restarting
+                Thread.sleep(5000);
+                
+                // Start server again
+                BaseTest test = (BaseTest) result.getInstance();
+                test.globalAppSetup();
+            } catch (Exception e) {
+                LOGGER.log(Level.SEVERE, "Recovery failed", e);
+            }
+        }
     }
 
     @Override

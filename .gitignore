@@ -4,6 +4,12 @@ build/
 target/
 test-output/
 
+
+# .Net Project
+
+*/bin
+*/obj
+
 # IDE files
 .idea/
 *.iml

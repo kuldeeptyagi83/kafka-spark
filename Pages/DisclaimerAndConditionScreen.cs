@@ -30,7 +30,6 @@ namespace MTIDriverAppTestAutomation.Pages
         /// </summary>
         public void ClickDisclaimerAcceptButton()
         {
-            WaitForElementAttributeValue(Driver.FindElement(TitleTextView), "text", "Disclaimer");
             Driver.FindElement(AcceptButton).Click();
         }
 
@@ -39,7 +38,6 @@ namespace MTIDriverAppTestAutomation.Pages
         /// </summary>
         public void ClickDisclaimerCancelButton()
         {
-            WaitForElementAttributeValue(Driver.FindElement(TitleTextView), "text", "Disclaimer");
             Driver.FindElement(CancelButton).Click();
         }
 
@@ -48,7 +46,6 @@ namespace MTIDriverAppTestAutomation.Pages
         /// </summary>
         public void ClickTnCAcceptButton()
         {
-            WaitForElementAttributeValue(Driver.FindElement(TitleTextView), "text", "Terms And Conditions");
             Driver.FindElement(AcceptButton).Click();
         }
 
@@ -57,7 +54,6 @@ namespace MTIDriverAppTestAutomation.Pages
         /// </summary>
         public void ClickTnCCancelButton()
         {
-            WaitForElementAttributeValue(Driver.FindElement(TitleTextView), "text", "Terms And Conditions");
             Driver.FindElement(CancelButton).Click();
         }
 
@@ -78,7 +74,7 @@ namespace MTIDriverAppTestAutomation.Pages
             try
             {
                 // Use the method that combines waiting for visibility and attribute value
-                WaitForElementAttributeValue(Driver.FindElement(TitleTextView), "text", "Disclaimer");
+                WaitForElementAttributeValue(TitleTextView , "text", "Disclaimer");
                 Logger.LogInformation("Disclaimer page is displayed");
                 return true;
             }
@@ -98,7 +94,7 @@ namespace MTIDriverAppTestAutomation.Pages
             try
             {
                 // Use the method that combines waiting for visibility and attribute value
-                WaitForElementAttributeValue(Driver.FindElement(TitleTextView), "text", "Terms And Conditions");
+                WaitForElementAttributeValue(TitleTextView, "text", "Terms And Conditions");
                 Logger.LogInformation("Terms and Conditions page is displayed");
                 return true;
             }

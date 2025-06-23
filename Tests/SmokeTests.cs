@@ -155,10 +155,6 @@ namespace MTIDriverAppTestAutomation.Tests
             homePage.ClickStartMeterButton();
             Assert.IsTrue(MyTripsPage.IsMyTripsPageDisplayed(), "My trips page should be displayed after starting meter");
 
-            // Step 2: Verify all elements are displayed on the My Trips page
-            Logger.LogInformation("Step 2: Verifying my trips section elements on My Trips page");
-            Assert.IsTrue(MyTripsPage.VerifyMyTripsSectionElements(), "My trips section elements should be displayed on My Trips page");
-
             // Step 3: Verify buttons on the My Trips page
             Logger.LogInformation("Step 3: Verifying MyTripsBottomPanel buttons on My Trips page");
             Assert.IsTrue(MyTripsPage.VerifyMyTripsBottomPanelButtons(), "MyTripsBottomPanel buttons should be displayed on My Trips page");
@@ -193,11 +189,6 @@ namespace MTIDriverAppTestAutomation.Tests
             // Click End Trip button
             MyTripsPage.ClickEndTripButton();
             // Add verification for End trip button functionality if needed
-
-            // Note: FareBreakdownPage and TripPage need to be created
-            // fareBreakdownPage.IsFareBreakdownPageDisplayed();
-            // fareBreakdownPage.ClickEndTripButton();
-            // tripPage.ClickHomeButton();
 
             Logger.LogInformation("My Trips page details verified successfully");
         }

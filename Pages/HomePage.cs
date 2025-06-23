@@ -17,11 +17,11 @@ namespace MTIDriverAppTestAutomation.Pages
         private readonly By StartMeterButton = By.Id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/StartMeter_Button_LTR");
         private readonly By ConfirmStartMeterButton = By.Id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/Button1TextButton");
         private readonly By DevicesButton = By.Id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/DevicesButton");
-        private readonly By NavigateToDeviceButton = By.XPath("//android.widget.Button[@content-desc='location_svg : configured_connected']");
+        private readonly By NavigateToDeviceButton = By.XPath("//android.view.View[@content-desc='location_svg : configured_connected']");
         private readonly By SettingButton = By.Id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/SettingsButton_LTR");
         private readonly By AreYouSureStartMeterText = By.XPath("//android.widget.TextView[contains(@text, 'Are you sure you want to start the meter?')]");
         private readonly By AreYouSureStartMeterButton = By.XPath("//android.widget.Button[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/Button1TextButton']");
-        private readonly By MyTripsButton = By.Id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/MyTripsTextView");
+        private readonly By MyTripsButton = By.Id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/MyTripsTextView_Compact");
         private readonly By LogOffButton = By.Id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/LogoffButton_LTR");
 
         /// <summary>
@@ -41,7 +41,6 @@ namespace MTIDriverAppTestAutomation.Pages
 
             try
             {
-                WaitForElementToBeClickable(LogoffButton);
                 Driver.FindElement(LogoffButton).Click();
                 Logger.LogInformation("Logoff button clicked");
             }
@@ -69,7 +68,7 @@ namespace MTIDriverAppTestAutomation.Pages
         {
             Logger.LogInformation("Clicking start meter button");
             Driver.FindElement(StartMeterButton).Click();
-            ClickElementIfPresent(Driver.FindElement(AreYouSureStartMeterButton));
+            ClickElementIfPresent(AreYouSureStartMeterButton);
             Logger.LogInformation("Start meter button clicked");
         }
 
@@ -153,7 +152,7 @@ namespace MTIDriverAppTestAutomation.Pages
         {
             try
             {
-                WaitForElement(Driver.FindElement(LogOffButton), 30);
+                WaitForElement(LogOffButton, 30);
                 Logger.LogInformation("Home page is displayed");
                 return true;
             }

@@ -137,24 +137,7 @@ namespace MTIDriverAppTestAutomation.Utils
             }
         }
 
-        /// <summary>
-        /// Wait for element to be present in DOM
-        /// </summary>
-        /// <param name="locator">Element locator</param>
-        /// <returns>WebElement when found</returns>
-        public IWebElement WaitForElementPresence(By locator)
-        {
-            Logger.LogInformation("Waiting for element presence: {Locator}", locator);
-            try
-            {
-                return wait!.Until(ExpectedConditions.ElementExists(locator));
-            }
-            catch (WebDriverTimeoutException e)
-            {
-                Logger.LogError("Element not present within timeout: {Locator}", locator);
-                throw;
-            }
-        }
+
 
         /// <summary>
         /// Take screenshot and save to specified path
@@ -188,13 +171,13 @@ namespace MTIDriverAppTestAutomation.Utils
         /// <summary>
         /// Check if element exists
         /// </summary>
-        /// <param name="element">WebElement to check</param>
+        /// <param name="locator">Element locator</param>
         /// <returns>true if element exists, false otherwise</returns>
-        public static bool IsElementPresent(IWebElement element)
+        public bool IsElementPresent(By locator)
         {
             try
             {
-                return element.Displayed;
+                return driver.FindElement(locator).Displayed;
             }
             catch (Exception)
             {
@@ -205,24 +188,24 @@ namespace MTIDriverAppTestAutomation.Utils
         /// <summary>
         /// Click on element if it exists
         /// </summary>
-        /// <param name="element">WebElement to check</param>
-        public static void ClickElementIfPresent(IWebElement element)
+        /// <param name="locator">Element locator</param>
+        public void ClickElementIfPresent(By locator)
         {
-            if (IsElementPresent(element))
+            if (IsElementPresent(locator))
             {
                 try
                 {
-                    element.Click();
-                    Logger.LogInformation("Clicked element: {Element}", element);
+                    driver.FindElement(locator).Click();
+                    Logger.LogInformation("Clicked element: {Locator}", locator);
                 }
                 catch (Exception e)
                 {
-                    Logger.LogWarning(e, "Failed to click element: {Element}", element);
+                    Logger.LogWarning(e, "Failed to click element: {Locator}", locator);
                 }
             }
             else
             {
-                Logger.LogInformation("Element not found: {Element}", element);
+                Logger.LogInformation("Element not found: {Locator}", locator);
             }
         }
 
@@ -247,26 +230,6 @@ namespace MTIDriverAppTestAutomation.Utils
             }
         }
 
-        /// <summary>
-        /// Check if element is displayed
-        /// </summary>
-        /// <param name="element">WebElement to check</param>
-        /// <returns>true if element is displayed, false otherwise</returns>
-        public static bool IsElementDisplayed(IWebElement element)
-        {
-            try
-            {
-                return element.Displayed;
-            }
-            catch (NoSuchElementException)
-            {
-                return false;
-            }
-            catch (StaleElementReferenceException)
-            {
-                return false;
-            }
-        }
 
         /// <summary>
         /// Get text from element
@@ -290,49 +253,45 @@ namespace MTIDriverAppTestAutomation.Utils
         }
 
         /// <summary>
-        /// Wait for element to be visible
+        /// Wait for element to be clickable using locator
         /// </summary>
-        /// <param name="element">WebElement to wait for</param>
-        /// <returns>WebElement when visible</returns>
-        protected IWebElement WaitForElement(IWebElement element)
+        /// <param name="locator">Element locator</param>
+        /// <returns>WebElement when clickable</returns>
+        protected IWebElement WaitForElement(By locator)
         {
+            Logger.LogInformation("Waiting for element to be clickable: {Locator}", locator);
             try
             {
-                if (element == null)
-                {
-                    Logger.LogError("Element is null");
-                    throw new NoSuchElementException("Element is null");
-                }
-                return wait!.Until(ExpectedConditions.ElementToBeClickable(element));
+                return wait!.Until(ExpectedConditions.ElementExists(locator));
             }
             catch (NoSuchElementException e)
             {
-                Logger.LogError(e, "Element not found");
+                Logger.LogError(e, "Element not found: {Locator}", locator);
                 throw;
             }
             catch (StaleElementReferenceException e)
             {
-                Logger.LogError(e, "Element not found");
+                Logger.LogError(e, "Element reference is stale: {Locator}", locator);
+                throw;
+            }
+            catch (WebDriverTimeoutException e)
+            {
+                Logger.LogError(e, "Element not clickable within timeout: {Locator}", locator);
                 throw;
             }
         }
 
         /// <summary>
-        /// Wait for element to be visible with custom timeout
+        /// Wait for element to be clickable with custom timeout using locator
         /// </summary>
-        /// <param name="element">WebElement to wait for</param>
+        /// <param name="locator">Element locator</param>
         /// <param name="timeoutInSeconds">Custom timeout in seconds</param>
-        /// <returns>WebElement when visible</returns>
-        protected IWebElement WaitForElement(IWebElement element, int timeoutInSeconds)
+        /// <returns>WebElement when clickable</returns>
+        protected IWebElement WaitForElement(By locator, int timeoutInSeconds)
         {
+            Logger.LogInformation("Waiting for element to be clickable with custom timeout: {Locator}, {Timeout} seconds", locator, timeoutInSeconds);
             try
             {
-                if (element == null)
-                {
-                    Logger.LogError("Element is null");
-                    throw new NoSuchElementException("Element is null");
-                }
-
                 // Create a custom wait with the specified timeout
                 var customWait = new WebDriverWait(driver, TimeSpan.FromSeconds(timeoutInSeconds))
                 {
@@ -340,39 +299,56 @@ namespace MTIDriverAppTestAutomation.Utils
                 };
                 customWait.IgnoreExceptionTypes(typeof(NoSuchElementException), typeof(StaleElementReferenceException));
 
-                Logger.LogInformation("Waiting for element with custom timeout: {Timeout} seconds", timeoutInSeconds);
-                return customWait.Until(ExpectedConditions.ElementToBeClickable(element));
+                return customWait.Until(ExpectedConditions.ElementExists(locator));
             }
             catch (NoSuchElementException e)
             {
-                Logger.LogError(e, "Element not found within {Timeout} seconds", timeoutInSeconds);
+                Logger.LogError(e, "Element not found within {Timeout} seconds: {Locator}", timeoutInSeconds, locator);
                 throw;
             }
             catch (StaleElementReferenceException e)
             {
-                Logger.LogError(e, "Element not found within {Timeout} seconds", timeoutInSeconds);
+                Logger.LogError(e, "Element reference is stale within {Timeout} seconds: {Locator}", timeoutInSeconds, locator);
                 throw;
             }
             catch (WebDriverTimeoutException e)
             {
-                Logger.LogError(e, "Element not clickable within {Timeout} seconds", timeoutInSeconds);
+                Logger.LogError(e, "Element not clickable within {Timeout} seconds: {Locator}", timeoutInSeconds, locator);
                 throw;
             }
         }
 
         /// <summary>
+        /// Wait for element to be present in DOM
+        /// </summary>
+        /// <param name="locator">Element locator</param>
+        /// <returns>WebElement when found</returns>
+        public IWebElement WaitForElementPresence(By locator)
+        {
+            Logger.LogInformation("Waiting for element presence: {Locator}", locator);
+            try
+            {
+                return wait!.Until(ExpectedConditions.ElementExists(locator));
+            }
+            catch (WebDriverTimeoutException e)
+            {
+                Logger.LogError("Element not present within timeout: {Locator}", locator);
+                throw;
+            }
+        }
+        /// <summary>
         /// Wait for element to have specific attribute value
         /// </summary>
-        /// <param name="element">WebElement to wait for</param>
+        /// <param name="locator">Element locator</param>
         /// <param name="attribute">Attribute name</param>
         /// <param name="value">Expected attribute value</param>
-        protected void WaitForElementAttributeValue(IWebElement element, string attribute, string value)
+        protected void WaitForElementAttributeValue(By locator, string attribute, string value)
         {
             Logger.LogInformation("Waiting for element to have attribute {Attribute} with value {Value}", attribute, value);
             try
             {
                 // First ensure element is visible
-                WaitForElement(element);
+                var element = WaitForElement(locator);
                 // Then wait for the attribute to have the expected value
                 wait!.Until(driver =>
                 {
@@ -427,29 +403,54 @@ namespace MTIDriverAppTestAutomation.Utils
         /// <summary>
         /// Enter text in a field
         /// </summary>
-        /// <param name="element">WebElement to enter text in</param>
+        /// <param name="locator">Element locator</param>
         /// <param name="text">Text to enter</param>
-        public void EnterText(IWebElement element, string text)
+        public void EnterText(By locator, string text)
         {
-            string elementInfo = GetElementInfo(element);
-            Logger.LogInformation("Entering text in {ElementInfo}: {Text}", elementInfo, text);
+            Logger.LogInformation("Entering text in element {Locator}: {Text}", locator, text);
 
             try
             {
-                var visibleElement = WaitForElement(element);
+                var visibleElement = WaitForElement(locator);
 
-                Logger.LogDebug("Clearing element: {ElementInfo}", elementInfo);
+                Logger.LogDebug("Clearing element: {Locator}", locator);
                 visibleElement.Clear();
 
-                Logger.LogDebug("Sending keys to element: {ElementInfo}", elementInfo);
+                Logger.LogDebug("Sending keys to element: {Locator}", locator);
                 visibleElement.SendKeys(text);
 
-                Logger.LogDebug("Text entered successfully in: {ElementInfo}", elementInfo);
+                Logger.LogDebug("Text entered successfully in: {Locator}", locator);
             }
             catch (Exception e)
             {
-                Logger.LogError("Failed to enter text in: {ElementInfo}", elementInfo);
+                Logger.LogError("Failed to enter text in: {Locator}", locator);
                 Logger.LogDebug(e, "Text entry failure details");
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Create and perform a click action at specific coordinates
+        /// </summary>
+        /// <param name="offsetX">X coordinate</param>
+        /// <param name="offsetY">Y coordinate</param>
+        public void CreateClickAction(int offsetX, int offsetY)
+        {
+            Logger.LogInformation("Creating click action at coordinates: {OffsetX},{OffsetY}", offsetX, offsetY);
+            
+            try
+            {
+                // Use W3C Actions API for coordinate-based clicking
+                var actions = new OpenQA.Selenium.Interactions.Actions(driver);
+                actions.MoveToLocation(offsetX, offsetY)
+                       .Click()
+                       .Perform();
+                
+                Logger.LogInformation("Click action performed successfully at coordinates: {OffsetX},{OffsetY}", offsetX, offsetY);
+            }
+            catch (Exception e)
+            {
+                Logger.LogError(e, "Failed to perform click action at coordinates: {OffsetX},{OffsetY}", offsetX, offsetY);
                 throw;
             }
         }

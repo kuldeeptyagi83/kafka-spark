@@ -156,7 +156,7 @@ namespace MTIDriverAppTestAutomation.Pages
         {
             try
             {
-                WaitForElement(Driver.FindElement(Title));
+                WaitForElement(Title);
                 Logger.LogInformation("SetupPageForURI is displayed");
                 return true;
             }
@@ -175,7 +175,7 @@ namespace MTIDriverAppTestAutomation.Pages
         {
             try
             {
-                WaitForElement(Driver.FindElement(ConnectionSettingPinTitle));
+                WaitForElement(ConnectionSettingPinTitle);
                 Logger.LogInformation("SetupForAdminPin is displayed");
                 return true;
             }

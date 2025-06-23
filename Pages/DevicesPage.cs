@@ -49,7 +49,7 @@ namespace MTIDriverAppTestAutomation.Pages
         {
             try
             {
-                WaitForElement(Driver.FindElement(DevicesPageTitle));
+                WaitForElement(DevicesPageTitle);
                 Logger.LogInformation("Devices page is displayed");
                 return true;
             }
@@ -66,7 +66,7 @@ namespace MTIDriverAppTestAutomation.Pages
         public void ClickBackButton()
         {
             Logger.LogInformation("Clicking Back button");
-            WaitForElement(Driver.FindElement(BackButton));
+            WaitForElement(BackButton);
             Driver.FindElement(BackButton).Click();
             Logger.LogInformation("Back button clicked");
         }
@@ -79,7 +79,7 @@ namespace MTIDriverAppTestAutomation.Pages
         {
             try
             {
-                WaitForElement(Driver.FindElement(ShadowMeterDevice));
+                WaitForElement(ShadowMeterDevice);
                 Logger.LogInformation("Shadow Meter is displayed in the devices list");
                 return true;
             }
@@ -98,7 +98,7 @@ namespace MTIDriverAppTestAutomation.Pages
         {
             try
             {
-                WaitForElement(Driver.FindElement(ShadowMeterConnectedStatus));
+                WaitForElement(ShadowMeterConnectedStatus);
                 Logger.LogInformation("Shadow Meter status is Connected");
                 return true;
             }
@@ -180,7 +180,7 @@ namespace MTIDriverAppTestAutomation.Pages
         {
             try
             {
-                WaitForElement(Driver.FindElement(ShadowMeterDisconnectedStatus));
+                WaitForElement(ShadowMeterDisconnectedStatus);
                 Logger.LogInformation("Shadow Meter status is Disconnected");
                 return true;
             }
@@ -271,7 +271,7 @@ namespace MTIDriverAppTestAutomation.Pages
                 // Find the Shadow Meter row using XPath ancestor
                 string deviceRowXPath = $"//android.widget.TextView[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeviceName_TextView' and @text='{deviceName}']" +
                                        "/parent::*/parent::*";
-                var shadowMeterRow = WaitForElementByLocator(By.XPath(deviceRowXPath));
+                var shadowMeterRow = WaitForElement(By.XPath(deviceRowXPath));
 
                 // Find the Bluetooth dropdown within the row
                 var dropdownElement = shadowMeterRow.FindElement(
@@ -285,7 +285,7 @@ namespace MTIDriverAppTestAutomation.Pages
                 // Wait for dropdown options to appear and select terminal
                 // Using UIAutomator selector for better performance and reliability
                 var terminalOptionLocator = MobileBy.AndroidUIAutomator($"new UiSelector().text(\"{bluetoothAddress}\")");
-                var terminalElement = WaitForElementByLocator(terminalOptionLocator);
+                var terminalElement = WaitForElement(terminalOptionLocator);
                 terminalElement.Click();
                 Logger.LogInformation("Selected bluetooth option for Shadow Meter");
             }

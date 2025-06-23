@@ -9,6 +9,7 @@ namespace MTIDriverAppTestAutomation.Tests
     /// Test class for trip-related functionality
     /// </summary>
     [TestFixture]
+    [ScreenshotOnFailure]
     public class SmokeTests : BaseTest
     {
         private static readonly ILogger<SmokeTests> Logger = LoggerFactory.Create(builder => builder.AddConsole()).CreateLogger<SmokeTests>();
@@ -24,7 +25,7 @@ namespace MTIDriverAppTestAutomation.Tests
         [Description("Cancel on disclaimer screen navigate back to setup screen")]
         public void ClickCancelOnDisclaimer()
         {
-            DisclaimerAndConditionScreen.ClickDisclaimerAcceptButton();
+            DisclaimerAndConditionScreen.ClickDisclaimerCancelButton();
             Assert.IsTrue(SetupPage.IsSetupPageDisplayedForURI(), "Setup page should be displayed");
         }
 

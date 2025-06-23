@@ -21,11 +21,10 @@ namespace MTIDriverAppTestAutomation.Tests
         protected DevicesPage? DevicePage;
         protected HomePage? HomePage;
         protected MyTripsPage? MyTripsPage;
-        // Additional page objects that need to be created
-        // protected TransactionPage TransactionPage;
-        // protected ModulesPage ModulesPage;
-        // protected FareBreakdownPage FareBreakdownPage;
-        // protected TripPage TripPage;
+        protected TransactionPage? TransactionPage;
+        protected ModulesPage? ModulesPage;
+        protected FareBreakdownPage? FareBreakdownPage;
+        protected TripPage? TripPage;
         
         // Configuration
         protected ConfigManager? Config;
@@ -265,11 +264,10 @@ namespace MTIDriverAppTestAutomation.Tests
             DevicePage = new DevicesPage();
             HomePage = new HomePage();
             MyTripsPage = new MyTripsPage();
-            // Additional page objects that need to be created:
-            // TransactionPage = new TransactionPage();
-            // ModulesPage = new ModulesPage();
-            // FareBreakdownPage = new FareBreakdownPage();
-            // TripPage = new TripPage();
+            FareBreakdownPage = new FareBreakdownPage();
+            ModulesPage = new ModulesPage();
+            TransactionPage = new TransactionPage();
+            TripPage = new TripPage();
             
             _logger.LogInformation("Page objects initialized successfully");
         }
@@ -280,7 +278,7 @@ namespace MTIDriverAppTestAutomation.Tests
             SetupPage!.ClickSettingOnDispatchSystem();
             Assert.IsTrue(SetupPage.IsSetupPageDisplayedForAdminPin(), "Setup screen for Admin pin should be displayed");
 
-            SetupPage.EnterAdminPinOnSetup(null!);
+            SetupPage.EnterAdminPinOnSetup(null);
             Assert.IsTrue(SetupPage.IsSetupPageDisplayedForURI(), "Setup screen for URI, Port and Asset Id should be displayed");
 
             SetupPage.EnterUriPortAndAsset();
@@ -301,6 +299,14 @@ namespace MTIDriverAppTestAutomation.Tests
             return appiumUtils.TakeScreenshot(screenshotName);
         }
         
+        [TearDown]
+        public void TestTearDown()
+        {
+            _logger.LogInformation("Test teardown");
+            // Take screenshot on failure
+            TestListener.TakeScreenshotOnFailure(TestContext.CurrentContext.Test.Name);
+        }
+
         [OneTimeTearDown]
         public void TearDown()
         {

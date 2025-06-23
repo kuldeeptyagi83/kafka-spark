@@ -53,7 +53,7 @@ app:
 - Git for windows
 - .NET 6.0 SDK or later
 - Appium Server
-- Android SDK and setup Environment variable as per screenshot ![Environment Variables Screenshot](ANDROID_SDK_ENVIRONMENT.png)
+- Android SDK and setup Environment variable as per screenshot ![Android SDK Environment Variables](Docs/ANDROID_SDK_ENVIRONMENT.png)
 - Node.js (for running Appium)
 
 ## Setup
@@ -177,3 +177,8 @@ After installing C# Dev Kit:
 6. View test results directly in the VS Code interface
 
 This provides a similar experience to running tests in IntelliJ, allowing for efficient test execution and debugging during development.
+
+# .Net list sdks
+## Verify particular .NET sdk is removed
+dotnet --list-sdks
+dotnet --list-runtimes

@@ -135,7 +135,13 @@ namespace MTIDriverAppTestAutomation.Utils
             try
             {
                 var screenshot = ((ITakesScreenshot)driver).GetScreenshot();
-                string destinationPath = $"test-output/screenshots/{screenshotName}_{DateTimeOffset.Now.ToUnixTimeMilliseconds()}.png";
+                // Navigate up from bin/Debug/net6.0 to the root directory
+                string rootPath = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../../../"));
+                string destinationPath = Path.Combine(rootPath, $"test-output/screenshots/{screenshotName}_{DateTimeOffset.Now.ToUnixTimeMilliseconds()}.png");
+                
+                // Log paths for debugging
+                Logger.LogInformation("Base directory: {BaseDir}", AppDomain.CurrentDomain.BaseDirectory);
+                Logger.LogInformation("Root path: {RootPath}", rootPath);
                 
                 // Create directory if it doesn't exist
                 Directory.CreateDirectory(Path.GetDirectoryName(destinationPath));

@@ -1,0 +1,14 @@
+
+
+
+# .Net Project
+
+*/bin
+*/obj
+test-output/
+
+
+# Log files
+*.log
+
+

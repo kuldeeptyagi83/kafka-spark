@@ -1,14 +1,7 @@
-# Gradle
-.gradle/
-build/
-target/
-test-output/
-
-
 # .Net Project
-
-*/bin
-*/obj
+bin/
+obj/
+test-output/
 
 # IDE files
 .idea/
@@ -19,20 +12,5 @@ test-output/
 .project
 .classpath
 
-# Compiled class files
-*.class
-
-# Log files
-*.log
-
-# Package files
-*.jar
-*.war
-*.ear
-*.zip
-*.tar.gz
-*.rar
-# Exclude gradle-wrapper.jar
-!gradle/wrapper/gradle-wrapper.jar
 
 

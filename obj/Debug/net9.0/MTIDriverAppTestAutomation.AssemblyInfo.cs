@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MTIDriverAppTestAutomation")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d218d0bf94baee1c3b375b10887fcf09b5d7bfcc")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6d8960b91b0b9115350d503a97b1289d48d718c8")]
 [assembly: System.Reflection.AssemblyProductAttribute("MTIDriverAppTestAutomation")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MTIDriverAppTestAutomation")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

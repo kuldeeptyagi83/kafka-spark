@@ -22,19 +22,9 @@ namespace MTIDriverAppTestAutomation.Utils
             
             // Log current directory
             Logger.LogInformation("Current directory: {Directory}", Environment.CurrentDirectory);
-            Logger.LogInformation("Base directory: {Directory}", AppDomain.CurrentDomain.BaseDirectory);
             
-            // Navigate up from bin/Debug/net6.0 to the root directory
-            string rootPath = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../../../"));
-            string screenshotsPath = Path.Combine(rootPath, "test-output/screenshots");
-            
-            // Create screenshots directory if it doesn't exist
-            var screenshotsDir = new DirectoryInfo(screenshotsPath);
-            if (!screenshotsDir.Exists)
-            {
-                screenshotsDir.Create();
-                Logger.LogInformation("Created screenshots directory: {Path}", screenshotsDir.FullName);
-            }
+            // Ensure screenshots directory exists using centralized helper
+            ScreenshotPathHelper.EnsureScreenshotsDirectoryExists();
         }
 
         [OneTimeTearDown]

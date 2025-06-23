@@ -71,16 +71,47 @@ namespace MTIDriverAppTestAutomation.Utils
         /// Wait for element to be clickable
         /// </summary>
         /// <param name="locator">Element locator</param>
-        public void WaitForElementToBeClickable(By locator)
+        /// <returns>WebElement when clickable</returns>
+        public IWebElement WaitForElementToBeClickable(By locator)
         {
             Logger.LogInformation("Waiting for element to be clickable: {Locator}", locator);
             try
             {
-                wait!.Until(ExpectedConditions.ElementToBeClickable(locator));
+                return wait!.Until(ExpectedConditions.ElementToBeClickable(locator));
             }
             catch (WebDriverTimeoutException e)
             {
                 Logger.LogError("Element not clickable within timeout: {Locator}", locator);
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Wait for element to be clickable (overload for IWebElement)
+        /// Note: Using locator-based approach is generally preferred for better reliability
+        /// </summary>
+        /// <param name="element">WebElement to wait for</param>
+        /// <returns>WebElement when clickable</returns>
+        public IWebElement WaitForElementToBeClickable(IWebElement element)
+        {
+            Logger.LogInformation("Waiting for element to be clickable (using element reference)");
+            try
+            {
+                return wait!.Until(ExpectedConditions.ElementToBeClickable(element));
+            }
+            catch (NoSuchElementException e)
+            {
+                Logger.LogError(e, "Element not clickable - element not found");
+                throw;
+            }
+            catch (StaleElementReferenceException e)
+            {
+                Logger.LogError(e, "Element not clickable - stale element reference");
+                throw;
+            }
+            catch (WebDriverTimeoutException e)
+            {
+                Logger.LogError(e, "Element not clickable within timeout");
                 throw;
             }
         }
@@ -135,16 +166,7 @@ namespace MTIDriverAppTestAutomation.Utils
             try
             {
                 var screenshot = ((ITakesScreenshot)driver).GetScreenshot();
-                // Navigate up from bin/Debug/net6.0 to the root directory
-                string rootPath = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../../../"));
-                string destinationPath = Path.Combine(rootPath, $"test-output/screenshots/{screenshotName}_{DateTimeOffset.Now.ToUnixTimeMilliseconds()}.png");
-                
-                // Log paths for debugging
-                Logger.LogInformation("Base directory: {BaseDir}", AppDomain.CurrentDomain.BaseDirectory);
-                Logger.LogInformation("Root path: {RootPath}", rootPath);
-                
-                // Create directory if it doesn't exist
-                Directory.CreateDirectory(Path.GetDirectoryName(destinationPath));
+                string destinationPath = ScreenshotPathHelper.GenerateScreenshotPath(screenshotName);
                 
                 screenshot.SaveAsFile(destinationPath);
                 Logger.LogInformation("Screenshot saved: {Path}", destinationPath);
@@ -168,7 +190,7 @@ namespace MTIDriverAppTestAutomation.Utils
         /// </summary>
         /// <param name="element">WebElement to check</param>
         /// <returns>true if element exists, false otherwise</returns>
-        public bool IsElementPresent(IWebElement element)
+        public static bool IsElementPresent(IWebElement element)
         {
             try
             {
@@ -184,7 +206,7 @@ namespace MTIDriverAppTestAutomation.Utils
         /// Click on element if it exists
         /// </summary>
         /// <param name="element">WebElement to check</param>
-        public void ClickElementIfPresent(IWebElement element)
+        public static void ClickElementIfPresent(IWebElement element)
         {
             if (IsElementPresent(element))
             {
@@ -230,7 +252,7 @@ namespace MTIDriverAppTestAutomation.Utils
         /// </summary>
         /// <param name="element">WebElement to check</param>
         /// <returns>true if element is displayed, false otherwise</returns>
-        protected bool IsElementDisplayed(IWebElement element)
+        public static bool IsElementDisplayed(IWebElement element)
         {
             try
             {
@@ -296,6 +318,49 @@ namespace MTIDriverAppTestAutomation.Utils
         }
 
         /// <summary>
+        /// Wait for element to be visible with custom timeout
+        /// </summary>
+        /// <param name="element">WebElement to wait for</param>
+        /// <param name="timeoutInSeconds">Custom timeout in seconds</param>
+        /// <returns>WebElement when visible</returns>
+        protected IWebElement WaitForElement(IWebElement element, int timeoutInSeconds)
+        {
+            try
+            {
+                if (element == null)
+                {
+                    Logger.LogError("Element is null");
+                    throw new NoSuchElementException("Element is null");
+                }
+
+                // Create a custom wait with the specified timeout
+                var customWait = new WebDriverWait(driver, TimeSpan.FromSeconds(timeoutInSeconds))
+                {
+                    PollingInterval = wait!.PollingInterval
+                };
+                customWait.IgnoreExceptionTypes(typeof(NoSuchElementException), typeof(StaleElementReferenceException));
+
+                Logger.LogInformation("Waiting for element with custom timeout: {Timeout} seconds", timeoutInSeconds);
+                return customWait.Until(ExpectedConditions.ElementToBeClickable(element));
+            }
+            catch (NoSuchElementException e)
+            {
+                Logger.LogError(e, "Element not found within {Timeout} seconds", timeoutInSeconds);
+                throw;
+            }
+            catch (StaleElementReferenceException e)
+            {
+                Logger.LogError(e, "Element not found within {Timeout} seconds", timeoutInSeconds);
+                throw;
+            }
+            catch (WebDriverTimeoutException e)
+            {
+                Logger.LogError(e, "Element not clickable within {Timeout} seconds", timeoutInSeconds);
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Wait for element to have specific attribute value
         /// </summary>
         /// <param name="element">WebElement to wait for</param>
@@ -323,56 +388,11 @@ namespace MTIDriverAppTestAutomation.Utils
         }
 
         /// <summary>
-        /// Wait for element to be clickable
-        /// </summary>
-        /// <param name="element">WebElement to wait for</param>
-        protected void WaitForElementToBeClickable(IWebElement element)
-        {
-            try
-            {
-                wait!.Until(ExpectedConditions.ElementToBeClickable(element));
-            }
-            catch (NoSuchElementException e)
-            {
-                Logger.LogError(e, "Element not clickable");
-                throw;
-            }
-            catch (StaleElementReferenceException e)
-            {
-                Logger.LogError(e, "Element not clickable");
-                throw;
-            }
-        }
-
-        /// <summary>
-        /// Wait for element to be visible by locator
-        /// </summary>
-        /// <param name="locator">By locator</param>
-        /// <returns>WebElement when visible</returns>
-        protected IWebElement WaitForElementByLocator(By locator)
-        {
-            try
-            {
-                return wait!.Until(ExpectedConditions.ElementIsVisible(locator));
-            }
-            catch (NoSuchElementException e)
-            {
-                Logger.LogError("Element not found by locator: {Locator}", locator);
-                throw;
-            }
-            catch (StaleElementReferenceException e)
-            {
-                Logger.LogError("Element not found by locator: {Locator}", locator);
-                throw;
-            }
-        }
-
-        /// <summary>
         /// Get element information for logging
         /// </summary>
         /// <param name="element">WebElement to get info for</param>
         /// <returns>String with element information</returns>
-        private string GetElementInfo(IWebElement element)
+        private static string GetElementInfo(IWebElement element)
         {
             try
             {
@@ -409,7 +429,7 @@ namespace MTIDriverAppTestAutomation.Utils
         /// </summary>
         /// <param name="element">WebElement to enter text in</param>
         /// <param name="text">Text to enter</param>
-        protected void EnterText(IWebElement element, string text)
+        public void EnterText(IWebElement element, string text)
         {
             string elementInfo = GetElementInfo(element);
             Logger.LogInformation("Entering text in {ElementInfo}: {Text}", elementInfo, text);

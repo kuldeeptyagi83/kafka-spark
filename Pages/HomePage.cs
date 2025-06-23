@@ -103,7 +103,7 @@ namespace MTIDriverAppTestAutomation.Pages
 
             try
             {
-                WaitForElementToBeClickable(NavigateToDeviceButton);
+                WaitForElementPresence(NavigateToDeviceButton);
                 Driver.FindElement(NavigateToDeviceButton).Click();
                 Logger.LogInformation("Devices button clicked");
 
@@ -153,7 +153,7 @@ namespace MTIDriverAppTestAutomation.Pages
         {
             try
             {
-                WaitForElement(Driver.FindElement(LogOffButton));
+                WaitForElement(Driver.FindElement(LogOffButton), 30);
                 Logger.LogInformation("Home page is displayed");
                 return true;
             }

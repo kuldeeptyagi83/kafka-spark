@@ -66,7 +66,25 @@ namespace MTIDriverAppTestAutomation.Pages
         {
             Driver.FindElement(LoginButton).Click();
             Logger.LogInformation("Login button clicked successfully");
-            return new HomePage();
+            try
+            {
+                HomePage _homePage = new HomePage();
+                if (_homePage.IsHomePageDisplayed())
+                {
+                    Logger.LogInformation("Login-In successfully");
+                    return _homePage;
+                }
+                else
+                {
+                    Logger.LogWarning("Home page was not displayed after login");
+                    return _homePage; // Return the page object anyway, let caller handle validation
+                }
+            }
+            catch (System.Exception e)
+            {
+                Logger.LogDebug(e, "Could not Log-In...");
+                throw; // Re-throw the exception to let caller handle it
+            }
         }
 
         /// <summary>

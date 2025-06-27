@@ -27,6 +27,7 @@ Default:
   AdminPin: 445566  # Default admin PIN for setup
   DriverNumber: 7010  # Default driver number
   DriverPin: 7010  # Default driver PIN
+  Vehicle: GowriTab1  # Not used in tests, but just for reference
 
 # Setup configuration
 Setup:

@@ -98,7 +98,7 @@ namespace MTIDriverAppTestAutomation.Pages
         {
             try
             {
-                WaitForElement(ShadowMeterConnectedStatus);
+                WaitForElement(ShadowMeterConnectedStatus, 5);
                 Logger.LogInformation("Shadow Meter status is Connected");
                 return true;
             }
@@ -117,10 +117,10 @@ namespace MTIDriverAppTestAutomation.Pages
         /// <summary>
         /// Click connect button for Shadow Meter
         /// </summary>
-        public void ClickConnectForShadowMeter()
+        public void ConnectShadowMeter()
         {
             // Click the Connect button
-            ConnectToDeviceByName("Shadow Meter");
+            ClickConnectByDeviceName("Shadow Meter");
             Logger.LogInformation("Clicked Connect button for shadow meter");
         }
 
@@ -150,17 +150,33 @@ namespace MTIDriverAppTestAutomation.Pages
                 SelectTerminalForShadowMeter("Shadow Meter", bluetoothAddress);
 
                 // Click connect button
-                ClickConnectForShadowMeter();
+                ConnectShadowMeter();
 
-                // Verify connection was successful
-                bool connected = IsShadowMeterConnected();
-                if (connected)
+                // Retry logic for connecting Shadow Meter
+                const int maxRetries = 2;
+                int attempt = 0;
+                bool connected = false;
+
+                while (attempt < maxRetries)
                 {
-                    Logger.LogInformation("Successfully connected Shadow Meter");
-                }
-                else
-                {
-                    Logger.LogWarning("Failed to connect Shadow Meter");
+                    // Verify connection was successful
+                    connected = IsShadowMeterConnected();
+                    if (connected)
+                    {
+                        Logger.LogInformation($"Successfully connected Shadow Meter on attempt {attempt + 1}");
+                        break;
+                    }
+                    else
+                    {
+                        Logger.LogWarning($"Failed to connect Shadow Meter on attempt {attempt + 1}");
+                        if (attempt < maxRetries - 1)
+                        {
+                            // Optionally, add a short delay before retrying
+                            System.Threading.Thread.Sleep(1000);
+                            ConnectShadowMeter();
+                        }
+                    }
+                    attempt++;
                 }
 
                 return connected;
@@ -196,7 +212,7 @@ namespace MTIDriverAppTestAutomation.Pages
         /// Uses parent-child relationship in XPath
         /// </summary>
         /// <param name="deviceName">The name of the device to connect to</param>
-        public void ConnectToDeviceByName(string deviceName)
+        public void ClickConnectByDeviceName(string deviceName)
         {
             Logger.LogInformation("Attempting to connect to device: {DeviceName}", deviceName);
 
@@ -285,8 +301,17 @@ namespace MTIDriverAppTestAutomation.Pages
                 // Wait for dropdown options to appear and select terminal
                 // Using UIAutomator selector for better performance and reliability
                 var terminalOptionLocator = MobileBy.AndroidUIAutomator($"new UiSelector().text(\"{bluetoothAddress}\")");
-                var terminalElement = WaitForElement(terminalOptionLocator);
-                terminalElement.Click();
+                // var terminalElement = WaitForElement(terminalOptionLocator);
+                if (IsElementStable(terminalOptionLocator, stableMillis: 500, timeoutSeconds: 5))
+                {
+                    Logger.LogInformation("Terminal option is stable, proceeding to click");
+                    driver.FindElement(terminalOptionLocator).Click();
+                }
+                else
+                {
+                    Logger.LogWarning("Terminal option is not stable, retrying selection");
+                    driver.FindElement(terminalOptionLocator).Click();
+                }
                 Logger.LogInformation("Selected bluetooth option for Shadow Meter");
             }
             catch (System.Exception e)

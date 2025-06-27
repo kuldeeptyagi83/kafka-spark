@@ -182,3 +182,22 @@ This provides a similar experience to running tests in IntelliJ, allowing for ef
 ## Verify particular .NET sdk is removed
 dotnet --list-sdks
 dotnet --list-runtimes
+
+# ADB commands
+```adb kill-server
+adb start-server
+adb devices
+```
+
+
+
+
+# TODO
+1. Enable video recording
+1. Remove all C#/.NET warnings from code
+1. Fix logging framework
+1. Fix duplicate screenshot issue
+1. How to write soft assertion
+1. Rename existing screenshot for same test with meaningfulName_<#>
+1. Open screenshot from terminal for failed test
+1. Delete more tan 1 months old screenshots from folder or if folder size is greater than certain limit

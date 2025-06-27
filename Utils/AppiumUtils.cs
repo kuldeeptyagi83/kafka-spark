@@ -43,8 +43,8 @@ namespace MTIDriverAppTestAutomation.Utils
                 PollingInterval = TimeSpan.FromMilliseconds(pollingIntervalMs)
             };
             wait.IgnoreExceptionTypes(typeof(NoSuchElementException), typeof(StaleElementReferenceException));
-            
-            Logger.LogInformation("Wait initialized with timeout: {Timeout} seconds, polling interval: {Interval} ms", 
+
+            Logger.LogInformation("Wait initialized with timeout: {Timeout} seconds, polling interval: {Interval} ms",
                 timeoutInSeconds, pollingIntervalMs);
         }
 
@@ -150,7 +150,7 @@ namespace MTIDriverAppTestAutomation.Utils
             {
                 var screenshot = ((ITakesScreenshot)driver).GetScreenshot();
                 string destinationPath = ScreenshotPathHelper.GenerateScreenshotPath(screenshotName);
-                
+
                 screenshot.SaveAsFile(destinationPath);
                 Logger.LogInformation("Screenshot saved: {Path}", destinationPath);
                 return destinationPath;
@@ -364,43 +364,6 @@ namespace MTIDriverAppTestAutomation.Utils
         }
 
         /// <summary>
-        /// Get element information for logging
-        /// </summary>
-        /// <param name="element">WebElement to get info for</param>
-        /// <returns>String with element information</returns>
-        private static string GetElementInfo(IWebElement element)
-        {
-            try
-            {
-                // Try to get useful attributes to identify the element
-                string id = element.GetAttribute("resource-id");
-                string text = element.Text;
-                string className = element.GetAttribute("class");
-
-                var info = new System.Text.StringBuilder();
-                if (!string.IsNullOrEmpty(id))
-                {
-                    info.Append($"id='{id}' ");
-                }
-                if (!string.IsNullOrEmpty(text))
-                {
-                    info.Append($"text='{text}' ");
-                }
-                if (!string.IsNullOrEmpty(className))
-                {
-                    info.Append($"class='{className}'");
-                }
-
-                return info.Length > 0 ? info.ToString() : element.ToString();
-            }
-            catch (Exception)
-            {
-                // If we can't get attributes, return toString
-                return element.ToString();
-            }
-        }
-
-        /// <summary>
         /// Enter text in a field
         /// </summary>
         /// <param name="locator">Element locator</param>
@@ -437,7 +400,7 @@ namespace MTIDriverAppTestAutomation.Utils
         public void CreateClickAction(int offsetX, int offsetY)
         {
             Logger.LogInformation("Creating click action at coordinates: {OffsetX},{OffsetY}", offsetX, offsetY);
-            
+
             try
             {
                 // Use W3C Actions API for coordinate-based clicking
@@ -445,7 +408,7 @@ namespace MTIDriverAppTestAutomation.Utils
                 actions.MoveToLocation(offsetX, offsetY)
                        .Click()
                        .Perform();
-                
+
                 Logger.LogInformation("Click action performed successfully at coordinates: {OffsetX},{OffsetY}", offsetX, offsetY);
             }
             catch (Exception e)
@@ -453,6 +416,26 @@ namespace MTIDriverAppTestAutomation.Utils
                 Logger.LogError(e, "Failed to perform click action at coordinates: {OffsetX},{OffsetY}", offsetX, offsetY);
                 throw;
             }
+        }
+
+// Wait until the element is present and remains present for a short period (e.g., 500ms).
+        public bool IsElementStable(By locator, int stableMillis = 500, int timeoutSeconds = 10)
+        {
+            var wait = new WebDriverWait(driver, TimeSpan.FromSeconds(timeoutSeconds));
+            return wait.Until(drv =>
+            {
+                try
+                {
+                    var element = drv.FindElement(locator);
+                    if (element.Displayed)
+                    {
+                        System.Threading.Thread.Sleep(stableMillis);
+                        return element.Displayed;
+                    }
+                    return false;
+                }
+                catch { return false; }
+            });
         }
 
         /// <summary>

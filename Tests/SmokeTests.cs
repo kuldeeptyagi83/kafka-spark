@@ -2,6 +2,7 @@ using NUnit.Framework;
 using MTIDriverAppTestAutomation.Pages;
 using MTIDriverAppTestAutomation.Utils;
 using Microsoft.Extensions.Logging;
+using OpenQA.Selenium.DevTools;
 
 namespace MTIDriverAppTestAutomation.Tests
 {
@@ -117,7 +118,7 @@ namespace MTIDriverAppTestAutomation.Tests
             Assert.IsTrue(DevicePage.IsShadowMeterDisplayed(), "Shadow Meter should be displayed in the devices list");
             Assert.IsTrue(DevicePage.IsShadowMeterDisconnected(), "Shadow Meter status should be Disconnected");
             DevicePage.SelectTerminalForShadowMeter("Shadow Meter", TestConstants.BluetoothTerminalName);
-            DevicePage.ClickConnectForShadowMeter();
+            DevicePage.ConnectShadowMeter();
 
             //TODO: Use hard assertion instead of soft
             Assert.IsTrue(DevicePage.IsShadowMeterConnected(), "Shadow Meter connection Status should be Connected");
@@ -145,6 +146,7 @@ namespace MTIDriverAppTestAutomation.Tests
             // Ensure Shadow Meter is connected before starting meter
             Logger.LogInformation("Ensuring Shadow Meter is connected before starting meter");
             var devicesPage = homePage.NavigateToDevices();
+            // TODO: Ideally Shadow meter should be connected by default, but it is not so making sure it is connected before running test
             bool shadowMeterConnected = devicesPage.EnsureShadowMeterIsConnected(TestConstants.BluetoothTerminalName);
             Assert.IsTrue(shadowMeterConnected, "Shadow Meter should be connected before starting meter");
             // Navigate back to home page
@@ -182,9 +184,15 @@ namespace MTIDriverAppTestAutomation.Tests
 
             homePage.ClickMyTripsButton();
 
+            // wait for 5 seconds for the trip t be continued
+            Logger.LogInformation("Waiting for 5 seconds to allow trip to continue");
+            System.Threading.Thread.Sleep(5000);
+
+            // TODO: Cannot check End trip button is disabled
+
             // Click Pause trip button
             MyTripsPage.ClickPauseTripButton();
-            // Add verification for Pause trip button functionality if needed
+            // TODO: Cannot check  when trip is paused TIME OFF text is displayed and Pause trip button becomes Continue trip button , End Trip button is enabled
 
             // Click End Trip button
             MyTripsPage.ClickEndTripButton();

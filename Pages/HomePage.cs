@@ -132,7 +132,7 @@ namespace MTIDriverAppTestAutomation.Pages
                 // Check if shadow meter is connected and connect if needed
                 if (!devicesPage.IsShadowMeterConnected())
                 {
-                    devicesPage.ConnectToDeviceByName(TestConstants.BluetoothTerminalName);
+                    devicesPage.ClickConnectByDeviceName(TestConstants.BluetoothTerminalName);
                 }
 
                 return devicesPage;

@@ -195,9 +195,10 @@ adb devices
 # TODO
 1. Enable video recording
 1. Remove all C#/.NET warnings from code
-1. Fix logging framework
+1. Fix logging framework remove orphan logging code
 1. Fix duplicate screenshot issue
-1. How to write soft assertion
+1. How to write soft assertions using nuit or use other test framework
 1. Rename existing screenshot for same test with meaningfulName_<#>
-1. Open screenshot from terminal for failed test
+1. Ability to open screenshot from terminal for failed tests
 1. Delete more tan 1 months old screenshots from folder or if folder size is greater than certain limit
+1. Update readme remove unnecessary auto generated instructions

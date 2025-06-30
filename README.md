@@ -26,7 +26,7 @@ MTIDriverAppTestAutomation/
 
 ## Configuration
 
-The project uses a YAML configuration file (`config.yaml`) instead of the Java properties file. This allows for better organization of configuration values and supports comments.
+The project uses a YAML configuration file (`config.yaml`) file. This allows for better organization of configuration values and supports comments.
 
 Example configuration:
 
@@ -51,43 +51,51 @@ app:
 
 ## Prerequisites
 - Git for windows
-- .NET 6.0 SDK or later
+- .NET 9.0 SDK
 - Appium Server
 - Android SDK and setup Environment variable as per screenshot ![Android SDK Environment Variables](Docs/ANDROID_SDK_ENVIRONMENT.png)
-- Node.js (for running Appium)
+- Node.js (for running Appium Server)
 
 ## Setup
 
-1. Install the .NET 6.0 SDK or later
-2. Install Appium: `npm install -g appium`
-3. Install the required Appium drivers: `appium driver install uiautomator2`
+1. Install the .NET 9.0 SDK 
+
+2. Install Appium globally:
+```bash
+npm install -g appium
+```
+
+3. Install the required Appium drivers:
+```bash
+appium driver install uiautomator2
+```
+
 4. Update the `config.yaml` file with your device and Appium settings
-5. Restore/Installl NuGet packages: `dotnet restore`
+
+5. Restore/Install NuGet packages:
+```bash
+dotnet restore
+```
 
 ## Running Tests
 
-To run all tests:
+To run all tests from terminal:
 
 ```bash
 dotnet test
 ```
 
-To run a specific test:
+To run a specific test from terminal:
 
 ```bash
-dotnet test --filter "Name=TestMyTripsButtons"
+dotnet test --filter "Name=LoginWithValidCredentials"
 ```
 
-To run tests in parallel:
-
-```bash
-dotnet test --settings parallel.runsettings
-```
 
 ## Key Features
 
 1. **YAML Configuration**: Uses YAML for configuration with support for comments and hierarchical structure
-2. **Parallel Test Execution**: NUnit supports parallel test execution for faster test runs
+2. **Parallel Test Execution**: TODO: NUnit supports parallel test execution for faster test runs we will 
 3. **Improved Error Handling**: Better error handling for Appium server and driver issues
 4. **Session Management**: Automatic session recovery if the Appium session becomes invalid
 5. **Logging**: Comprehensive logging using Microsoft.Extensions.Logging
@@ -96,68 +104,13 @@ dotnet test --settings parallel.runsettings
 
 Page objects represent screens in the application and provide methods to interact with them. All page objects inherit from `BasePage` which provides common functionality.
 
-Example:
-
-```csharp
-public class MyTripsPage : BasePage
-{
-    // Page elements
-    private readonly By _titleLocator = By.Id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView");
-    
-    // Page methods
-    public bool IsMyTripsPageDisplayed()
-    {
-        try
-        {
-            WaitForElementById("mtdata_taxi_tablet.mtdata_taxi_tablet:id/TitleTextView");
-            IWebElement title = Driver.FindElement(_titleLocator);
-            return title.Text.Contains("My Trips");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to verify My Trips page");
-            return false;
-        }
-    }
-    
-    // Other methods...
-}
-```
-
 ## Writing Tests
 
 Tests are written using NUnit and inherit from `BaseTest` which provides common setup and teardown functionality.
 
-Example:
-
-```csharp
-[TestFixture]
-public class SmokeTests : BaseTest
-{
-    [Test]
-    public void TestMyTripsButtons()
-    {
-        // Navigate to My Trips page
-        // HomePage.NavigateToMyTrips();
-        
-        // Verify all buttons on My Trips page
-        MyTripsPage.VerifyAllMyTripsButtons();
-    }
-}
-```
-
-## Differences from Java Version
-
-1. **Configuration**: YAML instead of properties file
-2. **Test Framework**: NUnit instead of TestNG
-3. **Logging**: Microsoft.Extensions.Logging instead of java.util.logging
-4. **Naming Conventions**: C# naming conventions (PascalCase for methods, camelCase with underscore prefix for private fields)
-5. **Exception Handling**: No checked exceptions in C#
-6. **Generics**: AndroidDriver is generic in C# (AndroidDriver<IWebElement>)
-
 ## Running Tests in VS Code IDE
 
-To run and debug tests individually from within VS Code (similar to IntelliJ IDE functionality), the recommended extension is:
+To run and debug tests individually from within VS Code, the recommended extension is:
 
 **C# Dev Kit**: Microsoft's official extension for C# development in VS Code with comprehensive test runner capabilities.
 - Install from VS Code Marketplace: [C# Dev Kit](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit)
@@ -176,29 +129,48 @@ After installing C# Dev Kit:
 5. To debug a test, right-click on it and select "Debug Test"
 6. View test results directly in the VS Code interface
 
-This provides a similar experience to running tests in IntelliJ, allowing for efficient test execution and debugging during development.
 
-# .Net list sdks
-## Verify particular .NET sdk is removed
+## .NET SDK Management
+
+### List installed .NET SDKs and runtimes
+```bash
 dotnet --list-sdks
-dotnet --list-runtimes
+```
 
-# ADB commands
-```adb kill-server
+```bash
+dotnet --list-runtimes
+```
+
+## ADB Commands
+
+### Kill ADB server
+```bash
+adb kill-server
+```
+
+### Start ADB server
+```bash
 adb start-server
+```
+
+### List connected devices
+```bash
 adb devices
 ```
 
+## Common Development Commands
 
+### Build the project
+```bash
+dotnet build
+```
 
+### Clean build artifacts
+```bash
+dotnet clean
+```
 
-# TODO
-1. Enable video recording
-1. Remove all C#/.NET warnings from code
-1. Fix logging framework remove orphan logging code
-1. Fix duplicate screenshot issue
-1. How to write soft assertions using nuit or use other test framework
-1. Rename existing screenshot for same test with meaningfulName_<#>
-1. Ability to open screenshot from terminal for failed tests
-1. Delete more tan 1 months old screenshots from folder or if folder size is greater than certain limit
-1. Update readme remove unnecessary auto generated instructions
+### Run tests with verbose output
+```bash
+dotnet test --verbosity normal
+```

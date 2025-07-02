@@ -7,6 +7,7 @@ This project is a .NET C# conversion of the Java-based MTI Driver App Test Autom
 - [Configuration](#configuration)
 - [Prerequisites](#prerequisites)
 - [Setup](#setup)
+- [.NET SDK Version Management](#net-sdk-version-management)
 - [Running Tests](#running-tests)
 - [Key Features](#key-features)
 - [Page Objects](#page-objects)
@@ -65,11 +66,12 @@ app:
 ```
 
 ## Prerequisites
-- Git for windows
-- .NET 9.0 SDK
-- Appium Server
-- Android SDK and setup Environment variable as per screenshot ![Android SDK Environment Variables](Docs/ANDROID_SDK_ENVIRONMENT.png)
+- Git for windows (version control)
+- .NET 9.0 SDK (for building and running C#tests)
 - Node.js (for running Appium Server)
+- Appium Server (for mobile automation)
+- Android SDK (for Android device management e.g ADB) 
+
 
 ## Setup
 
@@ -91,23 +93,148 @@ npm install -g appium
 appium driver install uiautomator2
 ```
 
-6. Clone repo from Azure DevOps in your working folder
+7. Download and install [android SDK](https://developer.android.com/tools/releases/platform-tools) and setup Environment variable as per screenshot ![Android SDK Environment Variables](Docs/ANDROID_SDK_ENVIRONMENT.png)
+
+8. Clone repo from Azure DevOps in your working folder
    
    Navigate to desired folder using terminal:
    ```bash
    git clone https://a2baustralia@dev.azure.com/a2baustralia/QA%20DevOps/_git/MTIDriverAppTestAutomation
    ```
 
-7. Download and install [Visual Studio Code](https://code.visualstudio.com/download) or [Visual Studio](https://visualstudio.microsoft.com/)
+9. Download and install [Visual Studio Code](https://code.visualstudio.com/download) or [Visual Studio](https://visualstudio.microsoft.com/)
 
-8. Open MTIDriverAppTestAutomation folder in VS code or Visual studio
+10. Open MTIDriverAppTestAutomation folder in VS code or Visual studio
 
-9. Restore/Install NuGet packages:
+11. Restore/Install NuGet packages:
 ```bash
 dotnet restore
 ```
 
-10. Update the `config.yaml` file with your device and other settings
+10. Update the `config.yaml` file with your device and other test data settings. 
+
+## .NET SDK Version Management 
+
+### ⚠️ **CRITICAL: Visual Studio SDK Conflict Issue when building project using Visual Studio**
+
+**This project requires .NET 9.0 SDK specifically.** Visual Studio installations often include different .NET SDK versions that can cause build failures.
+
+### **Common Error When Using Wrong SDK Version:**
+```
+error : Could not resolve SDK "Microsoft.NET.Sdk"
+error : The NuGetSdkResolver did not resolve this SDK because there was no version specified
+error MSB4276: The default SDK resolver failed to resolve SDK "Microsoft.NET.Sdk" because directory "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Sdks\Microsoft.NET.Sdk\Sdk" did not exist
+error MSB4236: The SDK 'Microsoft.NET.Sdk' specified could not be found
+```
+
+### **Step 1: Check Current .NET SDK Versions**
+
+First, verify what .NET SDKs are currently installed:
+
+```bash
+# List all installed .NET SDKs
+dotnet --list-sdks
+
+# Check current .NET version being used
+dotnet --version
+
+# Get detailed .NET information
+dotnet --info
+```
+
+**Expected Output for Correct Setup:**
+```
+9.0.xxx [C:\Program Files\dotnet\sdk]
+```
+
+### **Step 2: Identify and Remove Conflicting SDKs**
+
+#### **Option A: Uninstall via Control Panel (Recommended)**
+1. Open **Control Panel** → **Programs and Features**
+2. Look for entries like:
+   - "Microsoft .NET SDK 8.x.x"
+   - Any .NET SDK version that is NOT 9.0.x
+3. **Uninstall all non-9.0 SDK versions**
+
+#### **Option B: Uninstall via Visual Studio Installer**
+1. Open **Visual Studio Installer**
+2. Click **Modify** on your Visual Studio installation
+3. Go to **Individual Components** tab
+4. Uncheck any .NET SDK versions that are not 9.0
+5. Click **Modify** to apply changes
+
+
+4. Verify the setup:
+
+```bash
+# Should show only 9.0.x version
+dotnet --list-sdks
+
+# Should show 9.0.x
+dotnet --version
+
+# Verify project builds correctly
+dotnet build
+
+# Verify tests can run
+dotnet test --dry-run
+```
+
+### **Step 5: Set Environment Variables (If Needed)**
+
+If you still encounter issues, manually set the .NET path:
+
+**Windows Environment Variables:**
+```
+DOTNET_ROOT=C:\Program Files\dotnet\
+PATH=%PATH%;C:\Program Files\dotnet\
+```
+
+### **Step 6: IDE Configuration**
+
+#### **For Visual Studio Code:**
+- Install **C# Dev Kit** extension (recommended)
+- Restart VS Code after .NET SDK installation
+- The extension should automatically detect .NET 9.0
+
+#### **For Visual Studio:**
+- Ensure Visual Studio 2022 (version 17.8 or later) for .NET 9.0 support
+- If using older Visual Studio, update to latest version
+- Restart Visual Studio after .NET SDK changes
+
+### **Verification Commands Summary**
+
+Run these commands to ensure everything is working:
+
+```bash
+# 1. Check SDK version
+dotnet --version
+
+# 2. List all SDKs (should only show 9.0.x)
+dotnet --list-sdks
+
+# 3. Build project
+dotnet build
+
+# 4. Restore packages
+dotnet restore
+
+# 5. Force restore packages
+dotnet restore --force
+
+# 6. Clean project
+dotnet clean
+
+# 7. Run tests (dry run)
+dotnet test --dry-run
+```
+
+### **Important Notes:**
+
+- **Always use standalone .NET SDK** rather than Visual Studio bundled versions
+- **Restart your IDE and terminal** after making SDK changes
+- **This project will NOT work** with .NET 6, 7, or 8 SDKs
+- **Multiple SDK versions can coexist**, but ensure 9.0 is the default
 
 ## Running Tests
 
@@ -161,16 +288,6 @@ Page objects represent screens in the application and provide methods to interac
 Tests are written using NUnit and inherit from `BaseTest` which provides common setup and teardown functionality.
 
 
-## .NET SDK Management
-
-### List installed .NET SDKs and runtimes
-```bash
-dotnet --list-sdks
-```
-
-```bash
-dotnet --list-runtimes
-```
 
 ## ADB Commands
 
@@ -187,23 +304,6 @@ adb start-server
 ### List connected devices
 ```bash
 adb devices
-```
-
-## Common Development Commands
-
-### Build the project
-```bash
-dotnet build
-```
-
-### Clean build artifacts
-```bash
-dotnet clean
-```
-
-### Run tests with verbose output
-```bash
-dotnet test --verbosity normal
 ```
 
 ## Troubleshooting
@@ -233,3 +333,22 @@ dotnet test --verbosity normal
 - Ensure C# Dev Kit extension is installed and enabled
 - Reload VS Code window: `Ctrl+Shift+P` → "Developer: Reload Window"
 - Check if the project builds successfully: `dotnet build`
+
+**Issue: .NET SDK Resolution Error (Visual Studio Conflict)**
+```
+error : Could not resolve SDK "Microsoft.NET.Sdk"
+error MSB4236: The SDK 'Microsoft.NET.Sdk' specified could not be found
+```
+- **Root Cause**: Visual Studio installed a different .NET SDK version than required (.NET 9.0)
+- **Solution**: Follow the [.NET SDK Version Management](#net-sdk-version-management) section above
+- **Quick Fix**: 
+  1. Uninstall non-9.0 .NET SDKs via Control Panel
+  2. Install standalone .NET 9.0 SDK
+  3. Restart IDE and terminal
+  4. Verify with `dotnet --version`
+
+**Issue: Multiple .NET SDK versions causing conflicts**
+- Check installed versions: `dotnet --list-sdks`
+- Ensure .NET 9.0.x is listed and is the default
+- If multiple versions exist, ensure 9.0 is the highest version number
+- Set DOTNET_ROOT environment variable if needed: `C:\Program Files\dotnet\`

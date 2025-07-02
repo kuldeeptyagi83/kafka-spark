@@ -282,42 +282,57 @@ namespace MTIDriverAppTestAutomation.Pages
         {
             Logger.LogInformation("Selecting terminal for Shadow Meter");
 
-            try
+            const int maxRetries = 2;
+            const int retryDelayMs = 1000;
+
+            for (int attempt = 1; attempt <= maxRetries; attempt++)
             {
-                // Find the Shadow Meter row using XPath ancestor
-                string deviceRowXPath = $"//android.widget.TextView[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeviceName_TextView' and @text='{deviceName}']" +
-                                       "/parent::*/parent::*";
-                var shadowMeterRow = WaitForElement(By.XPath(deviceRowXPath));
-
-                // Find the Bluetooth dropdown within the row
-                var dropdownElement = shadowMeterRow.FindElement(
-                    By.XPath(".//android.widget.Spinner[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeviceAddress_Spinner']")
-                );
-
-                // Click the dropdown
-                dropdownElement.Click();
-                Logger.LogInformation("Clicked Bluetooth dropdown for Shadow Meter");
-
-                // Wait for dropdown options to appear and select terminal
-                // Using UIAutomator selector for better performance and reliability
-                var terminalOptionLocator = MobileBy.AndroidUIAutomator($"new UiSelector().text(\"{bluetoothAddress}\")");
-                // var terminalElement = WaitForElement(terminalOptionLocator);
-                if (IsElementStable(terminalOptionLocator, stableMillis: 500, timeoutSeconds: 5))
+                try
                 {
-                    Logger.LogInformation("Terminal option is stable, proceeding to click");
-                    driver.FindElement(terminalOptionLocator).Click();
+                    Logger.LogInformation($"Attempt {attempt} of {maxRetries} to select terminal for Shadow Meter");
+
+                    // Find the Shadow Meter row using XPath ancestor
+                    string deviceRowXPath = $"//android.widget.TextView[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeviceName_TextView' and @text='{deviceName}']" +
+                                           "/parent::*/parent::*";
+                    var shadowMeterRow = WaitForElement(By.XPath(deviceRowXPath));
+
+                    // Find the Bluetooth dropdown within the row
+                    var dropdownElement = shadowMeterRow.FindElement(
+                        By.XPath(".//android.widget.Spinner[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/DeviceAddress_Spinner']")
+                    );
+
+                    // Click the dropdown
+                    dropdownElement.Click();
+                    Logger.LogInformation("Clicked Bluetooth dropdown for Shadow Meter");
+
+                    // Wait for dropdown options to appear and select terminal
+                    // Using UIAutomator selector for better performance and reliability
+                    var terminalOptionLocator = MobileBy.AndroidUIAutomator($"new UiSelector().text(\"{bluetoothAddress}\")");
+                    
+                    // Wait for the terminal option to be available with retry logic
+                    var terminalElement = WaitForElement(terminalOptionLocator, 5);
+                    
+                    // Click the terminal option
+                    terminalElement.Click();
+                    Logger.LogInformation($"Successfully selected bluetooth option '{bluetoothAddress}' for Shadow Meter on attempt {attempt}");
+                    
+                    // If we reach here, the operation was successful
+                    return;
                 }
-                else
+                catch (System.Exception e)
                 {
-                    Logger.LogWarning("Terminal option is not stable, retrying selection");
-                    driver.FindElement(terminalOptionLocator).Click();
+                    Logger.LogWarning(e, $"Attempt {attempt} failed to select bluetooth option '{bluetoothAddress}' for Shadow Meter");
+                    
+                    if (attempt == maxRetries)
+                    {
+                        Logger.LogError($"Failed to select bluetooth option after {maxRetries} attempts");
+                        throw new System.Exception($"Failed to select terminal '{bluetoothAddress}' for Shadow Meter after {maxRetries} attempts", e);
+                    }
+                    
+                    // Wait before retrying
+                    Logger.LogInformation($"Waiting {retryDelayMs}ms before retry attempt {attempt + 1}");
+                    System.Threading.Thread.Sleep(retryDelayMs);
                 }
-                Logger.LogInformation("Selected bluetooth option for Shadow Meter");
-            }
-            catch (System.Exception e)
-            {
-                Logger.LogWarning(e, "Failed to select bluetooth option");
-                throw;
             }
         }
     }

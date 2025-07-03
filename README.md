@@ -93,7 +93,7 @@ npm install -g appium
 appium driver install uiautomator2
 ```
 
-7. Download and install [android SDK](https://developer.android.com/tools/releases/platform-tools) and setup Environment variable as per screenshot ![Android SDK Environment Variables](Docs/ANDROID_SDK_ENVIRONMENT.png)
+7. Download and install [android SDK](https://developer.android.com/studio) here is the [screenshot to download exe](Docs/ANDROID_SDK.png) and setup Environment variable as per screenshot ![Android SDK Environment Variables](Docs/ANDROID_SDK_ENVIRONMENT.png)
 
 8. Clone repo from Azure DevOps in your working folder
    

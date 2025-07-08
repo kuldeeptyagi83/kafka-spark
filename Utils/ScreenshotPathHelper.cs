@@ -29,7 +29,7 @@ namespace MTIDriverAppTestAutomation.Utils
         /// </summary>
         private static string CalculateRootPath()
         {
-            // Navigate up from bin/Debug/net6.0 (or similar) to the root directory
+            // Navigate up from bin/Debug/net9.0 (or similar) to the root directory
             string rootPath = Path.GetFullPath(Path.Combine(BaseDirectory, "../../../"));
             Logger.LogInformation("Calculated root path: {RootPath} (from base: {BaseDirectory})", rootPath, BaseDirectory);
             return rootPath;

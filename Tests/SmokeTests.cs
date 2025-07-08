@@ -27,7 +27,7 @@ namespace MTIDriverAppTestAutomation.Tests
         public void ClickCancelOnDisclaimer()
         {
             DisclaimerAndConditionScreen.ClickDisclaimerCancelButton();
-            Assert.IsTrue(SetupPage.IsSetupPageDisplayedForURI(), "Setup page should be displayed");
+            Assert.That(SetupPage.IsSetupPageDisplayedForURI(), Is.True, "Setup page should be displayed");
         }
 
         [Test]
@@ -37,7 +37,7 @@ namespace MTIDriverAppTestAutomation.Tests
             DisclaimerAndConditionScreen.ClickDisclaimerAcceptButton();
             //TODO: Fix as per flow
             //Assert.IsTrue(DisclaimerAndConditionScreen.IsTermsAndConditionScreenDisplayed(), "Terms and Condition page should be displayed");
-            Assert.IsTrue(LoginPage.IsLoginPageDisplayed(), "Login page should be displayed");
+            Assert.That(LoginPage.IsLoginPageDisplayed(), Is.True, "Login page should be displayed");
         }
 
         [Test]
@@ -54,7 +54,7 @@ namespace MTIDriverAppTestAutomation.Tests
             var homePage = LoginPage.LoginWithDefaultCredentials();
 
             // Verify home page is displayed
-            Assert.IsTrue(homePage.IsHomePageDisplayed(), "Home page should be displayed after login");
+            Assert.That(homePage.IsHomePageDisplayed(), Is.True, "Home page should be displayed after login");
         }
 
         [Test]
@@ -71,7 +71,7 @@ namespace MTIDriverAppTestAutomation.Tests
             LoginPage.Login("123", "456");
 
             // Verify home page is not displayed
-            Assert.IsTrue(LoginPage.IsLoginFailedDisplayed(), "Login Failed screen should be displayed");
+            Assert.That(LoginPage.IsLoginFailedDisplayed(), Is.True, "Login Failed screen should be displayed");
         }
 
         [Test]
@@ -91,7 +91,7 @@ namespace MTIDriverAppTestAutomation.Tests
             //Assert.IsTrue(DisclaimerAndConditionScreen.IsTermsAndConditionScreenDisplayed(), "Terms and condition page should be displayed after clicking cancel on login");
 
             // Verify disclaimer page is displayed
-            Assert.IsTrue(DisclaimerAndConditionScreen.IsDisclaimerScreenDisplayed(), "Disclaimer page should be displayed after clicking cancel on login");
+            Assert.That(DisclaimerAndConditionScreen.IsDisclaimerScreenDisplayed(), Is.True, "Disclaimer page should be displayed after clicking cancel on login");
         }
 
         [Test]
@@ -112,18 +112,18 @@ namespace MTIDriverAppTestAutomation.Tests
             homePage.NavigateToDevices();
 
             // Verify Devices page is displayed
-            Assert.IsTrue(DevicePage.IsDevicesPageDisplayed(), "Devices page should be displayed");
+            Assert.That(DevicePage.IsDevicesPageDisplayed(), Is.True, "Devices page should be displayed");
 
             // Verify Shadow Meter details
-            Assert.IsTrue(DevicePage.IsShadowMeterDisplayed(), "Shadow Meter should be displayed in the devices list");
-            Assert.IsTrue(DevicePage.IsShadowMeterDisconnected(), "Shadow Meter status should be Disconnected");
+            Assert.That(DevicePage.IsShadowMeterDisplayed(), Is.True, "Shadow Meter should be displayed in the devices list");
+            Assert.That(DevicePage.IsShadowMeterDisconnected(), Is.True, "Shadow Meter status should be Disconnected");
             DevicePage.SelectTerminalForShadowMeter("Shadow Meter", TestConstants.BluetoothTerminalName);
             DevicePage.ConnectShadowMeter();
 
             //TODO: Use hard assertion instead of soft
-            Assert.IsTrue(DevicePage.IsShadowMeterConnected(), "Shadow Meter connection Status should be Connected");
+            Assert.That(DevicePage.IsShadowMeterConnected(), Is.True, "Shadow Meter connection Status should be Connected");
             // Alternative approach using the findDeviceRowByDetails method
-            Assert.IsTrue(DevicePage.FindDeviceRowByDetails("Shadow Meter", "Connected", TestConstants.BluetoothTerminalName),
+            Assert.That(DevicePage.FindDeviceRowByDetails("Shadow Meter", "Connected", TestConstants.BluetoothTerminalName), Is.True,
                     "Should find Shadow Meter row with Connected status and correct Bluetooth address");
 
             Logger.LogInformation("Shadow Meter details verified successfully");
@@ -148,25 +148,25 @@ namespace MTIDriverAppTestAutomation.Tests
             var devicesPage = homePage.NavigateToDevices();
             // TODO: Ideally Shadow meter should be connected by default, but it is not so making sure it is connected before running test
             bool shadowMeterConnected = devicesPage.EnsureShadowMeterIsConnected(TestConstants.BluetoothTerminalName);
-            Assert.IsTrue(shadowMeterConnected, "Shadow Meter should be connected before starting meter");
+            Assert.That(shadowMeterConnected, Is.True, "Shadow Meter should be connected before starting meter");
             // Navigate back to home page
             devicesPage.ClickBackButton();
 
             // Step 1: Start meter to navigate to My Trips page
             Logger.LogInformation("Step 1: Starting meter to navigate to My Trips page");
             homePage.ClickStartMeterButton();
-            Assert.IsTrue(MyTripsPage.IsMyTripsPageDisplayed(), "My trips page should be displayed after starting meter");
+            Assert.That(MyTripsPage.IsMyTripsPageDisplayed(), Is.True, "My trips page should be displayed after starting meter");
 
             // Step 3: Verify buttons on the My Trips page
             Logger.LogInformation("Step 3: Verifying MyTripsBottomPanel buttons on My Trips page");
-            Assert.IsTrue(MyTripsPage.VerifyMyTripsBottomPanelButtons(), "MyTripsBottomPanel buttons should be displayed on My Trips page");
+            Assert.That(MyTripsPage.VerifyMyTripsBottomPanelButtons(), Is.True, "MyTripsBottomPanel buttons should be displayed on My Trips page");
 
             // Step 4: Verify specific values on the My Trips page
             Logger.LogInformation("Step 4: Verifying specific values on My Trips page");
 
             // Get and verify trip number
             string tripNumber = MyTripsPage.GetTripNumber();
-            Assert.IsFalse(string.IsNullOrEmpty(tripNumber), "Trip number should not be empty");
+            Assert.That(string.IsNullOrEmpty(tripNumber), Is.False, "Trip number should not be empty");
             Logger.LogInformation("Trip number: {TripNumber}", tripNumber);
 
             // Click Trip Issues button
@@ -180,7 +180,7 @@ namespace MTIDriverAppTestAutomation.Tests
             // Click Home button
             MyTripsPage.ClickHomeButton();
             // Verify navigation to Home page
-            Assert.IsTrue(homePage.IsHomePageDisplayed(), "Home page should be displayed after clicking Home button");
+            Assert.That(homePage.IsHomePageDisplayed(), Is.True, "Home page should be displayed after clicking Home button");
 
             homePage.ClickMyTripsButton();
 

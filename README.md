@@ -210,8 +210,14 @@ Run these commands to ensure everything is working:
 # 1. Check SDK version
 dotnet --version
 
+# 1. Get detailed .NET information about sdk and runtime
+dotnet --info
+
 # 2. List all SDKs (should only show 9.0.x)
 dotnet --list-sdks
+
+# 2. List all runtimes (should show .NET 9.0.x)
+dotnet --list-runtimes
 
 # 3. Build project
 dotnet build
@@ -225,8 +231,12 @@ dotnet restore --force
 # 6. Clean project
 dotnet clean
 
-# 7. Run tests (dry run)
-dotnet test --dry-run
+# 7. (Optional) Clear NuGet cache to resolve package issues
+# This step is helpful if you encounter restore errors or corrupted cache.
+dotnet nuget locals all --clear
+
+# 8. List all tests
+dotnet test --list-tests
 ```
 
 ### **Important Notes:**

@@ -276,13 +276,13 @@ namespace MTIDriverAppTestAutomation.Tests
         {
             // Setup app for testing
             SetupPage!.ClickSettingOnDispatchSystem();
-            Assert.IsTrue(SetupPage.IsSetupPageDisplayedForAdminPin(), "Setup screen for Admin pin should be displayed");
+            Assert.That(SetupPage.IsSetupPageDisplayedForAdminPin(), Is.True, "Setup screen for Admin pin should be displayed");
 
             SetupPage.EnterAdminPinOnSetup(null);
-            Assert.IsTrue(SetupPage.IsSetupPageDisplayedForURI(), "Setup screen for URI, Port and Asset Id should be displayed");
+            Assert.That(SetupPage.IsSetupPageDisplayedForURI(), Is.True, "Setup screen for URI, Port and Asset Id should be displayed");
 
             SetupPage.EnterUriPortAndAsset();
-            Assert.IsTrue(DisclaimerAndConditionScreen!.IsDisclaimerScreenDisplayed(), "Disclaimer page should be displayed");
+            Assert.That(DisclaimerAndConditionScreen!.IsDisclaimerScreenDisplayed(), Is.True, "Disclaimer page should be displayed");
             
             _logger.LogInformation("App setup completed successfully");
         }

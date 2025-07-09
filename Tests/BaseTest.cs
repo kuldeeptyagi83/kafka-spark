@@ -303,8 +303,6 @@ namespace MTIDriverAppTestAutomation.Tests
         public void TestTearDown()
         {
             _logger.LogInformation("Test teardown");
-            // Take screenshot on failure
-            TestListener.TakeScreenshotOnFailure(TestContext.CurrentContext.Test.Name);
         }
 
         [OneTimeTearDown]

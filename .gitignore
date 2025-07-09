@@ -2,6 +2,7 @@
 bin/
 obj/
 test-output/
+*.sln
 
 # IDE files
 .idea/

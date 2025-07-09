@@ -38,3 +38,14 @@ Setup:
 # Bluetooth configuration
 Bluetooth:
   TerminalName: A920Pro-1850480451
+
+
+
+
+###########################
+# Test data being used just for automation
+# City = Melbourne
+# Asset Id = 28041954
+# Car# = AutoCar3
+# Fleet = Autotest2
+# Driver No/Pin = 44/44

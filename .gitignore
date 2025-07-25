@@ -13,5 +13,6 @@ test-output/
 .project
 .classpath
 
-
+# Environment variables
+.env
 

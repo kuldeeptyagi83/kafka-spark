@@ -1,0 +1,10 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:aut="http://schemas.mtdata.com.au/dispatch/2.20.0/authentication">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <aut:Authenticate>
+         <aut:channelType>Web</aut:channelType>
+         <aut:userName>{username}</aut:userName>
+         <aut:password>{password}</aut:password>
+      </aut:Authenticate>
+   </soapenv:Body>
+</soapenv:Envelope>

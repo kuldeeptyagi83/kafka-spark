@@ -1,0 +1,464 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.IO;
+using System.Linq;
+using Microsoft.Playwright;
+using Microsoft.Playwright.NUnit;
+using SoapApiClient.Models;
+using SoapApiClient.Utils;
+using SoapApiClient.Tests;
+using NUnit.Framework;
+using FluentAssertions;
+
+namespace MTIDriverAppTestAutomation.Tests
+{
+    [TestFixture]
+    [Category("API")]
+    [Category("SOAP")]
+    [Category("Booking")]
+    public class SoapApiClientPlaywrightTests : PlaywrightTest
+    {
+        private string _baseUrl;
+        private string _username;
+        private string _password;
+        private string? _authToken;
+        private IAPIRequestContext? _apiContext;
+        private static IAPIRequestContext? _staticApiContext;
+        private static string? _staticAuthToken;
+        private static bool _isAuthenticated = false;
+        
+        // Static collection to track all booking IDs created during test execution
+        private static readonly List<(string TestName, string EnvelopeType, string BookingId, DateTime CreatedAt)> _allBookingIds = new();
+        private static readonly object _bookingIdsLock = new object();
+
+        [OneTimeSetUp]
+        public void OneTimeSetUp()
+        {
+            // Load configuration from .env file
+            ConfigurationHelper.LoadEnvironmentVariables();
+            _baseUrl = ConfigurationHelper.GetBaseUrl();
+            _username = ConfigurationHelper.GetUsername();
+            _password = ConfigurationHelper.GetPassword();
+        }
+
+        [OneTimeTearDown]
+        public async Task OneTimeTearDown()
+        {
+            // Log all booking IDs created during test execution
+            LogAllBookingIds();
+            
+            if (_staticApiContext != null)
+            {
+                await _staticApiContext.DisposeAsync();
+                _staticApiContext = null;
+            }
+        }
+
+        [SetUp]
+        public async Task SetUp()
+        {
+            // Initialize Playwright API request context for each test
+            _apiContext = await Playwright.APIRequest.NewContextAsync(new APIRequestNewContextOptions
+            {
+                BaseURL = _baseUrl,
+                IgnoreHTTPSErrors = true
+            });
+
+            // Authenticate once for all tests (after Playwright is initialized)
+            if (!_isAuthenticated)
+            {
+                await AuthenticateOnce();
+                _isAuthenticated = true;
+            }
+
+            // Use the static token for all tests
+            _authToken = _staticAuthToken;
+        }
+
+        [TearDown]
+        public async Task TearDown()
+        {
+            // Clean up after each test
+            if (_apiContext != null)
+            {
+                await _apiContext.DisposeAsync();
+                _apiContext = null;
+            }
+        }
+
+        private async Task AuthenticateOnce()
+        {
+            if (_staticApiContext == null)
+            {
+                // Initialize static API context for authentication
+                _staticApiContext = await Playwright.APIRequest.NewContextAsync(new APIRequestNewContextOptions
+                {
+                    BaseURL = _baseUrl,
+                    IgnoreHTTPSErrors = true
+                });
+            }
+
+            _staticAuthToken = await PlaywrightTestHelper.AuthenticateAsync(_staticApiContext, _baseUrl, _username, _password);
+        }
+
+
+        [Test]
+        [Category("AssignedVehicle")]
+        [Category("VehicleBooking")]
+        public async Task Test_AssignedVehicleEnvelope_Should_Create_Booking_With_Specific_Vehicle()
+        {
+            // Use token from OneTimeSetUp
+            Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
+
+            // Create booking with assigned vehicle envelope
+            var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest("Vehicle Test Customer", "+61-123-456-001");
+            string bookingEnvelope = await EnvelopeFactory.CreateAssignedVehicleEnvelopeAsync(bookingRequest, _authToken);
+
+            // Create booking
+            var response = await _apiContext!.PostAsync("/dispatch/bookingwebservice.asmx", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>
+                {
+                    ["Content-Type"] = "text/xml; charset=utf-8",
+                    ["SOAPAction"] = "http://schemas.mtdata.com.au/dispatch/2.20.0/booking/CreateBooking"
+                },
+                Data = bookingEnvelope
+            });
+
+            // Assert
+            await Expect(response).ToBeOKAsync();
+
+            var responseText = await response.TextAsync();
+            responseText.Should().NotBeNullOrEmpty("Response should not be empty");
+
+            // Use SoapResponseHelper to assert booking success and get booking ID
+            SoapResponseHelper.AssertBookingSuccess(responseText);
+            var bookingResult = SoapResponseHelper.ParseBookingResponse(responseText);
+            
+            // Track the booking ID for summary logging
+            TrackBookingId(TestContext.CurrentContext.Test.Name, "AssignedVehicle", bookingResult.BookingId);
+            
+            TestContext.Out.WriteLine($"AssignedVehicle booking created successfully. Booking ID: {bookingResult.BookingId}");
+        }
+
+        [Test]
+        [Category("ConditionBooking")]
+        [Category("SpecialConditions")]
+        public async Task Test_ConditionBookingEnvelope_Should_Create_Booking_With_Special_Conditions()
+        {
+            // Use token from OneTimeSetUp
+            Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
+
+            // Create booking with conditions envelope
+            var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest("Condition Test Customer", "+61-123-456-002");
+            string bookingEnvelope = await EnvelopeFactory.CreateConditionBookingEnvelopeAsync(bookingRequest, _authToken);
+
+            // Create booking
+            var response = await _apiContext!.PostAsync("/dispatch/bookingwebservice.asmx", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>
+                {
+                    ["Content-Type"] = "text/xml; charset=utf-8",
+                    ["SOAPAction"] = "http://schemas.mtdata.com.au/dispatch/2.20.0/booking/CreateBooking"
+                },
+                Data = bookingEnvelope
+            });
+
+            // Assert
+            await Expect(response).ToBeOKAsync();
+
+            var responseText = await response.TextAsync();
+            responseText.Should().NotBeNullOrEmpty("Response should not be empty");
+
+            // Use SoapResponseHelper to assert booking success and get booking ID
+            SoapResponseHelper.AssertBookingSuccess(responseText);
+            var bookingResult = SoapResponseHelper.ParseBookingResponse(responseText);
+
+            // Track the booking ID for summary logging
+            TrackBookingId(TestContext.CurrentContext.Test.Name, "ConditionBooking", bookingResult.BookingId);
+
+            TestContext.Out.WriteLine
+            ($"ConditionBooking created successfully. Booking ID: {bookingResult.BookingId}");
+        }
+
+        [Test]
+        [Category("FixedPrice")]
+        [Category("PricingBooking")]
+        public async Task Test_FixedPriceEnvelope_Should_Create_Booking_With_Fixed_Price()
+        {
+            // Use token from OneTimeSetUp
+            Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
+
+            // Create booking with fixed price envelope
+            var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest("FixedPrice Test Customer", "+61-123-456-003");
+            string bookingEnvelope = await EnvelopeFactory.CreateFixedPriceEnvelopeAsync(bookingRequest, _authToken);
+
+            // Create booking
+            var response = await _apiContext!.PostAsync("/dispatch/bookingwebservice.asmx", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>
+                {
+                    ["Content-Type"] = "text/xml; charset=utf-8",
+                    ["SOAPAction"] = "http://schemas.mtdata.com.au/dispatch/2.20.0/booking/CreateBooking"
+                },
+                Data = bookingEnvelope
+            });
+
+            // Assert
+            await Expect(response).ToBeOKAsync();
+
+            var responseText = await response.TextAsync();
+            responseText.Should().NotBeNullOrEmpty("Response should not be empty");
+
+            // Use SoapResponseHelper to assert booking success and get booking ID
+            SoapResponseHelper.AssertBookingSuccess(responseText);
+            var bookingResult = SoapResponseHelper.ParseBookingResponse(responseText);
+
+            // Track the booking ID for summary logging
+            TrackBookingId(TestContext.CurrentContext.Test.Name, "FixedPrice", bookingResult.BookingId);
+
+            TestContext.Out.WriteLine
+            ($"FixedPrice booking created successfully. Booking ID: {bookingResult.BookingId}");
+        }
+
+        [Test]
+        [Category("RequestedDriver")]
+        [Category("DriverBooking")]
+        public async Task Test_RequestedDriverEnvelope_Should_Create_Booking_With_Specific_Driver()
+        {
+            // Use token from OneTimeSetUp
+            Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
+
+            // Create booking with requested driver envelope
+            var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest("RequestedDriver Test Customer", "+61-123-456-004");
+            string bookingEnvelope = await EnvelopeFactory.CreateRequestedDriverEnvelopeAsync(bookingRequest, _authToken);
+
+            // Create booking
+            var response = await _apiContext!.PostAsync("/dispatch/bookingwebservice.asmx", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>
+                {
+                    ["Content-Type"] = "text/xml; charset=utf-8",
+                    ["SOAPAction"] = "http://schemas.mtdata.com.au/dispatch/2.20.0/booking/CreateBooking"
+                },
+                Data = bookingEnvelope
+            });
+
+            // Assert
+            await Expect(response).ToBeOKAsync();
+
+            var responseText = await response.TextAsync();
+            responseText.Should().NotBeNullOrEmpty("Response should not be empty");
+
+            // Use SoapResponseHelper to assert booking success and get booking ID
+            SoapResponseHelper.AssertBookingSuccess(responseText);
+            var bookingResult = SoapResponseHelper.ParseBookingResponse(responseText);
+
+            // Track the booking ID for summary logging
+            TrackBookingId(TestContext.CurrentContext.Test.Name, "RequestedDriver", bookingResult.BookingId);
+
+            TestContext.Out.WriteLine
+            ($"RequestedDriver booking created successfully. Booking ID: {bookingResult.BookingId}");
+        }
+
+        [Test]
+        [Category("CoverJob")]
+        [Category("JobConfiguration")]
+        public async Task Test_CoverJobEnvelope_Should_Create_Booking_With_CoverJob_Configuration()
+        {
+            // Use token from OneTimeSetUp
+            Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
+
+            // Create booking with cover job envelope
+            var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest("CoverJob Test Customer", "+61-123-456-005");
+            string bookingEnvelope = await EnvelopeFactory.CreateCoverJobEnvelopeAsync(bookingRequest, _authToken);
+
+            // Create booking
+            var response = await _apiContext!.PostAsync("/dispatch/bookingwebservice.asmx", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>
+                {
+                    ["Content-Type"] = "text/xml; charset=utf-8",
+                    ["SOAPAction"] = "http://schemas.mtdata.com.au/dispatch/2.20.0/booking/CreateBooking"
+                },
+                Data = bookingEnvelope
+            });
+
+            // Assert
+            await Expect(response).ToBeOKAsync();
+
+            var responseText = await response.TextAsync();
+            responseText.Should().NotBeNullOrEmpty("Response should not be empty");
+
+            // Use SoapResponseHelper to assert booking success and get booking ID
+            SoapResponseHelper.AssertBookingSuccess(responseText);
+            var bookingResult = SoapResponseHelper.ParseBookingResponse(responseText);
+
+            // Track the booking ID for summary logging
+            TrackBookingId(TestContext.CurrentContext.Test.Name, "CoverJob", bookingResult.BookingId);
+
+            TestContext.Out.WriteLine
+            ($"CoverJob booking created successfully. Booking ID: {bookingResult.BookingId}");
+        }
+
+        [Test]
+        [Category("AdvancedBooking")]
+        [Category("AdvancedConfiguration")]
+        public async Task Test_AdvancedBookingEnvelope_Should_Create_Booking_With_Advanced_Booking()
+        {
+            // Use token from OneTimeSetUp
+            Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
+
+            // Create booking with advanced booking envelope
+            var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest("AdvancedBooking Test Customer", "+61-123-456-006");
+            string bookingEnvelope = await EnvelopeFactory.CreateAdvancedBookingEnvelopeAsync(bookingRequest, _authToken);
+
+            // Create booking
+            var response = await _apiContext!.PostAsync("/dispatch/bookingwebservice.asmx", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>
+                {
+                    ["Content-Type"] = "text/xml; charset=utf-8",
+                    ["SOAPAction"] = "http://schemas.mtdata.com.au/dispatch/2.20.0/booking/CreateBooking"
+                },
+                Data = bookingEnvelope
+            });
+
+            // Assert
+            await Expect(response).ToBeOKAsync();
+
+            var responseText = await response.TextAsync();
+            responseText.Should().NotBeNullOrEmpty("Response should not be empty");
+
+            // Use SoapResponseHelper to assert booking success and get booking ID
+            SoapResponseHelper.AssertBookingSuccess(responseText);
+            var bookingResult = SoapResponseHelper.ParseBookingResponse(responseText);
+
+            // Track the booking ID for summary logging
+            TrackBookingId(TestContext.CurrentContext.Test.Name, "AdvancedBooking", bookingResult.BookingId);
+
+            TestContext.Out.WriteLine
+            ($"AdvancedBooking created successfully. Booking ID: {bookingResult.BookingId}");
+        }
+
+        [Test]
+        [Category("Integration")]
+        [Category("Workflow")]
+        [Category("AllEnvelopes")]
+        public async Task Test_All_Envelopes_Sequential_Workflow()
+        {
+            var startTime = DateTime.Now;
+
+            // Use token from OneTimeSetUp
+            Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
+
+            var bookingIds = new List<string>();
+            var envelopeTypes = new List<string>();
+
+            // Test all envelope types using the factory
+            var envelopeTestData = new[]
+            {
+            ("AssignedVehicle", "Sequential AssignedVehicle", "+61-123-456-101"),
+            ("ConditionBooking", "Sequential Condition", "+61-123-456-102"),
+            ("FixedPrice", "Sequential FixedPrice", "+61-123-456-103"),
+            ("RequestedDriver", "Sequential RequestedDriver", "+61-123-456-104"),
+            ("CoverJob", "Sequential CoverJob", "+61-123-456-105"),
+            ("AdvancedBooking", "Sequential AdvancedBooking", "+61-123-456-106")
+        };
+
+            foreach (var (envelopeType, customerName, phone) in envelopeTestData)
+            {
+                var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest(customerName, phone);
+                string envelope = await EnvelopeFactory.CreateEnvelopeByTypeAsync(envelopeType, bookingRequest, _authToken);
+                var bookingId = await ExecuteBookingRequest(envelope, envelopeType);
+                bookingIds.Add(bookingId);
+                envelopeTypes.Add(envelopeType);
+                
+                // Track each booking ID for summary logging
+                TrackBookingId(TestContext.CurrentContext.Test.Name, envelopeType, bookingId);
+            }
+
+            // Assert all bookings were created successfully
+            Assert.That(bookingIds, Has.Count.EqualTo(6), "All 6 envelope types should create bookings successfully");
+            Assert.That(bookingIds, Is.Unique, "All booking IDs should be unique");
+
+            var endTime = DateTime.Now;
+            var duration = endTime - startTime;
+
+            TestContext.Out.WriteLine
+            ($"All envelope types tested successfully in {duration.TotalMilliseconds}ms:");
+            for (int i = 0; i < bookingIds.Count; i++)
+            {
+                TestContext.Out.WriteLine
+                ($"  {envelopeTypes[i]}: {bookingIds[i]}");
+            }
+        }
+
+
+
+        private async Task<string> ExecuteBookingRequest(string bookingEnvelope, string envelopeType)
+        {
+            return await PlaywrightTestHelper.ExecuteBookingRequestAsync(_apiContext!, bookingEnvelope, envelopeType);
+        }
+
+        /// <summary>
+        /// Helper method to track booking IDs created during test execution
+        /// </summary>
+        /// <param name="testName">Name of the test that created the booking</param>
+        /// <param name="envelopeType">Type of envelope used</param>
+        /// <param name="bookingId">The booking ID that was created</param>
+        private static void TrackBookingId(string testName, string envelopeType, string bookingId)
+        {
+            lock (_bookingIdsLock)
+            {
+                _allBookingIds.Add((testName, envelopeType, bookingId, DateTime.Now));
+            }
+        }
+
+        /// <summary>
+        /// Log all booking IDs created during test execution
+        /// </summary>
+        private static void LogAllBookingIds()
+        {
+            lock (_bookingIdsLock)
+            {
+                if (_allBookingIds.Count == 0)
+                {
+                    TestContext.Out.WriteLine("=== BOOKING IDS SUMMARY ===");
+                    TestContext.Out.WriteLine("No booking IDs were created during this test run.");
+                    TestContext.Out.WriteLine("============================");
+                    return;
+                }
+
+                TestContext.Out.WriteLine("=== BOOKING IDS SUMMARY ===");
+                TestContext.Out.WriteLine($"Total bookings created: {_allBookingIds.Count}");
+                TestContext.Out.WriteLine("============================");
+
+                // Group by test name for better organization
+                var groupedBookings = _allBookingIds.GroupBy(b => b.TestName).OrderBy(g => g.Key);
+
+                foreach (var testGroup in groupedBookings)
+                {
+                    TestContext.Out.WriteLine($"\n[{testGroup.Key}]");
+                    foreach (var booking in testGroup.OrderBy(b => b.CreatedAt))
+                    {
+                        TestContext.Out.WriteLine($"  {booking.EnvelopeType}: {booking.BookingId} (Created: {booking.CreatedAt:yyyy-MM-dd HH:mm:ss})");
+                    }
+                }
+
+                TestContext.Out.WriteLine("\n=== ALL BOOKING IDS (Chronological) ===");
+                foreach (var booking in _allBookingIds.OrderBy(b => b.CreatedAt))
+                {
+                    TestContext.Out.WriteLine($"{booking.CreatedAt:yyyy-MM-dd HH:mm:ss} | {booking.TestName} | {booking.EnvelopeType} | {booking.BookingId}");
+                }
+
+                TestContext.Out.WriteLine("\n=== BOOKING IDS ONLY (for easy copy/paste) ===");
+                var bookingIdsOnly = _allBookingIds.Select(b => b.BookingId).ToList();
+                TestContext.Out.WriteLine(string.Join(", ", bookingIdsOnly));
+                TestContext.Out.WriteLine("===============================================");
+            }
+        }
+
+    }
+}

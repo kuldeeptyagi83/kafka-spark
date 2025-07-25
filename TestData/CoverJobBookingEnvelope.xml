@@ -1,0 +1,142 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:book="http://schemas.mtdata.com.au/dispatch/2.20.0/booking">
+<soapenv:Header/>
+   <soapenv:Body>
+      <book:CreateBooking>
+         <!--Optional:-->
+         <book:authenticationToken>{authenticationToken}</book:authenticationToken>
+         <!--Optional:-->
+         <book:booking>
+            <!--Optional:-->
+            <book:BookingID/>
+            <!--Optional:-->
+            <book:Conditions>
+			<!--Zero or more repetitions:-->
+			<book:BookingCondition ID="8" Name="9-Seater"/>
+		 </book:Conditions>
+            <!--Optional:-->
+            <book:ContactName>Sangeetha</book:ContactName>
+            <!--Optional:-->
+            <book:ContactPhoneNumber>04225454545</book:ContactPhoneNumber>
+            <!--Optional:-->
+            <book:Fleet ID="2009" Name=""/>
+            <!--Optional:-->
+            <book:Locations>
+             <book:Options>
+               <!--Zero or more repetitions:-->
+               <book:BookingOption>ShowDestination</book:BookingOption>
+            </book:Options>
+
+               <!--Zero or more repetitions:-->
+               <book:Location>
+                  <!--Optional:-->
+                  <book:Address>
+                     <!--Optional:-->
+                     <book:Designation ID="0" Name="st" Postcode=""/>
+                     <!--Optional:-->
+                     <book:Number>20</book:Number>
+                     <!--Optional:-->
+                     <book:Position ID="0" Latitude="-37.837460" Longitude="145.120301"/>
+                     <!--Optional:-->
+                     <book:Street ID="0" Name="State Route 47" Postcode=""/>
+                     <!--Optional:-->
+                     <book:Suburb ID="0" Name="Box Hill South" Postcode=""/>
+                     <!--Optional:-->
+                     <book:CityName/>
+                     <book:Latitude>0</book:Latitude>
+                     <book:Longitude>0</book:Longitude>
+                     <!--Optional:-->
+                     <book:Unit/>
+                     <book:AddressType>Position</book:AddressType>
+                     <book:ForceAddress>true</book:ForceAddress>
+                  </book:Address>
+                  <book:AddressType>Position</book:AddressType>
+                  <!--Optional:-->
+                  <book:CustomerName>Aleixo</book:CustomerName>
+                  <!--Optional:-->
+                  <book:CustomerPhoneNumber>0422090123</book:CustomerPhoneNumber>
+                  <!--Optional:-->
+                  <book:CustomerEmail>{PickupCustomerEmail}</book:CustomerEmail>
+                  <book:LocationType>PickUp</book:LocationType>
+                  <!--Optional:-->
+                  <book:Notifications>
+                     <book:AllowCustomerCallOut>false</book:AllowCustomerCallOut>
+                     <book:CallOnApproach>false</book:CallOnApproach>
+                     <book:MessageOnApproach>false</book:MessageOnApproach>
+                     <book:EmailOnApproach>false</book:EmailOnApproach>
+                     <book:MessageOnCreate>false</book:MessageOnCreate>
+                  </book:Notifications>
+                  <book:Pax>0</book:Pax>
+                  <!--Optional:-->
+                  <book:Remark/>
+                  <book:Time>0001-01-01T00:00:00</book:Time>
+                  <book:TimeMode>NextAvailable</book:TimeMode>
+                  <book:SendPhoneToDriver>false</book:SendPhoneToDriver>
+                  <!--Optional:-->
+                  <book:UsedNavToPickupAddress>false</book:UsedNavToPickupAddress>
+               </book:Location>
+               <!--Zero or more repetitions:-->
+               <book:Location>
+                  <!--Optional:-->
+                  <book:Address>
+                     <!--Optional:-->
+                     <book:Designation ID="0" Name="" Postcode=""/>
+                     <!--Optional:-->
+                     <book:Number>44</book:Number>
+                     <!--Optional:-->
+                     <book:Position ID="0" Latitude="0" Longitude="0"/>
+                     <!--Optional:-->
+                     <book:Street ID="0" Name="" Postcode=""/>
+                     <!--Optional:-->
+                     <book:Suburb ID="0" Name="" Postcode=""/>
+                     <!--Optional:-->
+                     <book:CityName/>
+                     <book:Latitude>0</book:Latitude>
+                     <book:Longitude>0</book:Longitude>
+                     <!--Optional:-->
+                     <book:Unit/>
+                     <book:AddressType>None</book:AddressType>
+                     <book:ForceAddress>true</book:ForceAddress>
+                  </book:Address>
+                  <book:AddressType>None</book:AddressType>
+                  <!--Optional:-->
+                  <book:CustomerName/>
+                  <!--Optional:-->
+                  <book:CustomerPhoneNumber/>
+                  <!--Optional:-->
+                  <book:CustomerEmail/>
+                  <book:LocationType>DropOff</book:LocationType>
+                  <!--Optional:-->
+                  <book:Notifications>
+                     <book:AllowCustomerCallOut>false</book:AllowCustomerCallOut>
+                     <book:CallOnApproach>false</book:CallOnApproach>
+                     <book:MessageOnApproach>false</book:MessageOnApproach>
+                     <book:EmailOnApproach>false</book:EmailOnApproach>
+                     <book:MessageOnCreate>false</book:MessageOnCreate>
+                  </book:Notifications>
+                  <book:Pax>0</book:Pax>
+                  <!--Optional:-->
+                  <book:Remark/>
+                  <book:Time>0001-01-01T00:00:00</book:Time>
+			   <book:TimeMode>NextAvailable</book:TimeMode>
+                  <book:SendPhoneToDriver>false</book:SendPhoneToDriver>
+                  <!--Optional:-->
+                  <book:UsedNavToPickupAddress>false</book:UsedNavToPickupAddress>
+               </book:Location>
+            </book:Locations>
+            <!--Optional:-->
+            <book:ContactEmail>{ContactEmail}</book:ContactEmail>
+<!--            <book:RequestedCarNumber>AutoCar3</book:RequestedCarNumber>-->
+            <book:EmailOnCreation>false</book:EmailOnCreation>
+            <book:EmailOnAccept>false</book:EmailOnAccept>
+            <book:EmailOnPickup>false</book:EmailOnPickup>
+            <book:EmailOnComplete>false</book:EmailOnComplete>
+            <book:WillCall>false</book:WillCall>
+            <!--Optional:-->
+            <book:UseUTCTime>false</book:UseUTCTime>
+            <!--Optional:-->
+            <book:BookingSourceType/>
+         </book:booking>
+      </book:CreateBooking>
+   </soapenv:Body>
+
+</soapenv:Envelope>

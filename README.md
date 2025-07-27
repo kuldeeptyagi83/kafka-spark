@@ -260,6 +260,14 @@ To run a specific test from terminal:
 dotnet test --filter "Name=LoginWithValidCredentials"
 ```
 
+```bash
+dotnet test --filter "ClassName~SoapApiClientPlaywrightTests"
+```
+
+```bash
+dotnet test --filter "Category=Authentication"
+```
+
 ## Running Tests in VS Code IDE
 
 To run and debug tests individually from within VS Code, the recommended extension is:
@@ -315,6 +323,27 @@ adb start-server
 ```bash
 adb devices
 ```
+
+## Configuration
+
+The application uses environment variables for configuration. You must set up the following required environment variables:
+
+### Environment Variables
+
+Create a `.env` file in the project root with the following variables refer env-example:
+
+```env
+BASE_URL=your_soap_service_url
+USERNAME=your_username
+PASSWORD=your_password
+```
+
+
+### Configuration Requirements
+
+- **All environment variables are required** - the application will throw an `InvalidOperationException` if any are missing
+- **No default values** - for security reasons, no hardcoded defaults are provided
+- **Environment file loading** - the application automatically loads variables from the `.env` file
 
 ## Troubleshooting
 

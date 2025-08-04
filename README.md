@@ -261,7 +261,7 @@ dotnet test --filter "Name=LoginWithValidCredentials"
 ```
 
 ```bash
-dotnet test --filter "ClassName~SoapApiClientPlaywrightTests"
+dotnet test --filter "ClassName~DispatchSoapApiClientPlaywrightTests"
 ```
 
 ```bash

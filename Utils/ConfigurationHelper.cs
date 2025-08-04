@@ -1,7 +1,7 @@
 using System;
 using DotNetEnv;
 
-namespace SoapApiClient.Utils
+namespace DispatchSoapApiClient.Utils
 {
     public static class ConfigurationHelper
     {
@@ -45,6 +45,46 @@ namespace SoapApiClient.Utils
         {
             // Explicitly load .env file if needed
             Env.Load();
+        }
+
+        public static string GetBaseUrl13Cabs()
+        {
+            var baseUrl = Environment.GetEnvironmentVariable("BASE_URL_13CABS");
+            if (string.IsNullOrWhiteSpace(baseUrl))
+            {
+                throw new InvalidOperationException("BASE_URL_13CABS environment variable is required but not set. Please configure it in your .env file or environment variables.");
+            }
+            return baseUrl;
+        }
+
+        public static string GetUsername13Cabs()
+        {
+            var username = Environment.GetEnvironmentVariable("USERNAME_13CABS");
+            if (string.IsNullOrWhiteSpace(username))
+            {
+                throw new InvalidOperationException("USERNAME_13CABS environment variable is required but not set. Please configure it in your .env file or environment variables.");
+            }
+            return username;
+        }
+
+        public static string GetPassword13Cabs()
+        {
+            var password = Environment.GetEnvironmentVariable("PASSWORD_13CABS");
+            if (string.IsNullOrWhiteSpace(password))
+            {
+                throw new InvalidOperationException("PASSWORD_13CABS environment variable is required but not set. Please configure it in your .env file or environment variables.");
+            }
+            return password;
+        }
+
+        public static string GetApiBaseUrl13Cabs()
+        {
+            var apiBaseUrl = Environment.GetEnvironmentVariable("API_BASE_URL_13CABS");
+            if (string.IsNullOrWhiteSpace(apiBaseUrl))
+            {
+                throw new InvalidOperationException("API_BASE_URL_13CABS environment variable is required but not set. Please configure it in your .env file or environment variables.");
+            }
+            return apiBaseUrl;
         }
     }
 }

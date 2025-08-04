@@ -5,17 +5,19 @@ using MTIDriverAppTestAutomation.Utils;
 using OpenQA.Selenium.Appium;
 using OpenQA.Selenium.Appium.Android;
 using OpenQA.Selenium;
-
+using Microsoft.Playwright.NUnit;
+using FluentAssertions;
+using Microsoft.Playwright;
 namespace MTIDriverAppTestAutomation.Tests
 {
     [TestFixture]
     [ScreenshotOnFailure]
-    public class ExampleTestDoNotRun
+    public class ExampleTestDoNotRun : PlaywrightTest
     {
         private static readonly ILogger _logger = LoggingConfig.CreateLogger<ExampleTestDoNotRun>();
         private static readonly ConfigManager _config = ConfigManager.Instance;
-        
-    
+
+
         [Test]
         [Ignore("Test is currently disabled because it is a example test")]
         public void DemonstrateAppiumAndAndroidDriver()
@@ -142,5 +144,72 @@ namespace MTIDriverAppTestAutomation.Tests
             _logger.LogInformation("Test with Appium and Android Driver completed");
             Assert.Pass("Test completed successfully");
         }
+
+        [Test]
+        [Ignore("Playwright StorageState test for demonstration purposes only")]
+        public async Task Demo_Storage_State_Creation_Playwright()
+        {
+            TestContext.Out.WriteLine("=== Starting Storage State Demo ===");
+
+            // Authenticate (this will create storage state file)
+            var jwtToken = await AuthenticationHelper.AuthenticateAndSaveStorageStateAsync();
+
+            TestContext.Out.WriteLine("######################");
+            TestContext.Out.WriteLine($"JWT Token: {jwtToken}");
+            TestContext.Out.WriteLine("######################");
+
+            // Create API context using storage state
+            var apiContext = await AuthenticationHelper.CreateAuthenticatedApiContextAsync(Playwright);
+
+            try
+            {
+                // Verify the context was created successfully
+                apiContext.Should().NotBeNull("API context should be created");
+
+                TestContext.Out.WriteLine("✅ Storage state created and API context initialized");
+                TestContext.Out.WriteLine("📁 Storage state file: auth-storage-state.json");
+                TestContext.Out.WriteLine("🔗 API context ready for authenticated requests");
+
+                // Test a simple API call to verify authentication works
+                var headers = RestApiTestHelper.CreateStandardHeaders(jwtToken);
+
+                TestContext.Out.WriteLine($"🔑 Request Headers: {string.Join(", ", headers.Select(h => $"{h.Key}: {h.Value}"))}");
+
+                var response = await apiContext.PostAsync("/api/v1/VIC/User/GetMyProfile", new APIRequestContextOptions
+                {
+                    Headers = headers
+                });
+
+                // Print complete request URL and all headers from response
+                var requestUrl = response.Url;
+                TestContext.Out.WriteLine($"🌐 Complete Request URL from Response: {requestUrl}");
+
+                // Print request headers
+                TestContext.Out.WriteLine("📤 All Request Headers:");
+                foreach (var header in headers)
+                {
+                    TestContext.Out.WriteLine($"  {header.Key}: {header.Value}");
+                }
+
+                TestContext.Out.WriteLine($"🌐 Test API call status: {response.Status}");
+
+                if (response.Ok)
+                {
+                    TestContext.Out.WriteLine("✅ Authenticated API call successful");
+                }
+                else
+                {
+                    TestContext.Out.WriteLine($"⚠️ API call returned status: {response.Status}");
+                }
+            }
+            finally
+            {
+                await apiContext.DisposeAsync();
+            }
+
+            TestContext.Out.WriteLine("=== Storage State Demo Completed ===");
+        }
+
+
     }
 }

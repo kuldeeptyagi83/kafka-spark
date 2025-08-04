@@ -5,13 +5,13 @@ using System.IO;
 using System.Xml.Linq;
 using System.Linq;
 using Microsoft.Playwright;
-using SoapApiClient.Models;
-using SoapApiClient.Utils;
+using DispatchSoapApiClient.Models;
+using DispatchSoapApiClient.Utils;
 using NUnit.Framework;
 
-namespace SoapApiClient.Tests
+namespace DispatchSoapApiClient.Tests
 {
-    public static class PlaywrightTestHelper
+    public static class SoapApiTestHelper
     {
         public static async Task<string> AuthenticateAsync(IAPIRequestContext apiContext, string baseUrl, string username, string password)
         {

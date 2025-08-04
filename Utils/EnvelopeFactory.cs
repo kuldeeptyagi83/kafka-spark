@@ -1,9 +1,9 @@
 using System;
 using System.Threading.Tasks;
 using System.IO;
-using SoapApiClient.Models;
+using DispatchSoapApiClient.Models;
 
-namespace SoapApiClient.Utils
+namespace DispatchSoapApiClient.Utils
 {
     public static class EnvelopeFactory
     {

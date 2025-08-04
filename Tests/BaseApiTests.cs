@@ -1,10 +1,10 @@
 using System;
 using System.Threading.Tasks;
-using SoapApiClient.Models;
-using SoapApiClient.Utils;
+using DispatchSoapApiClient.Models;
+using DispatchSoapApiClient.Utils;
 using NUnit.Framework;
 
-namespace SoapApiClient.Tests
+namespace DispatchSoapApiClient.Tests
 {
     public abstract class BaseApiTests
     {
@@ -25,7 +25,7 @@ namespace SoapApiClient.Tests
 
         protected static BookingRequest CreateTestBookingRequest(string customerName = "John Doe", string phone = "+61-123-456-789")
         {
-            return PlaywrightTestHelper.CreateTestBookingRequest(customerName, phone);
+            return SoapApiTestHelper.CreateTestBookingRequest(customerName, phone);
         }
 
 

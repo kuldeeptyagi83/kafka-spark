@@ -1,6 +1,6 @@
 using System;
 
-namespace SoapApiClient.Models
+namespace DispatchSoapApiClient.Models
 {
     public class BookingRequest
     {

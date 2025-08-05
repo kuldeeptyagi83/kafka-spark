@@ -1,5 +1,7 @@
 using NUnit.Framework;
 using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using MTIDriverAppTestAutomation.Utils;
 using OpenQA.Selenium.Appium;
@@ -16,6 +18,8 @@ namespace MTIDriverAppTestAutomation.Tests
     {
         private static readonly ILogger _logger = LoggingConfig.CreateLogger<ExampleTestDoNotRun>();
         private static readonly ConfigManager _config = ConfigManager.Instance;
+
+
 
 
         [Test]
@@ -159,37 +163,26 @@ namespace MTIDriverAppTestAutomation.Tests
             TestContext.Out.WriteLine("######################");
 
             // Create API context using storage state
-            var apiContext = await AuthenticationHelper.CreateAuthenticatedApiContextAsync(Playwright);
+            var apiContext = await Playwright.APIRequest.NewContextAsync(new APIRequestNewContextOptions
+            {
+                BaseURL = "https://mgmt.mtidev.net",
+                IgnoreHTTPSErrors = true,
+                ExtraHTTPHeaders = new Dictionary<string, string>
+                {
+                    ["Authorization"] = $"Bearer {jwtToken}",
+                    ["Content-Type"] = "application/json",
+                }
+            });
 
             try
             {
-                // Verify the context was created successfully
-                apiContext.Should().NotBeNull("API context should be created");
 
-                TestContext.Out.WriteLine("✅ Storage state created and API context initialized");
-                TestContext.Out.WriteLine("📁 Storage state file: auth-storage-state.json");
-                TestContext.Out.WriteLine("🔗 API context ready for authenticated requests");
-
-                // Test a simple API call to verify authentication works
-                var headers = RestApiTestHelper.CreateStandardHeaders(jwtToken);
-
-                TestContext.Out.WriteLine($"🔑 Request Headers: {string.Join(", ", headers.Select(h => $"{h.Key}: {h.Value}"))}");
-
-                var response = await apiContext.PostAsync("/api/v1/VIC/User/GetMyProfile", new APIRequestContextOptions
-                {
-                    Headers = headers
-                });
+                var response = await apiContext.PostAsync("/api/v1/vic/User/GetMyProfile");
+                // var responseGet = await apiContext.GetAsync("/api/v1/vic/User/GetMyProfile");
 
                 // Print complete request URL and all headers from response
                 var requestUrl = response.Url;
                 TestContext.Out.WriteLine($"🌐 Complete Request URL from Response: {requestUrl}");
-
-                // Print request headers
-                TestContext.Out.WriteLine("📤 All Request Headers:");
-                foreach (var header in headers)
-                {
-                    TestContext.Out.WriteLine($"  {header.Key}: {header.Value}");
-                }
 
                 TestContext.Out.WriteLine($"🌐 Test API call status: {response.Status}");
 

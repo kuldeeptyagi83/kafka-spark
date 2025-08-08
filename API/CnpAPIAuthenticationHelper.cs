@@ -6,12 +6,12 @@ using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
 using NUnit.Framework;
 using System.Collections.Generic;
+using static Microsoft.Playwright.Assertions;
 
 namespace MTIDriverAppTestAutomation.Tests
 {
     public static class AuthenticationHelper
     {
-        private static string? _cachedToken;
         private static string _storageStatePath = "../auth-storage-state.json";
         // private static DateTime? _tokenExpiryTime;
         private static readonly TimeSpan TokenRefreshThreshold = TimeSpan.FromMinutes(5); // Refresh if less than 5 minutes remaining
@@ -71,14 +71,15 @@ namespace MTIDriverAppTestAutomation.Tests
                 var loginButtonSelector = "button:has-text('Log in')";
                 await page.ClickAsync(loginButtonSelector);
 
-                // Wait for login to complete
-                await Task.Delay(15000); // Wait 15 seconds for login to process
-
-                // Verify login success
-                var loginElements = await page.QuerySelectorAllAsync(loginDialogButtonSelector);
-                Assert.That(loginElements.Count, Is.EqualTo(0), "Login button should not be present after successful login");
+                var triphistoryTabText = page.Locator("div:has-text('Trip History')").Nth(0);
+                await Expect(triphistoryTabText).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions
+                {
+                    Timeout = 20000 // Timeout in milliseconds
+                });
 
                 TestContext.Out.WriteLine("Login completed, saving storage state...");
+
+                await Task.Delay(5000); // Waiting 5 seconds for storage state to get sync with browser
 
                 // Save storage state to local file on system
                 var storageStateContent = await context.StorageStateAsync();
@@ -90,8 +91,7 @@ namespace MTIDriverAppTestAutomation.Tests
                 var bearerToken = ExtractBearerTokenFromStorageState();
                 if (!string.IsNullOrEmpty(bearerToken))
                 {
-                    _cachedToken = bearerToken;
-                    TestContext.Out.WriteLine("Bearer token extracted and cached successfully");
+                    TestContext.Out.WriteLine("Bearer token extracted successfully");
                 }
 
                 return bearerToken;
@@ -108,6 +108,22 @@ namespace MTIDriverAppTestAutomation.Tests
                 });
 
                 throw;
+            }
+            finally
+            {
+                // Close browser - this automatically closes all contexts and pages
+                try
+                {
+                    if (browser != null)
+                    {
+                        await browser.CloseAsync();
+                        TestContext.Out.WriteLine("Browser closed successfully (contexts and pages closed automatically)");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    TestContext.Out.WriteLine($"Error closing browser: {ex.Message}");
+                }
             }
         }
 
@@ -252,19 +268,11 @@ namespace MTIDriverAppTestAutomation.Tests
         }
 
         /// <summary>
-        /// Gets the cached bearer token
-        /// </summary>
-        public static string? GetCachedBearerToken()
-        {
-            return _cachedToken ?? ExtractBearerTokenFromStorageState();
-        }
-
-        /// <summary>
         /// Creates standard headers with bearer token for REST API requests
         /// </summary>
         public static Dictionary<string, string> CreateBearerHeaders()
         {
-            var bearerToken = GetCachedBearerToken();
+            var bearerToken = ExtractBearerTokenFromStorageState();
 
             if (string.IsNullOrEmpty(bearerToken))
             {
@@ -330,20 +338,12 @@ namespace MTIDriverAppTestAutomation.Tests
         /// <returns>Valid JWT token</returns>
         public static async Task<string> GetValidTokenAsync()
         {
-            // Check if we have a cached token that's still valid
-            if (!string.IsNullOrEmpty(_cachedToken) && IsStorageStateValid())
-            {
-                TestContext.Out.WriteLine("Using cached token (storage state is still valid)");
-                return _cachedToken;
-            }
-
             // Check if storage state exists and is recent enough
             if (IsStorageStateValid())
             {
                 var token = ExtractBearerTokenFromStorageState();
                 if (!string.IsNullOrEmpty(token))
                 {
-                    _cachedToken = token;
                     TestContext.Out.WriteLine("Extracted token from existing valid storage state");
                     return token;
                 }
@@ -358,7 +358,6 @@ namespace MTIDriverAppTestAutomation.Tests
                 throw new InvalidOperationException("Failed to obtain a valid authentication token");
             }
 
-            _cachedToken = newToken;
             TestContext.Out.WriteLine("Successfully obtained new authentication token");
             return newToken;
         }

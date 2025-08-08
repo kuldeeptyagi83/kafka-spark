@@ -86,7 +86,7 @@ namespace MTIDriverAppTestAutomation.Tests
         [Test]
         [Ignore("Ignoring this test for now")]
         [Category("PaymentCards")]
-        public async Task Test_GetPaymentCards_Using_Helper()
+        public async Task Test_GetPaymentCards()
         {
             // Act
             _paymentCardId = await RestApiTestHelper.GetVisaPaymentCardIdAsync(_apiContext!);
@@ -99,7 +99,7 @@ namespace MTIDriverAppTestAutomation.Tests
         [Test]
         [Ignore("Ignoring this test for now")]
         [Category("LocationService")]
-        public async Task Test_CheckCabService_Using_Helper()
+        public async Task Test_CheckCabService()
         {
             // Arrange
             var googleOdrdTripId = Guid.NewGuid().ToString();
@@ -115,7 +115,7 @@ namespace MTIDriverAppTestAutomation.Tests
 
         [Test]
         [Category("FareEstimate")]
-        public async Task Test_GetFareEstimate_Using_Helper()
+        public async Task Test_GetFareEstimate()
         {
             // Arrange
             var googleOdrdTripId = Guid.NewGuid().ToString();
@@ -144,7 +144,6 @@ namespace MTIDriverAppTestAutomation.Tests
             // Arrange
             var googleOdrdTripId = Guid.NewGuid().ToString();
 
-
             TestContext.Out.WriteLine($"💳 Using Payment Card ID from config: {_paymentCardId}");
 
             // Get fare estimate
@@ -158,7 +157,7 @@ namespace MTIDriverAppTestAutomation.Tests
 
             var estimateId = RestApiTestHelper.GetFirstAvailableEstimateId(fareEstimate);
             estimateId.Should().NotBeNullOrEmpty("EstimateId should be available for booking");
-            TestContext.Out.WriteLine($"🚗 Using EstimateId for booking: {estimateId}");
+            TestContext.Out.WriteLine($"🚗 Using EstimateId: {estimateId} for booking...");
 
             // Act
             var bookingValue = await RestApiTestHelper.CreateBookingAsync(
@@ -170,8 +169,7 @@ namespace MTIDriverAppTestAutomation.Tests
             bookingValue!.BookingId.Should().BeGreaterThan(0, "Booking ID should be a positive number");
             bookingValue.HashCode.Should().NotBeNullOrEmpty("Hash code should be provided");
 
-            TestContext.Out.WriteLine($"Booking created successfully: ID={bookingValue.BookingId}, HashCode={bookingValue.HashCode}");
-            TestContext.Out.WriteLine($"✅ Booking used EstimateId: {estimateId}");
+            TestContext.Out.WriteLine($" ✅Booking created successfully: ID={bookingValue.BookingId}, HashCode={bookingValue.HashCode}");
 
             // Get dispatch booking ID
             TestContext.Out.WriteLine($"🔍 Getting dispatch booking ID...");
@@ -187,13 +185,12 @@ namespace MTIDriverAppTestAutomation.Tests
             if (trackingResult.HasValue)
             {
                 var (trackedBookingId, dispatchBookingId) = trackingResult.Value;
-                TestContext.Out.WriteLine($"   Booking ID: {trackedBookingId}");
                 TestContext.Out.WriteLine($"   Dispatch Booking ID: {dispatchBookingId ?? 0} {(dispatchBookingId.HasValue ? "✅" : "❌")}");
 
                 if (dispatchBookingId.HasValue)
                 {
                     dispatchBookingId.Should().BeGreaterThan(0, "Dispatch booking ID should be a positive number when available");
-                    TestContext.Out.WriteLine($"✅ Successfully retrieved dispatch booking ID: {dispatchBookingId}");
+                    TestContext.Out.WriteLine($"✅ Successfully retrieved dispatch booking ID");
                 }
                 else
                 {
@@ -212,7 +209,6 @@ namespace MTIDriverAppTestAutomation.Tests
         [Category("Configuration")]
         public void Test_ConfigurationLoading()
         {
-            Console.WriteLine("=== Configuration Test Started ===");
             TestContext.Out.WriteLine("=== Configuration Test Started ===");
 
             // Assert
@@ -232,7 +228,6 @@ namespace MTIDriverAppTestAutomation.Tests
             _toLocation.Should().Be("ChIJl4pG29Bc1moRisNvMITeH7Y", "ToLocation should match Melbourne Zoo Place ID");
             _paymentCardId.Should().Be("68099cedf653220ffe65ccbe", "PaymentCardId should match the configured value");
 
-            Console.WriteLine("=== Configuration Test Complete ===");
             TestContext.Out.WriteLine("=== Configuration Test Complete ===");
         }
 

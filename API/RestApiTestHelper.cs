@@ -80,10 +80,6 @@ namespace MTIDriverAppTestAutomation.Tests
         {
             var response = await apiContext.PostAsync("/api/v1/vic/payment/GetCards");
 
-            // Print complete request URL and all headers from response
-            var requestUrl = response.Url;
-            TestContext.Out.WriteLine($"🌐 Complete Request URL from Response: {requestUrl}");
-
             if (!response.Ok)
             {
                 throw new Exception($"Get payment cards failed: HTTP {response.Status}");
@@ -213,7 +209,6 @@ namespace MTIDriverAppTestAutomation.Tests
             });
 
             var requestUrl = response.Url;
-            TestContext.Out.WriteLine($"🌐 Complete Request URL from Response: {requestUrl}");
 
             if (!response.Ok)
             {
@@ -227,8 +222,6 @@ namespace MTIDriverAppTestAutomation.Tests
             {
                 throw new Exception("Failed to deserialize fare estimate response");
             }
-
-            TestContext.Out.WriteLine($"API Response IsSuccess: {fareEstimate.IsSuccess}");
 
             // Handle Error scenario (when IsSuccess = false)
             if (!fareEstimate.IsSuccess && fareEstimate.Error.HasValue)
@@ -247,12 +240,11 @@ namespace MTIDriverAppTestAutomation.Tests
             if (fareEstimate.IsSuccess && fareEstimate.Value.HasValue)
             {
                 var valueElement = fareEstimate.Value.Value;
-                TestContext.Out.WriteLine($"✅ Success response received with Value");
 
                 // Extract EstimateId for fixed price from the first available vehicle type
                 if (valueElement.TryGetProperty("Estimates", out var estimatesElement))
                 {
-                    TestContext.Out.WriteLine($"Available estimates found");
+                    TestContext.Out.WriteLine($"Available estimates found...");
 
                     // Log available estimates
                     if (estimatesElement.TryGetProperty("Sedan", out var sedanElement))
@@ -273,11 +265,11 @@ namespace MTIDriverAppTestAutomation.Tests
                     // Log additional success response details
                     if (valueElement.TryGetProperty("IsPaymentSystemAvailable", out var paymentSystemElement))
                     {
-                        TestContext.Out.WriteLine($"   Payment System Available: {paymentSystemElement.GetBoolean()}");
+                        TestContext.Out.WriteLine($"Payment System Available: {paymentSystemElement.GetBoolean()}");
                     }
                     if (valueElement.TryGetProperty("IsFixedFareAvailable", out var fixedFareElement))
                     {
-                        TestContext.Out.WriteLine($"   Fixed Fare Available: {fixedFareElement.GetBoolean()}");
+                        TestContext.Out.WriteLine($"Fixed Fare Available: {fixedFareElement.GetBoolean()}");
                     }
                 }
             }
@@ -387,8 +379,6 @@ namespace MTIDriverAppTestAutomation.Tests
                 return null;
             }
 
-            TestContext.Out.WriteLine($"API Response IsSuccess: {bookingResponse.IsSuccess}");
-
             // Handle Error scenario (when IsSuccess = false)
             if (!bookingResponse.IsSuccess || bookingResponse.Error.HasValue)
             {
@@ -410,9 +400,6 @@ namespace MTIDriverAppTestAutomation.Tests
                         BookingId = bookingIdElement.GetInt64(),
                         HashCode = hashCodeElement.GetString() ?? string.Empty
                     };
-
-                    TestContext.Out.WriteLine($"✅ Booking created successfully - ID: {bookingValue.BookingId}");
-                    TestContext.Out.WriteLine($"   Hash Code: {bookingValue.HashCode}");
 
                     return bookingValue;
                 }
@@ -513,10 +500,6 @@ namespace MTIDriverAppTestAutomation.Tests
                 {
                     TestContext.Out.WriteLine($"❌ DEBUG: BookingID property not found");
                 }
-
-                TestContext.Out.WriteLine($"✅ Tracking data retrieved successfully");
-                TestContext.Out.WriteLine($"   Booking ID: {bookingIdFromResponse}");
-                TestContext.Out.WriteLine($"   Dispatch Booking ID: {dispatchBookingId}");
 
                 return (bookingIdFromResponse, dispatchBookingId);
             }

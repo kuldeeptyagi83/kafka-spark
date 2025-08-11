@@ -13,7 +13,7 @@ Device:
 # Application settings
 App:
   Package: mtdata_taxi_tablet.mtdata_taxi_tablet
-  Activity: crc643ff5b1a2c1d37782.MainActivity
+  Activity: crc643ff5b1a2c1d37782.SplashScreen
 
 # Test configuration
 Test:

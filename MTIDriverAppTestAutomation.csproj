@@ -34,4 +34,8 @@
       </None>
   </ItemGroup>
 
+  <Target Name="InstallPlaywrightBrowsers" AfterTargets="Build" Condition="!Exists('$(USERPROFILE)\.cache\ms-playwright\chromium-*') AND !Exists('$(HOME)/.cache/ms-playwright/chromium-*')">
+    <Exec Command="bin/Debug/net9.0/playwright.ps1 install chromium" ContinueOnError="true" />
+  </Target>
+
 </Project>

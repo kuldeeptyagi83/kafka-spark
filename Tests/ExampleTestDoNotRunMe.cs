@@ -1,21 +1,27 @@
 using NUnit.Framework;
 using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using MTIDriverAppTestAutomation.Utils;
 using OpenQA.Selenium.Appium;
 using OpenQA.Selenium.Appium.Android;
 using OpenQA.Selenium;
-
+using Microsoft.Playwright.NUnit;
+using FluentAssertions;
+using Microsoft.Playwright;
 namespace MTIDriverAppTestAutomation.Tests
 {
     [TestFixture]
     [ScreenshotOnFailure]
-    public class ExampleTestDoNotRun
+    public class ExampleTestDoNotRun : PlaywrightTest
     {
         private static readonly ILogger _logger = LoggingConfig.CreateLogger<ExampleTestDoNotRun>();
         private static readonly ConfigManager _config = ConfigManager.Instance;
-        
-    
+
+
+
+
         [Test]
         [Ignore("Test is currently disabled because it is a example test")]
         public void DemonstrateAppiumAndAndroidDriver()
@@ -142,5 +148,61 @@ namespace MTIDriverAppTestAutomation.Tests
             _logger.LogInformation("Test with Appium and Android Driver completed");
             Assert.Pass("Test completed successfully");
         }
+
+        [Test]
+        [Ignore("Playwright StorageState test for demonstration purposes only")]
+        public async Task Demo_Storage_State_Creation_Playwright()
+        {
+            TestContext.Out.WriteLine("=== Starting Storage State Demo ===");
+
+            // Authenticate (this will create storage state file)
+            var jwtToken = await AuthenticationHelper.AuthenticateAndSaveStorageStateAsync();
+
+            TestContext.Out.WriteLine("######################");
+            TestContext.Out.WriteLine($"JWT Token: {jwtToken}");
+            TestContext.Out.WriteLine("######################");
+
+            // Create API context using storage state
+            var apiContext = await Playwright.APIRequest.NewContextAsync(new APIRequestNewContextOptions
+            {
+                BaseURL = "https://mgmt.mtidev.net",
+                IgnoreHTTPSErrors = true,
+                ExtraHTTPHeaders = new Dictionary<string, string>
+                {
+                    ["Authorization"] = $"Bearer {jwtToken}",
+                    ["Content-Type"] = "application/json",
+                }
+            });
+
+            try
+            {
+
+                var response = await apiContext.PostAsync("/api/v1/vic/User/GetMyProfile");
+                // var responseGet = await apiContext.GetAsync("/api/v1/vic/User/GetMyProfile");
+
+                // Print complete request URL and all headers from response
+                var requestUrl = response.Url;
+                TestContext.Out.WriteLine($"🌐 Complete Request URL from Response: {requestUrl}");
+
+                TestContext.Out.WriteLine($"🌐 Test API call status: {response.Status}");
+
+                if (response.Ok)
+                {
+                    TestContext.Out.WriteLine("✅ Authenticated API call successful");
+                }
+                else
+                {
+                    TestContext.Out.WriteLine($"⚠️ API call returned status: {response.Status}");
+                }
+            }
+            finally
+            {
+                await apiContext.DisposeAsync();
+            }
+
+            TestContext.Out.WriteLine("=== Storage State Demo Completed ===");
+        }
+
+
     }
 }

@@ -40,7 +40,10 @@ Bluetooth:
   TerminalName: A920Pro-1850480451
 
 
-
+# CNP Test Data for Bookings
+FromLocation: "ChIJybEw5cpC1moRFtDOajNMRFk" # _melbourneCentralPlaceId
+ToLocation: "ChIJl4pG29Bc1moRisNvMITeH7Y" # _melbourneZooPlaceId
+PaymentCardId: "68099cedf653220ffe65ccbe" # Make sure this id belongs to user being used to login
 
 ###########################
 # Test data being used just for automation

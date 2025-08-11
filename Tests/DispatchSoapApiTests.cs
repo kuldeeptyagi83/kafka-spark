@@ -5,9 +5,9 @@ using System.IO;
 using System.Linq;
 using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
-using SoapApiClient.Models;
-using SoapApiClient.Utils;
-using SoapApiClient.Tests;
+using DispatchSoapApiClient.Models;
+using DispatchSoapApiClient.Utils;
+using DispatchSoapApiClient.Tests;
 using NUnit.Framework;
 using FluentAssertions;
 
@@ -16,8 +16,8 @@ namespace MTIDriverAppTestAutomation.Tests
     [TestFixture]
     [Category("API")]
     [Category("SOAP")]
-    [Category("Booking")]
-    public class SoapApiClientPlaywrightTests : PlaywrightTest
+    [Category("DispatchBooking")]
+    public class DispatchSoapApiClientPlaywrightTests : PlaywrightTest
     {
         private string _baseUrl;
         private string _username;
@@ -27,7 +27,7 @@ namespace MTIDriverAppTestAutomation.Tests
         private static IAPIRequestContext? _staticApiContext;
         private static string? _staticAuthToken;
         private static bool _isAuthenticated = false;
-        
+
         // Static collection to track all booking IDs created during test execution
         private static readonly List<(string TestName, string EnvelopeType, string BookingId, DateTime CreatedAt)> _allBookingIds = new();
         private static readonly object _bookingIdsLock = new object();
@@ -47,7 +47,7 @@ namespace MTIDriverAppTestAutomation.Tests
         {
             // Log all booking IDs created during test execution
             LogAllBookingIds();
-            
+
             if (_staticApiContext != null)
             {
                 await _staticApiContext.DisposeAsync();
@@ -99,7 +99,7 @@ namespace MTIDriverAppTestAutomation.Tests
                 });
             }
 
-            _staticAuthToken = await PlaywrightTestHelper.AuthenticateAsync(_staticApiContext, _baseUrl, _username, _password);
+            _staticAuthToken = await SoapApiTestHelper.AuthenticateAsync(_staticApiContext, _baseUrl, _username, _password);
         }
 
 
@@ -112,7 +112,7 @@ namespace MTIDriverAppTestAutomation.Tests
             Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
 
             // Create booking with assigned vehicle envelope
-            var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest("Vehicle Test Customer", "+61-123-456-001");
+            var bookingRequest = SoapApiTestHelper.CreateTestBookingRequest("Vehicle Test Customer", "+61-123-456-001");
             string bookingEnvelope = await EnvelopeFactory.CreateAssignedVehicleEnvelopeAsync(bookingRequest, _authToken);
 
             // Create booking
@@ -135,10 +135,10 @@ namespace MTIDriverAppTestAutomation.Tests
             // Use SoapResponseHelper to assert booking success and get booking ID
             SoapResponseHelper.AssertBookingSuccess(responseText);
             var bookingResult = SoapResponseHelper.ParseBookingResponse(responseText);
-            
+
             // Track the booking ID for summary logging
             TrackBookingId(TestContext.CurrentContext.Test.Name, "AssignedVehicle", bookingResult.BookingId);
-            
+
             TestContext.Out.WriteLine($"AssignedVehicle booking created successfully. Booking ID: {bookingResult.BookingId}");
         }
 
@@ -151,7 +151,7 @@ namespace MTIDriverAppTestAutomation.Tests
             Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
 
             // Create booking with conditions envelope
-            var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest("Condition Test Customer", "+61-123-456-002");
+            var bookingRequest = SoapApiTestHelper.CreateTestBookingRequest("Condition Test Customer", "+61-123-456-002");
             string bookingEnvelope = await EnvelopeFactory.CreateConditionBookingEnvelopeAsync(bookingRequest, _authToken);
 
             // Create booking
@@ -191,7 +191,7 @@ namespace MTIDriverAppTestAutomation.Tests
             Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
 
             // Create booking with fixed price envelope
-            var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest("FixedPrice Test Customer", "+61-123-456-003");
+            var bookingRequest = SoapApiTestHelper.CreateTestBookingRequest("FixedPrice Test Customer", "+61-123-456-003");
             string bookingEnvelope = await EnvelopeFactory.CreateFixedPriceEnvelopeAsync(bookingRequest, _authToken);
 
             // Create booking
@@ -231,7 +231,7 @@ namespace MTIDriverAppTestAutomation.Tests
             Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
 
             // Create booking with requested driver envelope
-            var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest("RequestedDriver Test Customer", "+61-123-456-004");
+            var bookingRequest = SoapApiTestHelper.CreateTestBookingRequest("RequestedDriver Test Customer", "+61-123-456-004");
             string bookingEnvelope = await EnvelopeFactory.CreateRequestedDriverEnvelopeAsync(bookingRequest, _authToken);
 
             // Create booking
@@ -271,7 +271,7 @@ namespace MTIDriverAppTestAutomation.Tests
             Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
 
             // Create booking with cover job envelope
-            var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest("CoverJob Test Customer", "+61-123-456-005");
+            var bookingRequest = SoapApiTestHelper.CreateTestBookingRequest("CoverJob Test Customer", "+61-123-456-005");
             string bookingEnvelope = await EnvelopeFactory.CreateCoverJobEnvelopeAsync(bookingRequest, _authToken);
 
             // Create booking
@@ -311,7 +311,7 @@ namespace MTIDriverAppTestAutomation.Tests
             Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
 
             // Create booking with advanced booking envelope
-            var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest("AdvancedBooking Test Customer", "+61-123-456-006");
+            var bookingRequest = SoapApiTestHelper.CreateTestBookingRequest("AdvancedBooking Test Customer", "+61-123-456-006");
             string bookingEnvelope = await EnvelopeFactory.CreateAdvancedBookingEnvelopeAsync(bookingRequest, _authToken);
 
             // Create booking
@@ -369,12 +369,12 @@ namespace MTIDriverAppTestAutomation.Tests
 
             foreach (var (envelopeType, customerName, phone) in envelopeTestData)
             {
-                var bookingRequest = PlaywrightTestHelper.CreateTestBookingRequest(customerName, phone);
+                var bookingRequest = SoapApiTestHelper.CreateTestBookingRequest(customerName, phone);
                 string envelope = await EnvelopeFactory.CreateEnvelopeByTypeAsync(envelopeType, bookingRequest, _authToken);
                 var bookingId = await ExecuteBookingRequest(envelope, envelopeType);
                 bookingIds.Add(bookingId);
                 envelopeTypes.Add(envelopeType);
-                
+
                 // Track each booking ID for summary logging
                 TrackBookingId(TestContext.CurrentContext.Test.Name, envelopeType, bookingId);
             }
@@ -399,7 +399,7 @@ namespace MTIDriverAppTestAutomation.Tests
 
         private async Task<string> ExecuteBookingRequest(string bookingEnvelope, string envelopeType)
         {
-            return await PlaywrightTestHelper.ExecuteBookingRequestAsync(_apiContext!, bookingEnvelope, envelopeType);
+            return await SoapApiTestHelper.ExecuteBookingRequestAsync(_apiContext!, bookingEnvelope, envelopeType);
         }
 
         /// <summary>

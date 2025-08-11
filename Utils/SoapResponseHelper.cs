@@ -3,7 +3,7 @@ using System.Xml.Linq;
 using System.Linq;
 using FluentAssertions;
 
-namespace SoapApiClient.Utils
+namespace DispatchSoapApiClient.Utils
 {
     public static class SoapResponseHelper
     {
@@ -54,7 +54,7 @@ namespace SoapApiClient.Utils
         public static void AssertAuthenticationSuccess(string xmlResponse)
         {
             var result = ParseAuthenticationResponse(xmlResponse);
-            
+
             result.Succeeded.Should().BeTrue("Authentication should succeed");
             result.Token.Should().NotBeNullOrEmpty("Authentication token should not be null or empty");
             result.Token!.Length.Should().BeGreaterThan(10, "Authentication token should be a reasonable length");
@@ -63,7 +63,7 @@ namespace SoapApiClient.Utils
         public static void AssertAuthenticationFailure(string xmlResponse)
         {
             var result = ParseAuthenticationResponse(xmlResponse);
-            
+
             result.Succeeded.Should().BeFalse("Authentication should fail");
             result.Error.Should().NotBeNullOrEmpty("Error should be present");
             result.ErrorMessage.Should().NotBeNullOrEmpty("Error message should be present");
@@ -72,7 +72,7 @@ namespace SoapApiClient.Utils
         public static void AssertBookingSuccess(string xmlResponse)
         {
             var result = ParseBookingResponse(xmlResponse);
-            
+
             result.Succeeded.Should().BeTrue("Booking should succeed");
             result.Error.Should().Be("None", "Error should be None for successful booking");
             result.BookingId.Should().NotBeNullOrEmpty("Booking ID should not be null or empty");
@@ -82,7 +82,7 @@ namespace SoapApiClient.Utils
         public static void AssertBookingFailure(string xmlResponse)
         {
             var result = ParseBookingResponse(xmlResponse);
-            
+
             result.Succeeded.Should().BeFalse("Booking should fail");
             result.Error.Should().NotBe("None", "Error should not be None for failed booking");
         }

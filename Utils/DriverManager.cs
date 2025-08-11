@@ -40,6 +40,10 @@ namespace MTIDriverAppTestAutomation.Utils
                 // Set app package and activity
                 options.AddAdditionalAppiumOption(AndroidMobileCapabilityType.AppPackage, appPackage);
                 options.AddAdditionalAppiumOption(AndroidMobileCapabilityType.AppActivity, appActivity);
+                
+                // Add intent action and category for better app launching
+                options.AddAdditionalAppiumOption("intentAction", "android.intent.action.MAIN");
+                options.AddAdditionalAppiumOption("intentCategory", "android.intent.category.LAUNCHER");
                 options.AddAdditionalAppiumOption(MobileCapabilityType.NoReset, false);
                 options.AddAdditionalAppiumOption(MobileCapabilityType.FullReset, false);
                 options.AddAdditionalAppiumOption(AndroidMobileCapabilityType.AutoGrantPermissions, true);

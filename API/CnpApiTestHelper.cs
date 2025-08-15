@@ -10,7 +10,7 @@ using CnprestApiClient.Models;
 
 namespace MTIDriverAppTestAutomation.Tests
 {
-    public static class RestApiTestHelper
+    public static class CnpApiTestHelper
     {
         /// <summary>
         /// Creates standard headers for REST API requests

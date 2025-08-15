@@ -6,10 +6,11 @@ using System.Linq;
 using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
 using DispatchSoapApiClient.Models;
-using DispatchSoapApiClient.Utils;
 using DispatchSoapApiClient.Tests;
+using DispatchSoapApiClient.Utils;
 using NUnit.Framework;
 using FluentAssertions;
+using MTIDriverAppTestAutomation.Utils;
 
 namespace MTIDriverAppTestAutomation.Tests
 {
@@ -17,7 +18,7 @@ namespace MTIDriverAppTestAutomation.Tests
     [Category("API")]
     [Category("SOAP")]
     [Category("DispatchBooking")]
-    public class DispatchSoapApiClientPlaywrightTests : PlaywrightTest
+    public class DispatchSoapApiTests : PlaywrightTest
     {
         private string _baseUrl;
         private string _username;

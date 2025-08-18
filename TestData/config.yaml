@@ -1,14 +1,14 @@
 # Appium server configuration
 Appium:
-  JsPath: appium  # Using global appium command
+  JsPath: appium # Using global appium command
   ServerIp: 127.0.0.1
-  ServerPort: 4723  # Default Appium port
+  ServerPort: 4723 # Default Appium port
 
 # Device configuration
 Device:
   Platform: Android
   Name: Samsung Tab Active3
-  Version: 13  # Android version
+  Version: 13 # Android version
 
 # Application settings
 App:
@@ -17,17 +17,17 @@ App:
 
 # Test configuration
 Test:
-  ImplicitWait: 10  # Seconds
-  ExplicitWait: 20  # Seconds
-  PollingInterval: 500  # Milliseconds
-  ReinitializeDriver: true  # Whether to create a new driver for each test
+  ImplicitWait: 10 # Seconds
+  ExplicitWait: 20 # Seconds
+  PollingInterval: 500 # Milliseconds
+  ReinitializeDriver: true # Whether to create a new driver for each test
 
 # Default test data
 Default:
-  AdminPin: 445566  # Default admin PIN for setup
-  DriverNumber: 7010  # Default driver number
-  DriverPin: 7010  # Default driver PIN
-  Vehicle: GowriTab1  # Not used in tests, but just for reference
+  AdminPin: 445566 # Default admin PIN for setup
+  DriverNumber: 7010 # Default driver number
+  DriverPin: 7010 # Default driver PIN
+  Vehicle: GowriTab1 # Not used in tests, but just for reference
 
 # Setup configuration
 Setup:
@@ -38,7 +38,6 @@ Setup:
 # Bluetooth configuration
 Bluetooth:
   TerminalName: A920Pro-1850480451
-
 
 # CNP Test Data for Bookings
 FromLocation: "ChIJybEw5cpC1moRFtDOajNMRFk" # _melbourneCentralPlaceId

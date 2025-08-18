@@ -1,8 +1,6 @@
 using System;
 using DotNetEnv;
 
-namespace DispatchSoapApiClient.Utils
-{
     public static class ConfigurationHelper
     {
         static ConfigurationHelper()
@@ -86,5 +84,24 @@ namespace DispatchSoapApiClient.Utils
             }
             return apiBaseUrl;
         }
+
+        public static string GetWebTelOpsBaseUrl()
+        {
+            var baseUrl = Environment.GetEnvironmentVariable("WEB_TELOPS_BASE_URL");
+            if (string.IsNullOrWhiteSpace(baseUrl))
+            {
+                throw new InvalidOperationException("WEB_TELOPS_BASE_URL environment variable is required but not set. Please configure it in your .env file or environment variables.");
+            }
+            return baseUrl;
+        }
+
+        public static string GetWebTelOpsApiBaseUrl()
+        {
+            var apiBaseUrl = Environment.GetEnvironmentVariable("WEB_TELOPS_API_BASE_URL");
+            if (string.IsNullOrWhiteSpace(apiBaseUrl))
+            {
+                throw new InvalidOperationException("WEB_TELOPS_API_BASE_URL environment variable is required but not set. Please configure it in your .env file or environment variables.");
+            }
+            return apiBaseUrl;
+        }
     }
-}

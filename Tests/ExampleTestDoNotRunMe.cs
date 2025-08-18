@@ -156,7 +156,7 @@ namespace MTIDriverAppTestAutomation.Tests
             TestContext.Out.WriteLine("=== Starting Storage State Demo ===");
 
             // Authenticate (this will create storage state file)
-            var jwtToken = await AuthenticationHelper.AuthenticateAndSaveStorageStateAsync();
+            var jwtToken = await CnpApiAuthHelper.AuthenticateAndSaveStorageStateAsync();
 
             TestContext.Out.WriteLine("######################");
             TestContext.Out.WriteLine($"JWT Token: {jwtToken}");

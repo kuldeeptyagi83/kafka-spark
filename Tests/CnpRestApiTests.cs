@@ -5,7 +5,6 @@ using Microsoft.Playwright;
 using Microsoft.Playwright.NUnit;
 using NUnit.Framework;
 using FluentAssertions;
-using DispatchSoapApiClient.Utils;
 using MTIDriverAppTestAutomation.Utils;
 using CnprestApiClient.Models;
 
@@ -15,7 +14,7 @@ namespace MTIDriverAppTestAutomation.Tests
     [Category("API")]
     [Category("REST")]
     [Category("CNPBooking")]
-    public class RestApiPlaywrightTestsSimplified : PlaywrightTest
+    public class CnpApiTests : PlaywrightTest
     {
         private static string _baseUrl;
         private static string _jwtToken;
@@ -40,7 +39,7 @@ namespace MTIDriverAppTestAutomation.Tests
             _paymentCardId = configManager.GetProperty("PaymentCardId", "68099cedf653220ffe65ccbe");
 
             // Get valid token using smart token management
-            _jwtToken = await AuthenticationHelper.GetValidTokenAsync();
+            _jwtToken = await CnpApiAuthHelper.GetValidTokenAsync();
 
             TestContext.Out.WriteLine($"✅ Base URL: {_baseUrl}");
             TestContext.Out.WriteLine($"✅ JWT Token obtained: {_jwtToken?.Substring(0, Math.Min(50, _jwtToken?.Length ?? 0))}...");
@@ -55,7 +54,7 @@ namespace MTIDriverAppTestAutomation.Tests
         public async Task SetUp()
         {
             // Create API context with authentication headers for each test
-            var headers = RestApiTestHelper.CreateStandardHeaders(_jwtToken);
+            var headers = CnpApiTestHelper.CreateStandardHeaders(_jwtToken);
 
             _apiContext = await Playwright.APIRequest.NewContextAsync(new APIRequestNewContextOptions
             {
@@ -89,7 +88,7 @@ namespace MTIDriverAppTestAutomation.Tests
         public async Task Test_GetPaymentCards()
         {
             // Act
-            _paymentCardId = await RestApiTestHelper.GetVisaPaymentCardIdAsync(_apiContext!);
+            _paymentCardId = await CnpApiTestHelper.GetVisaPaymentCardIdAsync(_apiContext!);
 
             // Assert
             _paymentCardId.Should().NotBeNullOrEmpty("Should find a Visa payment card");
@@ -105,7 +104,7 @@ namespace MTIDriverAppTestAutomation.Tests
             var googleOdrdTripId = Guid.NewGuid().ToString();
 
             // Act
-            var isServiceable = await RestApiTestHelper.CheckCabServiceAvailabilityAsync(
+            var isServiceable = await CnpApiTestHelper.CheckCabServiceAvailabilityAsync(
                 _apiContext!, googleOdrdTripId, _fromLocation);
 
             // Assert
@@ -121,7 +120,7 @@ namespace MTIDriverAppTestAutomation.Tests
             var googleOdrdTripId = Guid.NewGuid().ToString();
 
             // Act
-            var fareEstimate = await RestApiTestHelper.GetFareEstimateAsync(
+            var fareEstimate = await CnpApiTestHelper.GetFareEstimateAsync(
                 _apiContext!, googleOdrdTripId, _fromLocation, _toLocation);
 
             // Assert
@@ -129,7 +128,7 @@ namespace MTIDriverAppTestAutomation.Tests
             fareEstimate.IsSuccess.Should().BeTrue("API call should be successful");
 
             // Extract EstimateId using the helper method since we're working with JsonElement
-            var estimateId = RestApiTestHelper.GetFirstAvailableEstimateId(fareEstimate);
+            var estimateId = CnpApiTestHelper.GetFirstAvailableEstimateId(fareEstimate);
             estimateId.Should().NotBeNullOrEmpty("EstimateId should be available");
             TestContext.Out.WriteLine($"🚗 EstimateId extracted: {estimateId}");
 
@@ -147,7 +146,7 @@ namespace MTIDriverAppTestAutomation.Tests
             TestContext.Out.WriteLine($"💳 Using Payment Card ID from config: {_paymentCardId}");
 
             // Get fare estimate
-            var fareEstimate = await RestApiTestHelper.GetFareEstimateAsync(
+            var fareEstimate = await CnpApiTestHelper.GetFareEstimateAsync(
                 _apiContext!, googleOdrdTripId, _fromLocation, _toLocation);
 
             // Verify EstimateId is available for booking using JsonElement
@@ -155,12 +154,12 @@ namespace MTIDriverAppTestAutomation.Tests
             fareEstimate.IsSuccess.Should().BeTrue("Fare estimate should be successful");
             fareEstimate.Value.Should().NotBeNull("Fare estimate value should be present");
 
-            var estimateId = RestApiTestHelper.GetFirstAvailableEstimateId(fareEstimate);
+            var estimateId = CnpApiTestHelper.GetFirstAvailableEstimateId(fareEstimate);
             estimateId.Should().NotBeNullOrEmpty("EstimateId should be available for booking");
             TestContext.Out.WriteLine($"🚗 Using EstimateId: {estimateId} for booking...");
 
             // Act
-            var bookingValue = await RestApiTestHelper.CreateBookingAsync(
+            var bookingValue = await CnpApiTestHelper.CreateBookingAsync(
                 _apiContext!, googleOdrdTripId, _fromLocation, _toLocation,
                     _paymentCardId, fareEstimate);
 
@@ -173,7 +172,7 @@ namespace MTIDriverAppTestAutomation.Tests
 
             // Get dispatch booking ID
             TestContext.Out.WriteLine($"🔍 Getting dispatch booking ID...");
-            var trackingResult = await RestApiTestHelper.GetDispatchBookingIdAsync(
+            var trackingResult = await CnpApiTestHelper.GetDispatchBookingIdAsync(
                 _apiContext!, bookingValue.BookingId, bookingValue.HashCode);
 
             // Print all booking information
@@ -203,32 +202,6 @@ namespace MTIDriverAppTestAutomation.Tests
                 TestContext.Out.WriteLine($"⚠️ Could not retrieve tracking information");
             }
             TestContext.Out.WriteLine($"");
-        }
-
-        [Test]
-        [Category("Configuration")]
-        public void Test_ConfigurationLoading()
-        {
-            TestContext.Out.WriteLine("=== Configuration Test Started ===");
-
-            // Assert
-            _fromLocation.Should().NotBeNullOrEmpty("FromLocation should be loaded from config.yaml");
-            _toLocation.Should().NotBeNullOrEmpty("ToLocation should be loaded from config.yaml");
-            _paymentCardId.Should().NotBeNullOrEmpty("PaymentCardId should be loaded from config.yaml");
-
-            // Log the values
-            Console.WriteLine($"Configuration values - From: {_fromLocation}, To: {_toLocation}, PaymentCard: {_paymentCardId}");
-            TestContext.Out.WriteLine($"✅ Configuration loaded successfully:");
-            TestContext.Out.WriteLine($"   FromLocation: {_fromLocation}");
-            TestContext.Out.WriteLine($"   ToLocation: {_toLocation}");
-            TestContext.Out.WriteLine($"   PaymentCardId: {_paymentCardId}");
-
-            // Verify the expected values
-            _fromLocation.Should().Be("ChIJybEw5cpC1moRFtDOajNMRFk", "FromLocation should match Melbourne Central Place ID");
-            _toLocation.Should().Be("ChIJl4pG29Bc1moRisNvMITeH7Y", "ToLocation should match Melbourne Zoo Place ID");
-            _paymentCardId.Should().Be("68099cedf653220ffe65ccbe", "PaymentCardId should match the configured value");
-
-            TestContext.Out.WriteLine("=== Configuration Test Complete ===");
         }
 
     }

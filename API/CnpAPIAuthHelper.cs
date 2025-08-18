@@ -7,12 +7,13 @@ using Microsoft.Playwright.NUnit;
 using NUnit.Framework;
 using System.Collections.Generic;
 using static Microsoft.Playwright.Assertions;
+using MTIDriverAppTestAutomation.Utils;
 
 namespace MTIDriverAppTestAutomation.Tests
 {
-    public static class AuthenticationHelper
+    public static class CnpApiAuthHelper
     {
-        private static string _storageStatePath = "../auth-storage-state.json";
+        private static string _storageStatePath = APIConstants.AUTH_STORAGE_STATE_CNP_FILE_PATH;
         // private static DateTime? _tokenExpiryTime;
         private static readonly TimeSpan TokenRefreshThreshold = TimeSpan.FromMinutes(5); // Refresh if less than 5 minutes remaining
 
@@ -27,9 +28,9 @@ namespace MTIDriverAppTestAutomation.Tests
             // Load credentials from .env file if not provided
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
-                DispatchSoapApiClient.Utils.ConfigurationHelper.LoadEnvironmentVariables();
-                username ??= DispatchSoapApiClient.Utils.ConfigurationHelper.GetUsername13Cabs();
-                password ??= DispatchSoapApiClient.Utils.ConfigurationHelper.GetPassword13Cabs();
+                ConfigurationHelper.LoadEnvironmentVariables();
+                username ??= ConfigurationHelper.GetUsername13Cabs();
+                password ??= ConfigurationHelper.GetPassword13Cabs();
 
                 TestContext.Out.WriteLine($"Using credentials from .env file for user: {username}");
             }
@@ -47,7 +48,7 @@ namespace MTIDriverAppTestAutomation.Tests
             try
             {
                 // Get base URL from .env file
-                var baseUrl = DispatchSoapApiClient.Utils.ConfigurationHelper.GetBaseUrl13Cabs();
+                var baseUrl = ConfigurationHelper.GetBaseUrl13Cabs();
                 TestContext.Out.WriteLine($"Navigating to 13cabs booking website: {baseUrl}");
                 await page.GotoAsync(baseUrl);
 
@@ -214,7 +215,7 @@ namespace MTIDriverAppTestAutomation.Tests
         public static async Task<IAPIRequestContext> CreateAuthenticatedApiContextAsync(IPlaywright playwright, string? baseUrl = null)
         {
             // Use API_BASE_URL_13CABS from .env if no baseUrl provided
-            baseUrl ??= DispatchSoapApiClient.Utils.ConfigurationHelper.GetApiBaseUrl13Cabs();
+            baseUrl ??= ConfigurationHelper.GetApiBaseUrl13Cabs();
 
             // First try to get bearer token from storage state
             var bearerToken = ExtractBearerTokenFromStorageState();

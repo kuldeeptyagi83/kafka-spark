@@ -40,11 +40,10 @@ namespace MTIDriverAppTestAutomation.Tests
             else
             {
                 // No valid token in file, get new one from Identity API
-                var accessToken = await WebTelOpsApiAuthHelper.ExtractAccessTokenFromStorageStateAsync(APIConstants.AUTH_STORAGE_STATE_WEBTELOPS_FILE_PATH);
-                if (!string.IsNullOrEmpty(accessToken))
+                // var accessToken = await WebTelOpsApiAuthHelper.ExtractAccessTokenFromStorageStateAsync(APIConstants.AUTH_STORAGE_STATE_WEBTELOPS_FILE_PATH);
+                var accessToken = await WebTelOpsApiAuthHelper.AuthenticateAndSaveStorageStateAsync(APIConstants.AUTH_STORAGE_STATE_WEBTELOPS_FILE_PATH);
+                if (accessToken != null)
                 {
-                    TestContext.Out.WriteLine($"✅ Access token extracted: {accessToken.Substring(0, Math.Min(50, accessToken.Length))}...");
-
                     // Get bearer token from Identity API and save to file
                     var tokenInfo = await WebTelOpsApiAuthHelper.GetBearerTokenFromIdentityAPI(accessToken, APIConstants.BEARER_TOKEN_WEBTELOPS_FILE_PATH);
                     if (tokenInfo != null && !string.IsNullOrEmpty(tokenInfo.AccessToken))
@@ -57,14 +56,15 @@ namespace MTIDriverAppTestAutomation.Tests
                     else
                     {
                         TestContext.Out.WriteLine("⚠️ Failed to obtain bearer token from Identity API.");
+                        return;
                     }
                 }
                 else
                 {
-                    TestContext.Out.WriteLine("⚠️ No access token found in storage state. Tests may need to authenticate first.");
+                    TestContext.Out.WriteLine("⚠️ Failed to obtain access token from web.");
+                    return;
                 }
             }
-
             TestContext.Out.WriteLine("=== Bearer token setup complete ===");
         }
 

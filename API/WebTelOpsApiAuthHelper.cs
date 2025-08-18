@@ -53,9 +53,8 @@ namespace MTIDriverAppTestAutomation.Utils
                 await page1.GetByRole(AriaRole.Textbox, new() { Name = "Enter your email, phone, or" }).FillAsync("webqueryoperator@hotmail.com");
                 await page1.GetByRole(AriaRole.Button, new() { Name = "Next" }).ClickAsync();
 
-                await Task.Delay(5000);
                 // Handle "Use your password" button if it appears
-                // await HandleUsePasswordButtonAsync(page1);
+                await HandleUsePasswordButtonAsync(page1);
 
                 await page1.GetByRole(AriaRole.Textbox, new() { Name = "Password" }).ClickAsync();
                 await page1.GetByRole(AriaRole.Textbox, new() { Name = "Password" }).FillAsync("r6tJ4We7x8JtMzW");
@@ -119,48 +118,14 @@ namespace MTIDriverAppTestAutomation.Utils
         {
             try
             {
-
-                // await page1.GetByRole(AriaRole.Button, new() { Name = "Use your password" }).ClickAsync();
-                // Try multiple approaches to find the "Use your password" element
-                Console.WriteLine("Looking for 'Use your password' element...");
-
-                // Approach 0: Use GetByText which is more flexible with text matching
                 var usePasswordByRole = page.GetByRole(AriaRole.Button, new() { Name = "Use your password" });
                 if (await usePasswordByRole.IsVisibleAsync())
                 {
                     Console.WriteLine("Found 'Use your password' using GetByRole, clicking it");
-                    await usePasswordByRole.ClickAsync();
+                    await usePasswordByRole.ClickAsync(new LocatorClickOptions { Force = true });
+                    await Task.Delay(500); // Add a short delay after force click
                     return;
                 }
-
-                // Approach 1: Use GetByText which is more flexible with text matching
-                var usePasswordByText = page.GetByText("Use your password");
-                if (await usePasswordByText.IsVisibleAsync())
-                {
-                    Console.WriteLine("Found 'Use your password' using GetByText, clicking it");
-                    await usePasswordByText.ClickAsync();
-                    return;
-                }
-
-                // Approach 2: Use span[role='button'] with HasText (more flexible than HasTextString)
-                var usePasswordSpan = page.Locator("span[role='button']").Filter(new LocatorFilterOptions { HasText = "Use your password" });
-                if (await usePasswordSpan.IsVisibleAsync())
-                {
-                    Console.WriteLine("Found 'Use your password' using span[role='button'] with HasText filter, clicking it");
-                    await usePasswordSpan.ClickAsync();
-                    return;
-                }
-
-                // Approach 3: Try to find any clickable element containing the text
-                var usePasswordGeneric = page.Locator("*").Filter(new LocatorFilterOptions { HasText = "Use your password" }).First;
-                if (await usePasswordGeneric.IsVisibleAsync())
-                {
-                    Console.WriteLine("Found 'Use your password' using generic selector, clicking it");
-                    await usePasswordGeneric.ClickAsync();
-                    return;
-                }
-
-                Console.WriteLine("'Use your password' element not found with any approach, continuing with authentication");
             }
             catch (Exception ex)
             {

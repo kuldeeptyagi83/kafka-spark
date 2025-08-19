@@ -259,7 +259,7 @@ namespace MTIDriverAppTestAutomation.Utils
                 IgnoreHTTPSErrors = true,
                 ExtraHTTPHeaders = new Dictionary<string, string>
                 {
-                    ["ocp-apim-subscription-key"] = "36762fa6fc644bc1a0ee73f9c6cb255b",
+                    ["ocp-apim-subscription-key"] = ConfigurationHelper.GetWebTelOpsSubscriptionKey(),
                     ["Content-Type"] = "application/x-www-form-urlencoded;charset=UTF-8",
                     ["Access-token"] = accessToken
                 }
@@ -274,7 +274,7 @@ namespace MTIDriverAppTestAutomation.Utils
                     ["client_secret"] = "client_secret",
                     ["grant_type"] = "delegation",
                     ["scope"] = "openid",
-                    ["tenant_id"] = "AUV_TCS",
+                    ["tenant_id"] = ConfigurationHelper.GetWebTelOpsTenantId(),
                     ["token"] = accessToken,
                     ["issuer"] = "https://login.microsoftonline.com/9188040d-6c67-4c5b-b112-36a304b66dad/v2.0",
                     ["audience"] = "64178a8d-c184-421b-94a4-38a032156f80"

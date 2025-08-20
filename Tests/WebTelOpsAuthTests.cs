@@ -688,7 +688,7 @@ namespace MTIDriverAppTestAutomation.Tests
                         {
                             if (payloadElement.TryGetProperty("bookingId", out var bookingIdElement))
                             {
-                                 _bookingId = bookingIdElement.GetInt64();
+                                _bookingId = bookingIdElement.GetInt64();
                                 TestContext.Out.WriteLine($"✅ Booking ID:  {_bookingId}");
 
                                 _bookingId.Should().BeGreaterThan(0, "Booking ID should be a positive number");
@@ -729,7 +729,7 @@ namespace MTIDriverAppTestAutomation.Tests
 
         }
 
-       [Test]
+        [Test]
         [Category("BookingAPI")]
         [Order(2)]
         public async Task SaveBooking_and_assign_to_driver_in_Staging_Environment()

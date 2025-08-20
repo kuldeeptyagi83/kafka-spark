@@ -6,7 +6,53 @@ public static class ConfigurationHelper
     static ConfigurationHelper()
     {
         // Load environment variables from .env file
-        Env.Load();
+        LoadEnvironmentFile();
+    }
+    private static void LoadEnvironmentFile()
+    {
+        // Try to load .env from current directory first
+        if (File.Exists(".env"))
+        {
+            Env.Load();
+            return;
+        }
+
+        // If not found, try to find .env file by traversing up the directory tree
+        var currentDir = Directory.GetCurrentDirectory();
+        var projectRoot = FindProjectRoot(currentDir);
+
+        if (projectRoot != null)
+        {
+            var envPath = Path.Combine(projectRoot, ".env");
+            if (File.Exists(envPath))
+            {
+                Env.Load(envPath);
+                return;
+            }
+            else
+            {
+                throw new FileNotFoundException("Could not find .env file. Please make sure this file is under root folder look for sample .env-example file");
+            }
+        }
+
+        throw new FileNotFoundException("Could not find .env file. Please make sure this file is under root folder look for sample .env-example file");
+    }
+    private static string FindProjectRoot(string startPath)
+    {
+        var currentDir = new DirectoryInfo(startPath);
+
+        while (currentDir != null)
+        {
+            // Look for project file or .env file to identify project root
+            if (currentDir.GetFiles("*.csproj").Any() ||
+                currentDir.GetFiles(".env").Any())
+            {
+                return currentDir.FullName;
+            }
+            currentDir = currentDir.Parent;
+        }
+
+        return null;
     }
 
     public static string GetBaseUrl()

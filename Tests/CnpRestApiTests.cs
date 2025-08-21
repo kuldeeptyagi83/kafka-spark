@@ -289,7 +289,10 @@ namespace MTIDriverAppTestAutomation.Tests
                 TestContext.Out.WriteLine($"⚠️ Could not retrieve tracking information");
             }
             TestContext.Out.WriteLine($"");
-            var requestedDriver = new { identifier = 49226, name = "701" };
+            // Define the requested driver 701 - SKVIC1
+            // var requestedDriver = new { identifier = 49226, name = "701" };
+            // Define the requested driver 707 - SKVIC1
+            var requestedDriver = new { identifier = 49260, name = "707" };
             // Use the helper method to assign booking to driver
             await WebTelOpsApiTestHelper.AssignBookingAsync(Playwright, _bearerToken, _dispatchBookingId, ConfigurationHelper.GetWebTelOpsTenantId(), requestedDriver);
         }

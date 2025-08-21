@@ -19,7 +19,6 @@ namespace MTIDriverAppTestAutomation.Utils
         private static string LOGIN_URL => $"{WEB_TELOPS_BASE_URL}/login";
         private static string WEB_TELOPS_API_BASE_URL => ConfigurationHelper.GetWebTelOpsApiBaseUrl();
         private const int DEFAULT_TIMEOUT = 30000; // 30 seconds
-        private static string? _bearerToken;
 
         /// <summary>   
         /// Authenticates with 13CABS website by navigating to home page, clicking login, and saving storage state

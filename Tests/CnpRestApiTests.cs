@@ -6,10 +6,22 @@ using Microsoft.Playwright.NUnit;
 using NUnit.Framework;
 using FluentAssertions;
 using MTIDriverAppTestAutomation.Utils;
+using MTIDriverAppTestAutomation.API;
 using CnprestApiClient.Models;
+using DispatchSoapApiClient.Tests;
 
 namespace MTIDriverAppTestAutomation.Tests
 {
+    // Helper class to access BaseApiTests functionality
+    public class TestBaseApiHelper : BaseApiTests
+    {
+        // This class allows us to access the protected methods from BaseApiTests
+        public async Task<string> EnsureBearerTokenAsync()
+        {
+            return await EnsureBearerTokenAsyncForWebTelOps();
+        }
+    }
+
     [TestFixture]
     [Category("API")]
     [Category("REST")]
@@ -22,6 +34,8 @@ namespace MTIDriverAppTestAutomation.Tests
         private static string _fromLocation;
         private static string _toLocation;
         private static string _paymentCardId;
+        private static string _bearerToken;
+        private BaseApiTests _baseApiHelper = new TestBaseApiHelper();
 
         [OneTimeSetUp]
         public async Task OneTimeSetUp()
@@ -138,7 +152,7 @@ namespace MTIDriverAppTestAutomation.Tests
 
         [Test]
         [Category("BookingCreation")]
-        public async Task Test_CreateBooking_Using_CNP()
+        public async Task create_booking_using_cnp()
         {
             // Arrange
             var googleOdrdTripId = Guid.NewGuid().ToString();
@@ -203,6 +217,83 @@ namespace MTIDriverAppTestAutomation.Tests
             }
             TestContext.Out.WriteLine($"");
         }
+
+
+        [Test]
+        [Category("BookingCreation")]
+        public async Task create_booking_using_cnp_assign_to_driver_using_webtelops()
+        {
+            long _dispatchBookingId = 0;
+            // Ensure we have a valid bearer token for WebTelOps before proceeding
+            _bearerToken = await ((TestBaseApiHelper)_baseApiHelper).EnsureBearerTokenAsync();
+
+            // Arrange
+            var googleOdrdTripId = Guid.NewGuid().ToString();
+
+            TestContext.Out.WriteLine($"💳 Using Payment Card ID from config: {_paymentCardId}");
+
+            // Get fare estimate
+            var fareEstimate = await CnpApiTestHelper.GetFareEstimateAsync(
+                _apiContext!, googleOdrdTripId, _fromLocation, _toLocation);
+
+            // Verify EstimateId is available for booking using JsonElement
+            fareEstimate.Should().NotBeNull("Fare estimate should be returned");
+            fareEstimate.IsSuccess.Should().BeTrue("Fare estimate should be successful");
+            fareEstimate.Value.Should().NotBeNull("Fare estimate value should be present");
+
+            var estimateId = CnpApiTestHelper.GetFirstAvailableEstimateId(fareEstimate);
+            estimateId.Should().NotBeNullOrEmpty("EstimateId should be available for booking");
+            TestContext.Out.WriteLine($"🚗 Using EstimateId: {estimateId} for booking...");
+
+            // Act
+            var bookingValue = await CnpApiTestHelper.CreateBookingAsync(
+                _apiContext!, googleOdrdTripId, _fromLocation, _toLocation,
+                    _paymentCardId, fareEstimate);
+
+            // Assert
+            bookingValue.Should().NotBeNull("BookingValue should be returned when successful");
+            bookingValue!.BookingId.Should().BeGreaterThan(0, "Booking ID should be a positive number");
+            bookingValue.HashCode.Should().NotBeNullOrEmpty("Hash code should be provided");
+
+            TestContext.Out.WriteLine($" ✅Booking created successfully: ID={bookingValue.BookingId}, HashCode={bookingValue.HashCode}");
+
+            // Get dispatch booking ID
+            TestContext.Out.WriteLine($"🔍 Getting dispatch booking ID...");
+            var trackingResult = await CnpApiTestHelper.GetDispatchBookingIdAsync(
+                _apiContext!, bookingValue.BookingId, bookingValue.HashCode);
+
+            // Print all booking information
+            TestContext.Out.WriteLine($"");
+            TestContext.Out.WriteLine($"📋 COMPLETE BOOKING INFORMATION:");
+            TestContext.Out.WriteLine($"   Booking ID: {bookingValue.BookingId}");
+            TestContext.Out.WriteLine($"   Hash Code: {bookingValue.HashCode}");
+
+            if (trackingResult.HasValue)
+            {
+                 _dispatchBookingId= (long)trackingResult.Value.dispatchBookingId;
+                TestContext.Out.WriteLine($"   Dispatch Booking ID: {_dispatchBookingId} {(_dispatchBookingId > 0 ? "✅" : "❌")}");
+
+                if (_dispatchBookingId > 0)
+                {
+                    _dispatchBookingId.Should().BeGreaterThan(0, "Dispatch booking ID should be a positive number when available");
+                    TestContext.Out.WriteLine($"✅ Successfully retrieved dispatch booking ID");
+                }
+                else
+                {
+                    TestContext.Out.WriteLine($"⚠️ Dispatch booking ID not available - this may be normal for newly created bookings");
+                }
+            }
+            else
+            {
+                TestContext.Out.WriteLine($"   Dispatch Booking ID: Not Available ❌");
+                TestContext.Out.WriteLine($"⚠️ Could not retrieve tracking information");
+            }
+            TestContext.Out.WriteLine($"");
+            var requestedDriver = new { identifier = 49226, name = "701" };
+            // Use the helper method to assign booking to driver
+            await WebTelOpsApiTestHelper.AssignBookingAsync(Playwright, _bearerToken, _dispatchBookingId, ConfigurationHelper.GetWebTelOpsTenantId(), requestedDriver);
+        }
+
 
     }
 }

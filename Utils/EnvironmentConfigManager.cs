@@ -98,40 +98,40 @@ namespace MTIDriverAppTestAutomation.Utils
 
         public static string GetBaseUrl13Cabs()
         {
-            var baseUrl = Environment.GetEnvironmentVariable("THIRTEENCABS_BASE_URL");
+            var baseUrl = Environment.GetEnvironmentVariable("THIRTEEN_CABS_BASE_URL");
             if (string.IsNullOrWhiteSpace(baseUrl))
             {
-                throw new InvalidOperationException("THIRTEENCABS_BASE_URL environment variable is required but not set. Please configure it in your .env file or environment variables.");
+                throw new InvalidOperationException("THIRTEEN_CABS_BASE_URL environment variable is required but not set. Please configure it in your .env file or environment variables.");
             }
             return baseUrl;
         }
 
         public static string GetUsername13Cabs()
         {
-            var username = Environment.GetEnvironmentVariable("THIRTEENCABS_USERNAME");
+            var username = Environment.GetEnvironmentVariable("THIRTEEN_CABS_USERNAME");
             if (string.IsNullOrWhiteSpace(username))
             {
-                throw new InvalidOperationException("THIRTEENCABS_USERNAME environment variable is required but not set. Please configure it in your .env file or environment variables.");
+                throw new InvalidOperationException("THIRTEEN_CABS_USERNAME environment variable is required but not set. Please configure it in your .env file or environment variables.");
             }
             return username;
         }
 
         public static string GetPassword13Cabs()
         {
-            var password = Environment.GetEnvironmentVariable("THIRTEENCABS_PASSWORD");
+            var password = Environment.GetEnvironmentVariable("THIRTEEN_CABS_PASSWORD");
             if (string.IsNullOrWhiteSpace(password))
             {
-                throw new InvalidOperationException("THIRTEENCABS_PASSWORD environment variable is required but not set. Please configure it in your .env file or environment variables.");
+                throw new InvalidOperationException("THIRTEEN_CABS_PASSWORD environment variable is required but not set. Please configure it in your .env file or environment variables.");
             }
             return password;
         }
 
         public static string GetApiBaseUrl13Cabs()
         {
-            var apiBaseUrl = Environment.GetEnvironmentVariable("THIRTEENCABS_API_BASE_URL");
+            var apiBaseUrl = Environment.GetEnvironmentVariable("THIRTEEN_CABS_API_BASE_URL");
             if (string.IsNullOrWhiteSpace(apiBaseUrl))
             {
-                throw new InvalidOperationException("THIRTEENCABS_API_BASE_URL environment variable is required but not set. Please configure it in your .env file or environment variables.");
+                throw new InvalidOperationException("THIRTEEN_CABS_API_BASE_URL environment variable is required but not set. Please configure it in your .env file or environment variables.");
             }
             return apiBaseUrl;
         }

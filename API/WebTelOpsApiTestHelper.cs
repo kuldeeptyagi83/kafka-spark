@@ -34,12 +34,12 @@ namespace MTIDriverAppTestAutomation.API
             }
             else
             {
-                headers["ocp-apim-subscription-key"] = ConfigurationHelper.GetWebTelOpsSubscriptionKey();
+                headers["ocp-apim-subscription-key"] = EnvironmentConfigManager.GetWebTelOpsSubscriptionKey();
             }
 
             return await playwright.APIRequest.NewContextAsync(new APIRequestNewContextOptions
             {
-                BaseURL = ConfigurationHelper.GetWebTelOpsApiBaseUrl(),
+                BaseURL = EnvironmentConfigManager.GetWebTelOpsApiBaseUrl(),
                 IgnoreHTTPSErrors = true,
                 ExtraHTTPHeaders = headers
             });

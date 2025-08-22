@@ -333,9 +333,9 @@ The application uses environment variables for configuration. You must set up th
 Create a `.env` file in the project root with the following variables refer env-example:
 
 ```env
-BASE_URL=your_soap_service_url
-USERNAME=your_username
-PASSWORD=your_password
+SOAP_API_BASE_URL=your_soap_service_url
+SOAP_API_USERNAME=your_username
+SOAP_API_PASSWORD=your_password
 ```
 
 

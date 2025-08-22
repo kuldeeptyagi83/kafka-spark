@@ -12,15 +12,6 @@ using DispatchSoapApiClient.Tests;
 
 namespace MTIDriverAppTestAutomation.Tests
 {
-    // Helper class to access BaseApiTests functionality
-    public class TestBaseApiHelper : BaseApiTests
-    {
-        // This class allows us to access the protected methods from BaseApiTests
-        public async Task<string> EnsureBearerTokenAsync()
-        {
-            return await EnsureBearerTokenAsyncForWebTelOps();
-        }
-    }
 
     [TestFixture]
     [Category("API")]
@@ -29,13 +20,12 @@ namespace MTIDriverAppTestAutomation.Tests
     public class CnpApiTests : PlaywrightTest
     {
         private static string _baseUrl;
-        private static string _jwtToken;
+        private static string _idToken;
         private IAPIRequestContext? _apiContext;
         private static string _fromLocation;
         private static string _toLocation;
         private static string _paymentCardId;
         private static string _bearerToken;
-        private BaseApiTests _baseApiHelper = new TestBaseApiHelper();
 
         [OneTimeSetUp]
         public async Task OneTimeSetUp()
@@ -43,8 +33,8 @@ namespace MTIDriverAppTestAutomation.Tests
             TestContext.Out.WriteLine("=== OneTimeSetUp: Initializing REST API Test Suite ===");
 
             // Load configuration
-            ConfigurationHelper.LoadEnvironmentVariables();
-            _baseUrl = ConfigurationHelper.GetApiBaseUrl13Cabs();
+            EnvironmentConfigManager.LoadEnvironmentVariables();
+            _baseUrl = EnvironmentConfigManager.GetApiBaseUrl13Cabs();
 
             // Load test data from config.yaml
             var configManager = ConfigManager.Instance;
@@ -52,11 +42,13 @@ namespace MTIDriverAppTestAutomation.Tests
             _toLocation = configManager.GetProperty("ToLocation", "ChIJl4pG29Bc1moRisNvMITeH7Y");
             _paymentCardId = configManager.GetProperty("PaymentCardId", "68099cedf653220ffe65ccbe");
 
-            // Get valid token using smart token management
-            _jwtToken = await CnpApiAuthHelper.GetValidTokenAsync();
+            // Get valid tokens using centralized authentication service
+            _idToken = await AuthenticationService.GetCnpIdTokenAsync();
+            _bearerToken = await AuthenticationService.GetWebTelOpsBearerTokenAsync();
 
             TestContext.Out.WriteLine($"✅ Base URL: {_baseUrl}");
-            TestContext.Out.WriteLine($"✅ JWT Token obtained: {_jwtToken?.Substring(0, Math.Min(50, _jwtToken?.Length ?? 0))}...");
+            TestContext.Out.WriteLine($"✅ ID Token obtained: {_idToken?.Substring(0, Math.Min(50, _idToken?.Length ?? 0))}...");
+            TestContext.Out.WriteLine($"✅ Bearer Token obtained: {_bearerToken?.Substring(0, Math.Min(50, _bearerToken?.Length ?? 0))}...");
             TestContext.Out.WriteLine($"✅ Test locations configured from config.yaml:");
             TestContext.Out.WriteLine($"   From Location (Melbourne Central): {_fromLocation}");
             TestContext.Out.WriteLine($"   To Location (Melbourne Zoo): {_toLocation}");
@@ -68,7 +60,7 @@ namespace MTIDriverAppTestAutomation.Tests
         public async Task SetUp()
         {
             // Create API context with authentication headers for each test
-            var headers = CnpApiTestHelper.CreateStandardHeaders(_jwtToken);
+            var headers = CnpApiTestHelper.CreateStandardHeaders(_idToken);
 
             _apiContext = await Playwright.APIRequest.NewContextAsync(new APIRequestNewContextOptions
             {
@@ -221,11 +213,10 @@ namespace MTIDriverAppTestAutomation.Tests
 
         [Test]
         [Category("BookingCreation")]
-        public async Task create_booking_using_cnp_assign_to_driver_using_webtelops()
+        public async Task create_booking_using_cnp_and_assign_to_driver_using_webtelops()
         {
             long _dispatchBookingId = 0;
-            // Ensure we have a valid bearer token for WebTelOps before proceeding
-            _bearerToken = await ((TestBaseApiHelper)_baseApiHelper).EnsureBearerTokenAsync();
+            // Bearer token is already available from OneTimeSetUp
 
             // Arrange
             var googleOdrdTripId = Guid.NewGuid().ToString();
@@ -294,7 +285,7 @@ namespace MTIDriverAppTestAutomation.Tests
             // Define the requested driver 707 - SKVIC1
             var requestedDriver = new { identifier = 49260, name = "707" };
             // Use the helper method to assign booking to driver
-            await WebTelOpsApiTestHelper.AssignBookingAsync(Playwright, _bearerToken, _dispatchBookingId, ConfigurationHelper.GetWebTelOpsTenantId(), requestedDriver);
+            await WebTelOpsApiTestHelper.AssignBookingAsync(Playwright, _bearerToken, _dispatchBookingId, EnvironmentConfigManager.GetWebTelOpsTenantId(), requestedDriver);
         }
 
 

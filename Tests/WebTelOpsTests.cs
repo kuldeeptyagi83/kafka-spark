@@ -21,9 +21,23 @@ namespace MTIDriverAppTestAutomation.Tests
         private IAPIRequestContext? _apiContext;
         private static string _bearerToken;
         private static long _bookingId;
-        private TestBaseApiHelper _baseApiHelper = new TestBaseApiHelper();
 
-
+        [OneTimeSetUp]
+        public async Task OneTimeSetUp()
+        {
+            TestContext.Out.WriteLine("=== OneTimeSetUp: Initializing WebTelOps API Test Suite ===");
+            
+            // Get bearer token once for all tests in this class
+            _bearerToken = await AuthenticationService.GetWebTelOpsBearerTokenAsync();
+            
+            if (string.IsNullOrEmpty(_bearerToken))
+            {
+                Assert.Fail("Bearer token is not available. Cannot proceed with WebTelOps API tests.");
+            }
+            
+            TestContext.Out.WriteLine($"✅ Bearer token obtained: {_bearerToken.Substring(0, Math.Min(50, _bearerToken.Length))}...");
+            TestContext.Out.WriteLine("=== OneTimeSetUp Complete ===");
+        }
 
         [TearDown]
         public async Task TearDown()
@@ -48,14 +62,7 @@ namespace MTIDriverAppTestAutomation.Tests
         [Ignore("This test is ignored for now as this is for testing env.")]
         public async Task SaveBooking_in_Testing_Environment()
         {
-            // Ensure we have a valid bearer token before proceeding
-            _bearerToken = await _baseApiHelper.EnsureBearerTokenAsync();
-
-            if (string.IsNullOrEmpty(_bearerToken))
-            {
-                Assert.Fail("Bearer token is not available. Cannot proceed with Save Booking API test.");
-            }
-
+            // Bearer token is already available from OneTimeSetUp
             // Use the helper method to create test booking
             await WebTelOpsApiTestHelper.CreateTestBookingAsync(Playwright, _bearerToken);
         }
@@ -66,16 +73,9 @@ namespace MTIDriverAppTestAutomation.Tests
         [Order(1)]
         public async Task Create_booking_in_staging_environment()
         {
-            // Ensure we have a valid bearer token before proceeding
-            _bearerToken = await _baseApiHelper.EnsureBearerTokenAsync();
-
-            if (string.IsNullOrEmpty(_bearerToken))
-            {
-                Assert.Fail("Bearer token is not available. Cannot proceed with Create Booking API test.");
-            }
-
+            // Bearer token is already available from OneTimeSetUp
             // Use the helper method to create booking
-            _bookingId = await WebTelOpsApiTestHelper.CreateBookingAsync(Playwright, _bearerToken,ConfigurationHelper.GetWebTelOpsTenantId());
+            _bookingId = await WebTelOpsApiTestHelper.CreateBookingAsync(Playwright, _bearerToken,EnvironmentConfigManager.GetWebTelOpsTenantId());
         }
 
         [Test]
@@ -88,14 +88,7 @@ namespace MTIDriverAppTestAutomation.Tests
             // for Driver 707 - SKTabVIC7
             // { identifier = 49260, name = "707" }
 
-            // Ensure we have a valid bearer token before proceeding
-            _bearerToken = await _baseApiHelper.EnsureBearerTokenAsync();
-
-            if (string.IsNullOrEmpty(_bearerToken))
-            {
-                Assert.Fail("Bearer token is not available. Cannot proceed with Assign Booking to Driver API test.");
-            }
-
+            // Bearer token is already available from OneTimeSetUp
             if (_bookingId <= 0)
             {
                 Assert.Fail("Booking ID is not valid. Cannot proceed with Assign Booking to Driver API test.");
@@ -105,7 +98,7 @@ namespace MTIDriverAppTestAutomation.Tests
             var requestedDriver = new { identifier = 49260, name = "707" };
 
             // Use the helper method to assign booking to driver
-            await WebTelOpsApiTestHelper.AssignBookingAsync(Playwright, _bearerToken, _bookingId, ConfigurationHelper.GetWebTelOpsTenantId(), requestedDriver);
+            await WebTelOpsApiTestHelper.AssignBookingAsync(Playwright, _bearerToken, _bookingId, EnvironmentConfigManager.GetWebTelOpsTenantId(), requestedDriver);
         }
 
 

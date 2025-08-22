@@ -37,10 +37,10 @@ namespace MTIDriverAppTestAutomation.Tests
         public void OneTimeSetUp()
         {
             // Load configuration from .env file
-            ConfigurationHelper.LoadEnvironmentVariables();
-            _baseUrl = ConfigurationHelper.GetBaseUrl();
-            _username = ConfigurationHelper.GetUsername();
-            _password = ConfigurationHelper.GetPassword();
+            EnvironmentConfigManager.LoadEnvironmentVariables();
+            _baseUrl = EnvironmentConfigManager.GetSoapApiBaseUrl();
+            _username = EnvironmentConfigManager.GetSoapApiUsername();
+            _password = EnvironmentConfigManager.GetSoapApiPassword();
         }
 
         [OneTimeTearDown]

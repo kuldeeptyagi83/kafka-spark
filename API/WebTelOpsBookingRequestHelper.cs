@@ -17,7 +17,7 @@ namespace MTIDriverAppTestAutomation.Utils
             {
                 accessToken = bearerToken,
                 systemId = "BCC",
-                tenantId = ConfigurationHelper.GetWebTelOpsTenantId(),
+                tenantId = EnvironmentConfigManager.GetWebTelOpsTenantId(),
                 actionType = 1,
                 operatorName = "Thursday Next",
                 operatorId = "4bdc5050-807e-4408-889e-667cddbffa1b",

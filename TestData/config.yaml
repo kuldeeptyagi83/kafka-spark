@@ -1,15 +1,15 @@
 # Appium server configuration
 Appium:
-  JsPath: appium  # Using global appium command
+  JsPath: appium # Using global appium command
   ServerIp: 127.0.0.1
-  ServerPort: 4723  # Default Appium port
+  ServerPort: 4723 # Default Appium port
 
 # Device configuration
 Device:
   Platform: Android
   # Name: Samsung Tab Active3
   Name: Samsung Tab Active3
-  Version: 13  # Android version
+  Version: 13 # Android version
 
 # Application settings
 App:
@@ -18,17 +18,17 @@ App:
 
 # Test configuration
 Test:
-  ImplicitWait: 10  # Seconds
-  ExplicitWait: 20  # Seconds
-  PollingInterval: 500  # Milliseconds
-  ReinitializeDriver: true  # Whether to create a new driver for each test
+  ImplicitWait: 10 # Seconds
+  ExplicitWait: 20 # Seconds
+  PollingInterval: 500 # Milliseconds
+  ReinitializeDriver: true # Whether to create a new driver for each test
 
 # Default test data
 Default:
-  AdminPin: 445566  # Default admin PIN for setup
-  DriverNumber: 1  # Default driver number
-  DriverPin: 1001  # Default driver PIN
-  Vehicle: GowriTab1  # Not used in tests, but just for reference
+  AdminPin: 445566 # Default admin PIN for setup
+  DriverNumber: 7010 # Default driver number
+  DriverPin: 7010 # Default driver PIN
+  Vehicle: GowriTab1 # Not used in tests, but just for reference
 
 # Setup configuration
 Setup:
@@ -41,18 +41,16 @@ Setup:
 Bluetooth:
   TerminalName: A920Pro-1850480448
 
-
 # CNP Test Data for Bookings
 FromLocation: "ChIJybEw5cpC1moRFtDOajNMRFk" # _melbourneCentralPlaceId
 ToLocation: "ChIJl4pG29Bc1moRisNvMITeH7Y" # _melbourneZooPlaceId
 PaymentCardId: "68099cedf653220ffe65ccbe" # Make sure this id belongs to user being used to login
 
 # DB JDBC Connection String
-connectionStrings:
-  testDatabase: "jdbc:sqlserver://auv-tcs-001;databaseName=System;user=mtdata;password=20miles;"
-  # Convert to .NET format for actual use
-  testDatabaseDotNet: "Server=auv-tcs-001;Database=System;User Id=mtdata;Password=20miles;TrustServerCertificate=true;"
-
+ConnectionStrings:
+  TestDatabase: "jdbc:sqlserver://${SOAP_API_BASE_URL};databaseName=System;user=${SOAP_API_USERNAME};password=${SOAP_API_PASSWORD};"
+  # Convert to .NET format for actual use - reads from .env file
+  TestDatabaseDotNet: "Server=${SOAP_API_BASE_URL};Database=System;User Id=${SOAP_API_USERNAME};Password=${SOAP_API_PASSWORD};TrustServerCertificate=true;"
 ###########################
 # Test data being used just for automation
 # City = Melbourne

@@ -156,10 +156,10 @@ namespace MTIDriverAppTestAutomation.Tests
             TestContext.Out.WriteLine("=== Starting Storage State Demo ===");
 
             // Authenticate (this will create storage state file)
-            var jwtToken = await AuthenticationHelper.AuthenticateAndSaveStorageStateAsync();
+            var _idToken = await AuthenticationService.GetCnpIdTokenAsync();
 
             TestContext.Out.WriteLine("######################");
-            TestContext.Out.WriteLine($"JWT Token: {jwtToken}");
+            TestContext.Out.WriteLine($"JWT Token: {_idToken}");
             TestContext.Out.WriteLine("######################");
 
             // Create API context using storage state
@@ -169,7 +169,7 @@ namespace MTIDriverAppTestAutomation.Tests
                 IgnoreHTTPSErrors = true,
                 ExtraHTTPHeaders = new Dictionary<string, string>
                 {
-                    ["Authorization"] = $"Bearer {jwtToken}",
+                    ["Authorization"] = $"Bearer {_idToken}",
                     ["Content-Type"] = "application/json",
                 }
             });

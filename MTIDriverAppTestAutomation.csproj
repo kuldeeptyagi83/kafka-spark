@@ -31,9 +31,9 @@
     <None Update="TestData\**\*">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
      </None>
-    <None Update=".env">
+    <!-- <None Update=".env">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      </None>
+    </None> -->
   </ItemGroup>
 
   <Target Name="InstallPlaywrightBrowsers" AfterTargets="Build" Condition="!Exists('$(USERPROFILE)\.cache\ms-playwright\chromium-*') AND !Exists('$(HOME)/.cache/ms-playwright/chromium-*')">

@@ -44,6 +44,11 @@ FromLocation: "ChIJybEw5cpC1moRFtDOajNMRFk" # _melbourneCentralPlaceId
 ToLocation: "ChIJl4pG29Bc1moRisNvMITeH7Y" # _melbourneZooPlaceId
 PaymentCardId: "68099cedf653220ffe65ccbe" # Make sure this id belongs to user being used to login
 
+# DB JDBC Connection String
+ConnectionStrings:
+  TestDatabase: "jdbc:sqlserver://${SOAP_API_BASE_URL};databaseName=System;user=${SOAP_API_USERNAME};password=${SOAP_API_PASSWORD};"
+  # Convert to .NET format for actual use - reads from .env file
+  TestDatabaseDotNet: "Server=${SOAP_API_BASE_URL};Database=System;User Id=${SOAP_API_USERNAME};Password=${SOAP_API_PASSWORD};TrustServerCertificate=true;"
 ###########################
 # Test data being used just for automation
 # City = Melbourne

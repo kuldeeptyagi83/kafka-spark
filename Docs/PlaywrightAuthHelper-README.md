@@ -161,8 +161,8 @@ Console.WriteLine($"Booking created: {booking.BookingId}");
 ### Environment Variables
 
 The helper uses these environment variables from your `.env` file:
-- `USERNAME_13CABS`: Username for authentication
-- `PASSWORD_13CABS`: Password for authentication
+- `13CABS_USERNAME_`: Username for authentication
+- `13CABS_PASSWORD`: Password for authentication
 
 ### Storage State Management
 

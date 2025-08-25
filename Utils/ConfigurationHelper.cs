@@ -6,35 +6,81 @@ public static class ConfigurationHelper
     static ConfigurationHelper()
     {
         // Load environment variables from .env file
-        Env.Load();
+        LoadEnvironmentFile();
+    }
+    private static void LoadEnvironmentFile()
+    {
+        // Try to load .env from current directory first
+        if (File.Exists(".env"))
+        {
+            Env.Load();
+            return;
+        }
+
+        // If not found, try to find .env file by traversing up the directory tree
+        var currentDir = Directory.GetCurrentDirectory();
+        var projectRoot = FindProjectRoot(currentDir);
+
+        if (projectRoot != null)
+        {
+            var envPath = Path.Combine(projectRoot, ".env");
+            if (File.Exists(envPath))
+            {
+                Env.Load(envPath);
+                return;
+            }
+            else
+            {
+                throw new FileNotFoundException("Could not find .env file. Please make sure this file is under root folder look for sample .env-example file");
+            }
+        }
+
+        throw new FileNotFoundException("Could not find .env file. Please make sure this file is under root folder look for sample .env-example file");
+    }
+    private static string FindProjectRoot(string startPath)
+    {
+        var currentDir = new DirectoryInfo(startPath);
+
+        while (currentDir != null)
+        {
+            // Look for project file or .env file to identify project root
+            if (currentDir.GetFiles("*.csproj").Any() ||
+                currentDir.GetFiles(".env").Any())
+            {
+                return currentDir.FullName;
+            }
+            currentDir = currentDir.Parent;
+        }
+
+        return null;
     }
 
     public static string GetBaseUrl()
     {
-        var baseUrl = Environment.GetEnvironmentVariable("BASE_URL");
+        var baseUrl = Environment.GetEnvironmentVariable("SOAP_API_BASE_URL");
         if (string.IsNullOrWhiteSpace(baseUrl))
         {
-            throw new InvalidOperationException("BASE_URL environment variable is required but not set. Please configure it in your .env file or environment variables.");
+            throw new InvalidOperationException("SOAP_API_BASE_URL environment variable is required but not set. Please configure it in your .env file or environment variables.");
         }
         return baseUrl;
     }
 
     public static string GetUsername()
     {
-        var username = Environment.GetEnvironmentVariable("USERNAME");
+        var username = Environment.GetEnvironmentVariable("SOAP_API_USERNAME");
         if (string.IsNullOrWhiteSpace(username))
         {
-            throw new InvalidOperationException("USERNAME environment variable is required but not set. Please configure it in your .env file or environment variables.");
+            throw new InvalidOperationException("SOAP_API_USERNAME environment variable is required but not set. Please configure it in your .env file or environment variables.");
         }
         return username;
     }
 
     public static string GetPassword()
     {
-        var password = Environment.GetEnvironmentVariable("PASSWORD");
+        var password = Environment.GetEnvironmentVariable("SOAP_API_PASSWORD");
         if (string.IsNullOrWhiteSpace(password))
         {
-            throw new InvalidOperationException("PASSWORD environment variable is required but not set. Please configure it in your .env file or environment variables.");
+            throw new InvalidOperationException("SOAP_API_PASSWORD environment variable is required but not set. Please configure it in your .env file or environment variables.");
         }
         return password;
     }
@@ -47,40 +93,40 @@ public static class ConfigurationHelper
 
     public static string GetBaseUrl13Cabs()
     {
-        var baseUrl = Environment.GetEnvironmentVariable("BASE_URL_13CABS");
+        var baseUrl = Environment.GetEnvironmentVariable("13CABS_BASE_URL");
         if (string.IsNullOrWhiteSpace(baseUrl))
         {
-            throw new InvalidOperationException("BASE_URL_13CABS environment variable is required but not set. Please configure it in your .env file or environment variables.");
+            throw new InvalidOperationException("13CABS_BASE_URL environment variable is required but not set. Please configure it in your .env file or environment variables.");
         }
         return baseUrl;
     }
 
     public static string GetUsername13Cabs()
     {
-        var username = Environment.GetEnvironmentVariable("USERNAME_13CABS");
+        var username = Environment.GetEnvironmentVariable("13CABS_USERNAME_");
         if (string.IsNullOrWhiteSpace(username))
         {
-            throw new InvalidOperationException("USERNAME_13CABS environment variable is required but not set. Please configure it in your .env file or environment variables.");
+            throw new InvalidOperationException("13CABS_USERNAME_ environment variable is required but not set. Please configure it in your .env file or environment variables.");
         }
         return username;
     }
 
     public static string GetPassword13Cabs()
     {
-        var password = Environment.GetEnvironmentVariable("PASSWORD_13CABS");
+        var password = Environment.GetEnvironmentVariable("13CABS_PASSWORD");
         if (string.IsNullOrWhiteSpace(password))
         {
-            throw new InvalidOperationException("PASSWORD_13CABS environment variable is required but not set. Please configure it in your .env file or environment variables.");
+            throw new InvalidOperationException("13CABS_PASSWORD environment variable is required but not set. Please configure it in your .env file or environment variables.");
         }
         return password;
     }
 
     public static string GetApiBaseUrl13Cabs()
     {
-        var apiBaseUrl = Environment.GetEnvironmentVariable("API_BASE_URL_13CABS");
+        var apiBaseUrl = Environment.GetEnvironmentVariable("13CABS_API_BASE_URL");
         if (string.IsNullOrWhiteSpace(apiBaseUrl))
         {
-            throw new InvalidOperationException("API_BASE_URL_13CABS environment variable is required but not set. Please configure it in your .env file or environment variables.");
+            throw new InvalidOperationException("13CABS_API_BASE_URL environment variable is required but not set. Please configure it in your .env file or environment variables.");
         }
         return apiBaseUrl;
     }
@@ -159,5 +205,24 @@ public static class ConfigurationHelper
         return tenantId;
     }
 
+    public static string GetWebTelOpsUsername()
+    {
+        var username = Environment.GetEnvironmentVariable("WEB_TELOPS_USERNAME");
+        if (string.IsNullOrWhiteSpace(username))
+        {
+            throw new InvalidOperationException("WEB_TELOPS_USERNAME environment variable is required but not set. Please configure it in your .env file or environment variables.");
+        }
+        return username;
+    }
+
+    public static string GetWebTelOpsPassword()
+    {
+        var password = Environment.GetEnvironmentVariable("WEB_TELOPS_PASSWORD");
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            throw new InvalidOperationException("WEB_TELOPS_PASSWORD environment variable is required but not set. Please configure it in your .env file or environment variables.");
+        }
+        return password;
+    }
 
 }

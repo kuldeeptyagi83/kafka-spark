@@ -53,7 +53,7 @@ namespace MTIDriverAppTestAutomation.Utils
                 }
             }
             
-            throw new FileNotFoundException($"No configuration file found. Tried: '{explicitConfigFile}', '{userConfigPath}', '{defaultConfigPath}'");
+            throw new FileNotFoundException($"No configuration file found. Tried: '{explicitConfigFile}'");
         }
 
         private string? GetTestConfigFile()
@@ -192,5 +192,24 @@ namespace MTIDriverAppTestAutomation.Utils
             return result;
         }
 
+        public int GetIntProperty(string key, int defaultValue = 0)
+        {
+            string? value = GetProperty(key);
+            if (int.TryParse(value, out int result))
+            {
+                return result;
+            }
+            return defaultValue;
+        }
+
+        public bool GetBoolProperty(string key, bool defaultValue = false)
+        {
+            string? value = GetProperty(key);
+            if (bool.TryParse(value, out bool result))
+            {
+                return result;
+            }
+            return defaultValue;
+        }
     }
 }

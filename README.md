@@ -74,18 +74,17 @@ The MTI Driver App Test Automation suite supports user-specific configuration fi
 
 The `ConfigManager` automatically looks for configuration files in this priority order:
 
-1. **Explicit specification** - Via `TEST_CONFIG_FILE` environment variable or `.env` file (highest priority)
-2. **`TestData/config-[username].yaml`** - Your personal configuration file
-3. **`TestData/config.yaml`** - Default/fallback configuration file (lowest priority)
+1. **Explicit specification** - Via `TEST_CONFIG_FILE` environment variable (highest priority) or `.env` file 
+2. **`TestData/config-[username].yaml`** - Your personal configuration file (preferred option)
+3. **`TestData/config.yaml`** - Your personal configuration file (not recommended )
 
-**Important:** If `TEST_CONFIG_FILE` is specified (either as environment variable or in .env file), that file will be used regardless of whether user-specific or default config files exist.
+**Important:** If `TEST_CONFIG_FILE` is specified (either as environment variable or in .env file), that file will be used .
 
-Where `[username]` is your Windows username (e.g., `config-john.yaml`, `config-mary.yaml`).
 
 ### Multiple Ways to Specify Config Files
 
 #### Method 1: Automatic User-Specific (Recommended)
-The system automatically uses `config-[your-username].yaml` if it exists.
+The system automatically uses `config-[username].yaml` if it exists.
 
 #### Method 2: Environment Variable
 Set the `TEST_CONFIG_FILE` environment variable to specify exactly which config file to use:
@@ -188,69 +187,6 @@ TestData/
 If you see an error about configuration file not found:
 1. Check that your file is named correctly: `config-[your-exact-username].yaml`
 2. Ensure the file is in the `TestData/` directory
-
-**Wrong Settings Being Used**
-If the wrong settings are being loaded:
-1. Check the log output to see which config file is being used
-2. Verify your username matches the filename exactly
-3. Ensure your personal config file exists and is valid YAML
-
-**Sharing Configurations**
-To share your configuration with a team member:
-1. Commit your `config-[username].yaml` file to Git
-2. Other team members can copy your settings to their own config file
-3. Or they can temporarily rename your file to match their username for testing
-
-### Configuration Best Practices
-
-1. **Keep Sensitive Data Secure**: While config files are in version control, avoid putting highly sensitive credentials in them
-2. **Document Changes**: Add comments to your config file explaining any special settings
-3. **Regular Updates**: Keep your config file updated as your test environment changes
-4. **Team Communication**: Let team members know when you add new configuration options
-
-### Practical Configuration Examples
-
-**Scenario 1: Personal Development**
-```cmd
-# John creates his personal config
-copy TestData\config-example.yaml TestData\config-john.yaml
-# Edit config-john.yaml with his device settings
-# Run tests - automatically uses config-john.yaml
-dotnet test
-```
-
-**Scenario 2: Testing Different Environments**
-```cmd
-# Test against staging environment
-set TEST_CONFIG_FILE=config-staging.yaml
-dotnet test --filter "Category=API"
-
-# Test against production environment  
-set TEST_CONFIG_FILE=config-prod.yaml
-dotnet test --filter "Category=Smoke"
-```
-
-**Scenario 3: Team Member Testing Another's Config**
-```cmd
-# Mary wants to test with John's device settings
-set TEST_CONFIG_FILE=config-john.yaml
-dotnet test --filter "TestName~Device"
-```
-
-**Scenario 4: CI/CD Pipeline**
-```cmd
-# In build pipeline, specify environment-specific config
-set TEST_CONFIG_FILE=config-ci.yaml
-dotnet test --logger trx --results-directory TestResults
-```
-
-**Scenario 5: Multiple Device Testing**
-```cmd
-# Test with different devices in sequence
-set TEST_CONFIG_FILE=config-tablet1.yaml && dotnet test
-set TEST_CONFIG_FILE=config-tablet2.yaml && dotnet test  
-set TEST_CONFIG_FILE=config-phone1.yaml && dotnet test
-```
 
 ## Prerequisites
 - Git for windows (version control)

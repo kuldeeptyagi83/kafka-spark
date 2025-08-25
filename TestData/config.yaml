@@ -7,7 +7,6 @@ Appium:
 # Device configuration
 Device:
   Platform: Android
-  # Name: Samsung Tab Active3
   Name: Samsung Tab Active3
   Version: 13 # Android version
 
@@ -34,12 +33,12 @@ Default:
 Setup:
   Uri: auv-tcs-001.13cabs.com.au
   Port: 13162
-  AssetId: 28041900
-  fleetID: 2009
+  AssetId: 6666
+  FleetID: 2009
 
 # Bluetooth configuration
 Bluetooth:
-  TerminalName: A920Pro-1850480448
+  TerminalName: A920Pro-1850480451
 
 # CNP Test Data for Bookings
 FromLocation: "ChIJybEw5cpC1moRFtDOajNMRFk" # _melbourneCentralPlaceId

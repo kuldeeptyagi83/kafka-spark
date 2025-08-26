@@ -1,4 +1,7 @@
 using System;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 using DotNetEnv;
 using YamlDotNet.RepresentationModel;
 
@@ -227,26 +230,60 @@ public static class ConfigurationHelper
     }
 
              /// <summary>
-        /// Get a connection string by key from the config.yaml
-        /// </summary>
-        public static string GetConnectionString(string yamlPath, string key)
-        {
-            var yaml = new YamlStream();
-            using (var reader = new StreamReader(yamlPath))
-            {
-                yaml.Load(reader);
-            }
-
-            var root = (YamlMappingNode)yaml.Documents[0].RootNode;
-            if (!root.Children.TryGetValue(new YamlScalarNode("connectionStrings"), out var connNode))
-                throw new KeyNotFoundException("connectionStrings section not found in YAML.");
-
-            var connections = (YamlMappingNode)connNode;
-            if (!connections.Children.TryGetValue(new YamlScalarNode(key), out var valueNode))
-                throw new KeyNotFoundException($"Connection string '{key}' not found in YAML.");
-
-            return valueNode.ToString();
-        }
+             /// Get a connection string by key from the config.yaml
+             /// </summary>
+             public static string GetConnectionString(string yamlPath, string key)
+             {
+                 var yaml = new YamlStream();
+                 using (var reader = new StreamReader(yamlPath))
+                 {
+                     yaml.Load(reader);
+                 }
+     
+                 var root = (YamlMappingNode)yaml.Documents[0].RootNode;
+                 if (!root.Children.TryGetValue(new YamlScalarNode("ConnectionStrings"), out var connNode))
+                     throw new KeyNotFoundException("ConnectionStrings section not found in YAML.");
+     
+                 var connections = (YamlMappingNode)connNode;
+                 if (!connections.Children.TryGetValue(new YamlScalarNode(key), out var valueNode))
+                     throw new KeyNotFoundException($"Connection string '{key}' not found in YAML.");
+     
+                 string connectionString = valueNode.ToString();
+                 
+                 // Expand environment variables in the connection string
+                 return ExpandEnvironmentVariables(connectionString);
+             }
+     
+             /// <summary>
+             /// Expand environment variables in a string (e.g., ${VAR_NAME} -> actual value)
+             /// </summary>
+             private static string ExpandEnvironmentVariables(string input)
+             {
+                 if (string.IsNullOrEmpty(input))
+                     return input;
+     
+                 // Replace ${VARIABLE_NAME} with environment variable values
+                 var result = input;
+                 var regex = new System.Text.RegularExpressions.Regex(@"\$\{([^}]+)\}");
+                 var matches = regex.Matches(input);
+     
+                 foreach (System.Text.RegularExpressions.Match match in matches)
+                 {
+                     var variableName = match.Groups[1].Value;
+                     var environmentValue = Environment.GetEnvironmentVariable(variableName);
+                     
+                     if (!string.IsNullOrEmpty(environmentValue))
+                     {
+                         result = result.Replace(match.Value, environmentValue);
+                     }
+                     else
+                     {
+                         throw new InvalidOperationException($"Environment variable '{variableName}' not found. Please ensure it's set in your .env file or environment variables.");
+                     }
+                 }
+     
+                 return result;
+             }
 
         /// <summary>
         /// Get fleetID from the Setup section
@@ -264,8 +301,8 @@ public static class ConfigurationHelper
                 throw new KeyNotFoundException("Setup section not found in YAML.");
 
             var setupMapping = (YamlMappingNode)setupNode;
-            if (!setupMapping.Children.TryGetValue(new YamlScalarNode("fleetID"), out var fleetNode))
-                throw new KeyNotFoundException("fleetID not found in Setup section of YAML.");
+            if (!setupMapping.Children.TryGetValue(new YamlScalarNode("FleetId"), out var fleetNode))
+                throw new KeyNotFoundException("FleetId not found in Setup section of YAML.");
 
             return int.Parse(fleetNode.ToString());
         }

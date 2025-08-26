@@ -34,7 +34,7 @@ Setup:
   Uri: auv-tcs-001.13cabs.com.au
   Port: 13162
   AssetId: 6666
-  FleetID: 2009
+  FleetId: 2009
 
 # Bluetooth configuration
 Bluetooth:

@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using DispatchSoapApiClient.Models;
 using DispatchSoapApiClient.Utils;
+using MTIDriverAppTestAutomation.Utils;
 
 namespace DispatchSoapApiClient.Utils
 {
@@ -175,21 +176,9 @@ namespace DispatchSoapApiClient.Utils
             // Load the XML template from file
             string xmlTemplate = await File.ReadAllTextAsync("TestData/ConditionalBooking.xml");
             
-            // Determine full path to config.yaml relative to project root
-            string projectRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..\\..\\..\\"));
-            string configPath = Path.Combine(projectRoot, "TestData", "config.yaml");
-
-            // Load connection string and fleetID from config
-            string connStr = ConfigurationHelper.GetConnectionString(configPath, "testDatabaseDotNet");
-            int fleetId = ConfigurationHelper.GetFleetID(configPath);
-
-            // Fetch conditions from DB
-            var standardConditions = DatabaseHelper.GetActiveConditions(connStr);
-            var extendedConditions = DatabaseHelper.GetActiveExtendedConditions(connStr);
-
-            // Use first condition or empty
-            var standardCondition = standardConditions.FirstOrDefault();
-            var extendedCondition = extendedConditions.FirstOrDefault();
+            // Use hardcoded test conditions to avoid database dependency
+            var standardCondition = new Condition { ID = 1, Name = "Wagon", Alias = "W" };
+            var extendedCondition = new Condition { ID = 42, Name = "Ext Cond2", Alias = "XC2" };
 
             // Track sent conditions
             var sentConditions = new List<string>();
@@ -272,6 +261,13 @@ namespace DispatchSoapApiClient.Utils
             {
                 SentConditions = new List<string>();
             }
+        }
+
+        public class Condition
+        {
+            public int ID { get; set; }
+            public string Alias { get; set; } = string.Empty;
+            public string Name { get; set; } = string.Empty;
         }
     }
 }

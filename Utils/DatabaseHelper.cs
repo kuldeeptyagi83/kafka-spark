@@ -8,7 +8,7 @@ public static class DatabaseHelper
     // ✅ Get all active Standard Conditions
     public static List<Condition> GetActiveConditions(string connStr)
     {
-        int actualFleetId = ConfigManager.Instance.GetIntProperty("Setup.fleetID");
+        int actualFleetId = ConfigManager.Instance.GetIntProperty("Setup.FleetId");
         
         string query = $@"
             SELECT top(1)
@@ -30,7 +30,7 @@ public static class DatabaseHelper
     // ✅ Get all active Extended Conditions
     public static List<Condition> GetActiveExtendedConditions(string connStr)
     {
-        int actualFleetId = ConfigManager.Instance.GetIntProperty("Setup.fleetID");
+        int actualFleetId = ConfigManager.Instance.GetIntProperty("Setup.FleetId");
         
         string query = $@"
             SELECT top(1)

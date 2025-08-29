@@ -224,6 +224,49 @@ namespace MTIDriverAppTestAutomation.Tests
         }
 
         [Test]
+        [Category("CreateAndCancelBooking")]
+        public async Task Test_Create_And_Cancel_Standard_Booking()
+        {
+            // Use token from OneTimeSetUp
+            Assert.That(_authToken, Is.Not.Null, "Authentication token should be available from OneTimeSetUp");
+
+            // Create a standard booking
+            var bookingRequest = SoapApiTestHelper.CreateTestBookingRequest("Test Customer", "0422090112");
+            string bookingEnvelope = await EnvelopeFactory.CreateStandardBookingAsync(bookingRequest, _authToken);
+
+            // Create booking
+            var response = await _apiContext!.PostAsync("/dispatch/bookingwebservice.asmx", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>
+                {
+                    ["Content-Type"] = "text/xml; charset=utf-8",
+                    ["SOAPAction"] = "http://schemas.mtdata.com.au/dispatch/2.20.0/booking/CreateBooking"
+                },
+                Data = bookingEnvelope
+            });
+
+            // Assert booking creation
+            await Expect(response).ToBeOKAsync();
+
+            var responseText = await response.TextAsync();
+            responseText.Should().NotBeNullOrEmpty("Response should not be empty");
+
+            // Use SoapResponseHelper to assert booking success and get booking ID
+            SoapResponseHelper.AssertBookingSuccess(responseText);
+            var bookingResult = SoapResponseHelper.ParseBookingResponse(responseText);
+
+            // Track the booking ID for summary logging
+            TrackBookingId(TestContext.CurrentContext.Test.Name, "Booking", bookingResult.BookingId);
+
+            TestContext.Out.WriteLine
+            ($"Standard booking created successfully. Booking ID: {bookingResult.BookingId}");
+
+            // Cancel the booking
+            await CancelBookingAsync(bookingResult.BookingId);
+        }
+
+
+        [Test]
         [Category("RequestedDriver")]
         [Category("DriverBooking")]
         public async Task Test_RequestedDriverEnvelope_Should_Create_Booking_With_Specific_Driver()
@@ -344,6 +387,48 @@ namespace MTIDriverAppTestAutomation.Tests
         }
 
         [Test]
+        [Category("Booking")]
+        [Category("Conditions")]
+        [Category("Standard Conditions")]
+        [Category("Extended Conditions")]
+        public async Task Test_Create_Booking_Standard_Extended_Condition()
+        {
+            Assert.That(_authToken, Is.Not.Null);
+
+            var bookingRequest = SoapApiTestHelper.CreateTestBookingRequest("Test Customer", "0422090112");
+
+            // Get both envelope and sent conditions
+            var conditionalBookingResult = await EnvelopeFactory.CreateConditionalBookingWithConditionsAsync(bookingRequest, _authToken);
+
+            // Extract the entire Conditions element from BookingRequest XML
+            var sentConditionsElement = SoapResponseHelper.ExtractConditionsElementFromBookingRequest(conditionalBookingResult.Envelope);
+
+            var response = await _apiContext!.PostAsync("/dispatch/bookingwebservice.asmx", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>
+                {
+                    ["Content-Type"] = "text/xml; charset=utf-8",
+                    ["SOAPAction"] = "http://schemas.mtdata.com.au/dispatch/2.20.0/booking/CreateBooking"
+                },
+                Data = conditionalBookingResult.Envelope
+            });
+
+            await Expect(response).ToBeOKAsync();
+            var responseText = await response.TextAsync();
+            SoapResponseHelper.AssertBookingSuccess(responseText);
+            var bookingResult = SoapResponseHelper.ParseBookingResponse(responseText);
+
+            TrackBookingId(TestContext.CurrentContext.Test.Name, "Booking", bookingResult.BookingId);
+
+            TestContext.Out.WriteLine($"Booking created successfully with Standard+Extended conditions. Booking ID: {bookingResult.BookingId}");
+
+            // Get the booking and compare conditions elements
+            await GetBookingAndCompareConditionsElementsAsync(bookingResult.BookingId, sentConditionsElement);
+
+            // Cancel the booking
+            await CancelBookingAsync(bookingResult.BookingId);
+        }
+        [Test]
         [Category("Integration")]
         [Category("Workflow")]
         [Category("AllEnvelopes")]
@@ -461,5 +546,128 @@ namespace MTIDriverAppTestAutomation.Tests
             }
         }
 
+        /// <summary>
+        /// Cancels a booking using the provided booking ID
+        /// </summary>
+        /// <param name="bookingId">The ID of the booking to cancel</param>
+        private async Task CancelBookingAsync(string bookingId)
+        {
+            Assert.That(bookingId, Is.Not.Null.And.Not.Empty, "Booking ID should not be null or empty");
+
+            // Create cancellation envelope using the same auth token
+            string cancelEnvelope = await EnvelopeFactory.CreateCancelBookingEnvelopeAsync(bookingId, _authToken);
+
+            // Send cancellation request
+            var cancelResponse = await _apiContext!.PostAsync("/dispatch/bookingwebservice.asmx", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>
+                {
+                    ["Content-Type"] = "text/xml; charset=utf-8",
+                    ["SOAPAction"] = "http://schemas.mtdata.com.au/dispatch/2.20.0/booking/CancelBooking"
+                },
+                Data = cancelEnvelope
+            });
+
+            // Assert cancellation response
+            await Expect(cancelResponse).ToBeOKAsync();
+
+            var cancelResponseText = await cancelResponse.TextAsync();
+            cancelResponseText.Should().NotBeNullOrEmpty("Cancel response should not be empty");
+
+            // Verify cancellation was successful
+            SoapResponseHelper.AssertCancellationSuccess(cancelResponseText);
+
+            TestContext.Out.WriteLine($"Booking {bookingId} cancelled successfully");
+        }
+        /// <summary>
+        /// Get a booking details using the provided booking ID
+        /// </summary>
+        /// <param name="bookingId">The ID of the booking to retrieve</param>
+        private async Task GetBookingAsync(string bookingId)
+        {
+            Assert.That(bookingId, Is.Not.Null.And.Not.Empty, "Booking ID should not be null or empty");
+
+            // Create getBooking envelope using the same auth token
+            string getBookingEnvelope = await EnvelopeFactory.CreateGetBookingAsync(bookingId, _authToken);
+
+            // Send cancellation request
+            var getBookingResponse = await _apiContext!.PostAsync("/dispatch/bookingwebservice.asmx", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>
+                {
+                    ["Content-Type"] = "text/xml; charset=utf-8",
+                    ["SOAPAction"] = "http://schemas.mtdata.com.au/dispatch/2.20.0/booking/GetBooking"
+                },
+                Data = getBookingEnvelope
+            });
+
+            // Assert getBooking response
+            await Expect(getBookingResponse).ToBeOKAsync();
+
+            var getBookingResponseText = await getBookingResponse.TextAsync();
+            getBookingResponseText.Should().NotBeNullOrEmpty("Get booking response should not be empty");
+
+            // Verify booking retrieval was successful
+            SoapResponseHelper.AssertGetBookingSuccess(getBookingResponseText);
+
+            // Print all conditions returned in GetBookingResponse
+            SoapResponseHelper.PrintBookingConditions(getBookingResponseText);
+
+            TestContext.Out.WriteLine($"Booking {bookingId} returns the correct conditions");
+        }
+
+      
+
+        /// <summary>
+        /// Get a booking and compare sent conditions elements with received conditions elements
+        /// </summary>
+        /// <param name="bookingId">The ID of the booking to retrieve</param>
+        /// <param name="sentConditionsElement">The conditions element that was sent in the booking request</param>
+        private async Task GetBookingAndCompareConditionsElementsAsync(string bookingId, string sentConditionsElement)
+        {
+            Assert.That(bookingId, Is.Not.Null.And.Not.Empty, "Booking ID should not be null or empty");
+
+            // Create getBooking envelope using the same auth token
+            string getBookingEnvelope = await EnvelopeFactory.CreateGetBookingAsync(bookingId, _authToken);
+
+            // Send getBooking request
+            var getBookingResponse = await _apiContext!.PostAsync("/dispatch/bookingwebservice.asmx", new APIRequestContextOptions
+            {
+                Headers = new Dictionary<string, string>
+                {
+                    ["Content-Type"] = "text/xml; charset=utf-8",
+                    ["SOAPAction"] = "http://schemas.mtdata.com.au/dispatch/2.20.0/booking/GetBooking"
+                },
+                Data = getBookingEnvelope
+            });
+
+            // Assert getBooking response
+            await Expect(getBookingResponse).ToBeOKAsync();
+
+            var getBookingResponseText = await getBookingResponse.TextAsync();
+            getBookingResponseText.Should().NotBeNullOrEmpty("Get booking response should not be empty");
+
+            // Verify booking retrieval was successful
+            SoapResponseHelper.AssertGetBookingSuccess(getBookingResponseText);
+
+            // Extract the Conditions element from GetBooking response
+            var receivedConditionsElement = SoapResponseHelper.ExtractConditionsElementFromGetBookingResponse(getBookingResponseText);
+
+            // Print comparison of sent vs received conditions elements
+            SoapResponseHelper.PrintConditionsElementsComparison(sentConditionsElement, receivedConditionsElement);
+
+            // Assert that conditions elements match
+            bool conditionsMatch = SoapResponseHelper.CompareConditionsElements(sentConditionsElement, receivedConditionsElement);
+
+            if (conditionsMatch)
+            {
+                TestContext.Out.WriteLine($"✓ PASS: Conditions elements match for booking {bookingId}");
+            }
+            else
+            {
+                TestContext.Out.WriteLine($"✗ FAIL: Conditions elements do not match for booking {bookingId}");
+                Assert.Fail($"Conditions elements do not match.\nSent: {sentConditionsElement}\nReceived: {receivedConditionsElement}");
+            }
+        }
     }
 }

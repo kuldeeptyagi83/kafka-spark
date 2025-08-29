@@ -10,6 +10,7 @@ using MTIDriverAppTestAutomation.Utils;
 using MTIDriverAppTestAutomation.Tests;
 using NUnit.Framework;
 using static Microsoft.Playwright.Assertions;
+using OpenQA.Selenium.DevTools;
 
 namespace MTIDriverAppTestAutomation.Utils
 {
@@ -34,19 +35,7 @@ namespace MTIDriverAppTestAutomation.Utils
                 return existingTokenInfo.AccessToken;
             }
 
-            // Check if storage state exists and is recent enough
-            string? accessToken = null;
-            if (IsWebTelOpsStorageStateValid())
-            {
-                accessToken = ExtractWebTelOpsAccessTokenFromStorageState();
-                TestContext.Out.WriteLine("✅ Access token extracted from existing WebTelOps storage state");
-            }
-            else
-            {
-                // No valid storage state, authenticate and get new access token
-                TestContext.Out.WriteLine("WebTelOps storage state is invalid or expired, authenticating to get new access token...");
-                accessToken = await AuthenticateWebTelOpsAndSaveStorageStateAsync();
-            }
+            var accessToken = await AuthenticateWebTelOpsAndSaveStorageStateAsync();
 
             if (!string.IsNullOrEmpty(accessToken))
             {
@@ -739,6 +728,14 @@ namespace MTIDriverAppTestAutomation.Utils
 
                             // Get current Unix timestamp
                             var currentTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+                            // TODO:
+                            // Try to get expiresAt if available
+                            // if (responseJson.RootElement.TryGetProperty("expiresAt", out var currentTimestampElement))
+                            // {
+                            //     currentTimestamp = currentTimestampElement.GetInt32();
+                            // }
+
 
                             var tokenInfo = new TokenInfo
                             {

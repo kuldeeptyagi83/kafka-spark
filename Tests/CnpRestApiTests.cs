@@ -37,10 +37,9 @@ namespace MTIDriverAppTestAutomation.Tests
             _baseUrl = EnvironmentConfigManager.GetApiBaseUrl13Cabs();
 
             // Load test data from config.yaml
-            var configManager = ConfigManager.Instance;
-            _fromLocation = configManager.GetProperty("FromLocation", "ChIJybEw5cpC1moRFtDOajNMRFk");
-            _toLocation = configManager.GetProperty("ToLocation", "ChIJl4pG29Bc1moRisNvMITeH7Y");
-            _paymentCardId = configManager.GetProperty("PaymentCardId", "68099cedf653220ffe65ccbe");
+            _fromLocation = TestConstants.FromLocation;
+            _toLocation = TestConstants.ToLocation;
+            _paymentCardId = TestConstants.PaymentCardId;
 
             // Get valid tokens using centralized authentication service
             _idToken = await AuthenticationService.GetCnpIdTokenAsync();
@@ -261,7 +260,7 @@ namespace MTIDriverAppTestAutomation.Tests
 
             if (trackingResult.HasValue)
             {
-                 _dispatchBookingId= (long)trackingResult.Value.dispatchBookingId;
+                _dispatchBookingId = (long)trackingResult.Value.dispatchBookingId;
                 TestContext.Out.WriteLine($"   Dispatch Booking ID: {_dispatchBookingId} {(_dispatchBookingId > 0 ? "✅" : "❌")}");
 
                 if (_dispatchBookingId > 0)

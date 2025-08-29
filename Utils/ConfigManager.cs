@@ -17,6 +17,9 @@ namespace MTIDriverAppTestAutomation.Utils
         {
             try
             {
+                // Ensure environment variables are loaded first
+                EnvironmentConfigManager.LoadEnvironmentVariables();
+                
                 var deserializer = new DeserializerBuilder()
                     .WithNamingConvention(CamelCaseNamingConvention.Instance)
                     .Build();

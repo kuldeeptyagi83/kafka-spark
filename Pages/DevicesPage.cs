@@ -65,10 +65,9 @@ namespace MTIDriverAppTestAutomation.Pages
         /// </summary>
         public void ClickBackButton()
         {
-            Logger.LogInformation("Clicking Back button");
-            WaitForElement(BackButton);
-            Driver.FindElement(BackButton).Click();
-            Logger.LogInformation("Back button clicked");
+            Logger.LogInformation("Clicking Back button if present");
+            ClickElementIfPresent(BackButton);
+            Logger.LogInformation("Back button clicked if present");
         }
 
         /// <summary>

@@ -9,7 +9,7 @@
             <book:ContactName>{ContactName}</book:ContactName>
             <book:ContactPhoneNumber>{ContactPhoneNumber}</book:ContactPhoneNumber>
             <book:Fleet ID="2009" Name="" />
-            <book:RequestedCarNumber>autoCar3</book:RequestedCarNumber>
+            <book:RequestedCarNumber>AutoCar3</book:RequestedCarNumber>
             <book:Locations>
                <book:Options>
                   <book:BookingOption>ShowDestination</book:BookingOption>

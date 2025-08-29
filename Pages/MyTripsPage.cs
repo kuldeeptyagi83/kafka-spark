@@ -32,6 +32,14 @@ namespace MTIDriverAppTestAutomation.Pages
         private const int PAYMENTS_TRIP_BUTTON_X = 540;
         private const int PAYMENTS_TRIP_BUTTON_Y = 1070;
 
+        
+       // Area plot not available
+        private const int ACKNOWLEDGE_BUTTON_X = 935;
+        private const int ACKNOWLEDGE_BUTTON_Y = 1065;
+        // Assigned booking button coordinates
+        private const int ASSIGNED_BOOKING_BUTTON_X = 700;
+        private const int ASSIGNED_BOOKING_BUTTON_Y = 1043;
+
         // Constructor
         public MyTripsPage() : base()
         {
@@ -236,6 +244,51 @@ namespace MTIDriverAppTestAutomation.Pages
             }
         }
 
+        public void ClickAcknowledgeButton()
+        {
+            Logger.LogInformation("Clicking Acknowledge button");
+            try
+            {
+                CreateClickAction(ACKNOWLEDGE_BUTTON_X, ACKNOWLEDGE_BUTTON_Y);
+                Logger.LogInformation("Acknowledge button clicked");
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Failed to click Pause Trip button");
+                throw;
+            }
+        }
+
+        public void ClickAssignedBookingButton()
+        {
+            Logger.LogInformation("Clicking Assigned Booking button");
+            try
+            {
+                CreateClickAction(ASSIGNED_BOOKING_BUTTON_X, ASSIGNED_BOOKING_BUTTON_Y);
+                Logger.LogInformation("Assigned Booking button clicked");
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Failed to click Assigned Booking button");
+                throw;
+            }
+        }
+
+                public void ClickAssignedBookingButton1()
+        {
+            Logger.LogInformation("Clicking Assigned Booking button");
+            try
+            {
+                CreateClickAction(698, 1040);
+                Logger.LogInformation("Assigned Booking button clicked");
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Failed to click Assigned Booking button");
+                throw;
+            }
+        }
+
         /// <summary>
         /// Click End Trip button
         /// </summary>
@@ -254,12 +307,27 @@ namespace MTIDriverAppTestAutomation.Pages
             }
         }
         
+              public void ClickGoOnDutyButton()
+        {
+            Logger.LogInformation("Clicking Go On Duty button");
+            try
+            {
+                Driver.FindElement(_goOnDutyLocator).Click();
+                Logger.LogInformation("Go On Duty button clicked");
+            }
+            catch (Exception ex)
+            {
+                Logger.LogError(ex, "Failed to click Go On Duty button");
+                throw;
+            }
+        }
+        
                 public void clickCloseForTripAndPaymentsButton()
         {
             Logger.LogInformation("Clicking close button");
             try
             {
-             CreateClickAction(PAYMENTS_TRIP_BUTTON_X, PAYMENTS_TRIP_BUTTON_Y);
+                CreateClickAction(PAYMENTS_TRIP_BUTTON_X, PAYMENTS_TRIP_BUTTON_Y);
                 Logger.LogInformation("Close button clicked");
             }
             catch (Exception ex)

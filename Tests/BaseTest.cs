@@ -13,46 +13,40 @@ namespace MTIDriverAppTestAutomation.Tests
     public class BaseTest
     {
         private static readonly ILogger _logger = LoggingConfig.CreateLogger<BaseTest>();
-        
+
         // Page objects
-        protected DisclaimerAndConditionScreen? DisclaimerAndConditionScreen;
-        protected SetupPage? SetupPage;
-        protected LoginPage? LoginPage;
-        protected DevicesPage? DevicePage;
-        protected HomePage? HomePage;
-        protected MyTripsPage? MyTripsPage;
-        protected TransactionPage? TransactionPage;
-        protected ModulesPage? ModulesPage;
-        protected FareBreakdownPage? FareBreakdownPage;
-        protected TripPage? TripPage;
-        
-        // Configuration
-        protected ConfigManager? Config;
-        
+        protected DisclaimerAndConditionScreen DisclaimerAndConditionScreen = null!;
+        protected SetupPage SetupPage = null!;
+        protected LoginPage LoginPage = null!;
+        protected DevicesPage DevicesPage = null!;
+        protected HomePage HomePage = null!;
+        protected MyTripsPage MyTripsPage = null!;
+        protected TransactionPage TransactionPage = null!;
+        protected ModulesPage ModulesPage = null!;
+        protected FareBreakdownPage FareBreakdownPage = null!;
+        protected TripPage TripPage = null!;
+
         [OneTimeSetUp]
         public void GlobalAppSetup()
         {
             _logger.LogInformation("Setting up test environment");
-            
-            // Initialize configuration
-            Config = ConfigManager.Instance;
-            
+
             // Start Appium server
             StartAppiumServer();
-            
-            if (Config!.GetProperty("Test.ReinitializeDriver", "true") == "false")
+
+            if (!TestConstants.ReinitializeDriver)
             {
                 DriverManager.QuitDriver();
                 InitializeDriver();
             }
         }
-        
+
         [SetUp]
         public void CleanSetup()
         {
             _logger.LogInformation("Terminating and launching app...");
-            
-            if (Config!.GetProperty("Test.ReinitializeDriver", "true") == "true")
+
+            if (TestConstants.ReinitializeDriver)
             {
                 // Full driver reinitialization
                 DriverManager.QuitDriver();
@@ -61,23 +55,22 @@ namespace MTIDriverAppTestAutomation.Tests
             else
             {
                 // Just terminate and relaunch app
-                string appPackage = Config!.GetProperty("App.Package");
-                var args = new Dictionary<string, object> { { "appId", appPackage } };
+                var args = new Dictionary<string, object> { { "appId", TestConstants.AppPackage } };
                 DriverManager.Driver!.ExecuteScript("mobile: terminateApp", args);
                 DriverManager.Driver.ExecuteScript("mobile: activateApp", args);
-                
+
                 // Ensure session is valid
                 EnsureValidSession();
             }
-            
+
             // Initialize pages
             InitializePages();
-            
+
             SetupApp();
-            
+
             _logger.LogInformation("Terminated and launched app successfully");
         }
-        
+
         private void EnsureValidSession()
         {
             try
@@ -91,7 +84,7 @@ namespace MTIDriverAppTestAutomation.Tests
                     InitializeDriver();
                     return;
                 }
-                
+
                 // Try a simple command to check if session is valid
                 string pageSource = DriverManager.Driver!.PageSource;
             }
@@ -107,21 +100,21 @@ namespace MTIDriverAppTestAutomation.Tests
                     // Ignore errors when quitting an already dead driver
                     _logger.LogDebug(innerEx, "Error quitting driver, likely already dead");
                 }
-                
+
                 InitializeDriver();
             }
         }
-        
+
         private void StartAppiumServer()
         {
             try
             {
-                string appiumJsPath = Config?.GetProperty("Appium.JsPath") ?? "appium";
-                string serverIp = Config?.GetProperty("Appium.ServerIp") ?? "127.0.0.1";
-                int serverPort = Config?.GetIntProperty("Appium.ServerPort", 4723) ?? 4723;
-                
+                string appiumJsPath = TestConstants.AppiumJsPath;
+                string serverIp = TestConstants.AppiumServerIp;
+                int serverPort = TestConstants.AppiumServerPort;
+
                 _logger.LogInformation("Starting Appium server at {ServerIp}:{ServerPort}", serverIp, serverPort);
-                
+
                 // Check if the Appium server is already running
                 bool isServerRunning = false;
                 try
@@ -137,18 +130,18 @@ namespace MTIDriverAppTestAutomation.Tests
                 {
                     _logger.LogDebug(ex, "Error checking if Appium server is already running (this is expected if server is not running)");
                 }
-                
+
                 if (isServerRunning)
                 {
                     _logger.LogInformation("Appium server is already running at {ServerIp}:{ServerPort}", serverIp, serverPort);
-                    
+
                     // Set the service URL for AppiumServerManager
                     // Since ServiceUrl is a public property, we can set it directly
                     var serviceUrl = new Uri($"http://{serverIp}:{serverPort}");
                     _logger.LogInformation($"Setting Appium service URL to: {serviceUrl}");
-                    
+
                     // Use reflection to set the private _serviceUrl field
-                    var field = typeof(AppiumServerManager).GetField("_serviceUrl", 
+                    var field = typeof(AppiumServerManager).GetField("_serviceUrl",
                         System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
                     if (field != null)
                     {
@@ -172,29 +165,24 @@ namespace MTIDriverAppTestAutomation.Tests
                 throw;
             }
         }
-        
+
         private void InitializeDriver()
         {
             try
             {
                 _logger.LogInformation("Initializing Android driver");
-                
-                if (Config == null)
-                {
-                    throw new InvalidOperationException("Configuration is not initialized");
-                }
-                
-                string platformName = Config.GetProperty("Device.Platform");
-                string deviceName = Config.GetProperty("Device.Name");
-                string platformVersion = Config.GetProperty("Device.Version");
-                string appPackage = Config.GetProperty("App.Package");
-                string appActivity = Config.GetProperty("App.Activity");
-                
-                _logger.LogInformation("Device info - Platform: {Platform}, Name: {Name}, Version: {Version}", 
+
+                string platformName = TestConstants.DevicePlatform;
+                string deviceName = TestConstants.DeviceName;
+                string platformVersion = TestConstants.DeviceVersion;
+                string appPackage = TestConstants.AppPackage;
+                string appActivity = TestConstants.AppActivity;
+
+                _logger.LogInformation("Device info - Platform: {Platform}, Name: {Name}, Version: {Version}",
                     platformName, deviceName, platformVersion);
-                _logger.LogInformation("App info - Package: {Package}, Activity: {Activity}", 
+                _logger.LogInformation("App info - Package: {Package}, Activity: {Activity}",
                     appPackage, appActivity);
-                
+
                 // Verify Appium server is running before initializing driver
                 if (!AppiumServerManager.IsServerRunning())
                 {
@@ -202,11 +190,11 @@ namespace MTIDriverAppTestAutomation.Tests
                     AppiumServerManager.StopServer();
                     StartAppiumServer();
                 }
-                
+
                 // Initialize the driver with retry logic
                 int maxRetries = 2;
                 Exception? lastException = null;
-                
+
                 for (int attempt = 0; attempt <= maxRetries; attempt++)
                 {
                     try
@@ -215,7 +203,7 @@ namespace MTIDriverAppTestAutomation.Tests
                         {
                             _logger.LogInformation("Retry attempt {Attempt} of {MaxRetries}", attempt, maxRetries);
                         }
-                        
+
                         DriverManager.InitializeAndroidDriver(platformName, deviceName, platformVersion, appPackage, appActivity);
                         _logger.LogInformation("Android driver initialized successfully");
                         return; // Success, exit the method
@@ -224,12 +212,12 @@ namespace MTIDriverAppTestAutomation.Tests
                     {
                         lastException = ex;
                         _logger.LogWarning(ex, "Failed to initialize Android driver on attempt {Attempt}", attempt);
-                        
+
                         if (attempt < maxRetries)
                         {
                             _logger.LogInformation("Waiting before retry...");
                             System.Threading.Thread.Sleep(5000); // Wait 5 seconds before retrying
-                            
+
                             // Check if Appium server is still running
                             if (!AppiumServerManager.IsServerRunning())
                             {
@@ -240,7 +228,7 @@ namespace MTIDriverAppTestAutomation.Tests
                         }
                     }
                 }
-                
+
                 // If we get here, all retries failed
                 if (lastException != null)
                 {
@@ -254,24 +242,24 @@ namespace MTIDriverAppTestAutomation.Tests
                 throw;
             }
         }
-        
+
         private void InitializePages()
         {
             // Initialize page objects
             SetupPage = new SetupPage();
             DisclaimerAndConditionScreen = new DisclaimerAndConditionScreen();
             LoginPage = new LoginPage();
-            DevicePage = new DevicesPage();
+            DevicesPage = new DevicesPage();
             HomePage = new HomePage();
             MyTripsPage = new MyTripsPage();
             FareBreakdownPage = new FareBreakdownPage();
             ModulesPage = new ModulesPage();
             TransactionPage = new TransactionPage();
             TripPage = new TripPage();
-            
+
             _logger.LogInformation("Page objects initialized successfully");
         }
-        
+
         private void SetupApp()
         {
             // Setup app for testing
@@ -283,7 +271,7 @@ namespace MTIDriverAppTestAutomation.Tests
 
             SetupPage.EnterUriPortAndAsset();
             Assert.That(DisclaimerAndConditionScreen!.IsDisclaimerScreenDisplayed(), Is.True, "Disclaimer page should be displayed");
-            
+
             _logger.LogInformation("App setup completed successfully");
         }
 
@@ -298,12 +286,7 @@ namespace MTIDriverAppTestAutomation.Tests
             var appiumUtils = new AppiumUtils(DriverManager.Driver!);
             return appiumUtils.TakeScreenshot(screenshotName);
         }
-        
-        [TearDown]
-        public void TestTearDown()
-        {
-            _logger.LogInformation("Test teardown");
-        }
+
 
         [OneTimeTearDown]
         public void TearDown()

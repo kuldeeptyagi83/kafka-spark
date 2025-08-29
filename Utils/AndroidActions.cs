@@ -30,7 +30,7 @@ namespace MTIDriverAppTestAutomation.Utils
         public void CreateClickAction(int offsetX, int offsetY)
         {
             Logger.LogInformation("Creating click action at coordinates: {X},{Y}", offsetX, offsetY);
-            
+
             var clickSequence = new ActionSequence(Finger, 0);
             clickSequence.AddAction(Finger.CreatePointerMove(CoordinateOrigin.Viewport, offsetX, offsetY, TimeSpan.FromMilliseconds(100)));
             clickSequence.AddAction(Finger.CreatePointerDown(MouseButton.Left));
@@ -65,13 +65,13 @@ namespace MTIDriverAppTestAutomation.Utils
         public void Swipe(int startX, int startY, int endX, int endY, int durationMs)
         {
             Logger.LogInformation("Swiping from ({StartX},{StartY}) to ({EndX},{EndY})", startX, startY, endX, endY);
-            
+
             var swipeSequence = new ActionSequence(Finger, 0);
             swipeSequence.AddAction(Finger.CreatePointerMove(CoordinateOrigin.Viewport, startX, startY, TimeSpan.FromMilliseconds(0)));
             swipeSequence.AddAction(Finger.CreatePointerDown(MouseButton.Left));
             swipeSequence.AddAction(Finger.CreatePointerMove(CoordinateOrigin.Viewport, endX, endY, TimeSpan.FromMilliseconds(durationMs)));
             swipeSequence.AddAction(Finger.CreatePointerUp(MouseButton.Left));
-            
+
             Driver.PerformActions(new List<ActionSequence> { swipeSequence });
         }
 
@@ -119,7 +119,7 @@ namespace MTIDriverAppTestAutomation.Utils
             longPressSequence.AddAction(Finger.CreatePointerDown(MouseButton.Left));
             longPressSequence.AddAction(Finger.CreatePause(TimeSpan.FromMilliseconds(durationMs)));
             longPressSequence.AddAction(Finger.CreatePointerUp(MouseButton.Left));
-            
+
             Driver.PerformActions(new List<ActionSequence> { longPressSequence });
         }
 
@@ -132,7 +132,7 @@ namespace MTIDriverAppTestAutomation.Utils
         public void Pinch(int centerX, int centerY, int distance)
         {
             Logger.LogInformation("Performing pinch gesture at ({X},{Y}) with distance {Distance}", centerX, centerY, distance);
-            
+
             // First finger
             var finger1 = new PointerInputDevice(PointerKind.Touch, "finger1");
             var sequence1 = new ActionSequence(finger1, 0);
@@ -170,7 +170,7 @@ namespace MTIDriverAppTestAutomation.Utils
         public void Spread(int centerX, int centerY, int distance)
         {
             Logger.LogInformation("Performing spread gesture at ({X},{Y}) with distance {Distance}", centerX, centerY, distance);
-            
+
             // First finger
             var finger1 = new PointerInputDevice(PointerKind.Touch, "finger1");
             var sequence1 = new ActionSequence(finger1, 0);

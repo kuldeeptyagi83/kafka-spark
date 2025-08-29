@@ -23,6 +23,7 @@ namespace MTIDriverAppTestAutomation.Pages
         private readonly By AreYouSureStartMeterButton = By.XPath("//android.widget.Button[@resource-id='mtdata_taxi_tablet.mtdata_taxi_tablet:id/Button1TextButton']");
         private readonly By MyTripsButton = By.Id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/MyTripsTextView_Compact");
         private readonly By LogOffButton = By.Id("mtdata_taxi_tablet.mtdata_taxi_tablet:id/LogoffButton_LTR");
+        private readonly By Vehicle = By.Id(" mtdata_taxi_tablet.mtdata_taxi_tablet:id/CarNumberTextView_LTR");
 
         /// <summary>
         /// Constructor
@@ -162,5 +163,22 @@ namespace MTIDriverAppTestAutomation.Pages
                 return false;
             }
         }
+
+        public bool CheckVehicleIsDisplayed()
+        {
+            try
+            {
+                WaitForElement(Vehicle, 30);
+                Logger.LogInformation("Vehicle is displayed");
+                return true;
+            }
+            catch (System.Exception e)
+            {
+                Logger.LogWarning(e, "Vehicle is not displayed");
+                return false;
+            }
+        }
+
+  
     }
 }

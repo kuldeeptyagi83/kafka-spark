@@ -10,7 +10,6 @@ namespace MTIDriverAppTestAutomation.Tests
     /// Test class for trip-related functionality
     /// </summary>
     [TestFixture]
-    [ScreenshotOnFailure]
     public class SmokeTests : BaseTest
     {
         private static readonly ILogger<SmokeTests> Logger = LoggerFactory.Create(builder => builder.AddConsole()).CreateLogger<SmokeTests>();
@@ -112,18 +111,18 @@ namespace MTIDriverAppTestAutomation.Tests
             homePage.NavigateToDevices();
 
             // Verify Devices page is displayed
-            Assert.That(DevicePage.IsDevicesPageDisplayed(), Is.True, "Devices page should be displayed");
+            Assert.That(DevicesPage.IsDevicesPageDisplayed(), Is.True, "Devices page should be displayed");
 
             // Verify Shadow Meter details
-            Assert.That(DevicePage.IsShadowMeterDisplayed(), Is.True, "Shadow Meter should be displayed in the devices list");
-            Assert.That(DevicePage.IsShadowMeterDisconnected(), Is.True, "Shadow Meter status should be Disconnected");
-            DevicePage.SelectTerminalForShadowMeter("Shadow Meter", TestConstants.BluetoothTerminalName);
-            DevicePage.ConnectShadowMeter();
+            Assert.That(DevicesPage.IsShadowMeterDisplayed(), Is.True, "Shadow Meter should be displayed in the devices list");
+            Assert.That(DevicesPage.IsShadowMeterDisconnected(), Is.True, "Shadow Meter status should be Disconnected");
+            DevicesPage.SelectTerminalForShadowMeter("Shadow Meter", TestConstants.BluetoothTerminalName);
+            DevicesPage.ConnectShadowMeter();
 
             //TODO: Use hard assertion instead of soft
-            Assert.That(DevicePage.IsShadowMeterConnected(), Is.True, "Shadow Meter connection Status should be Connected");
+            Assert.That(DevicesPage.IsShadowMeterConnected(), Is.True, "Shadow Meter connection Status should be Connected");
             // Alternative approach using the findDeviceRowByDetails method
-            Assert.That(DevicePage.FindDeviceRowByDetails("Shadow Meter", "Connected", TestConstants.BluetoothTerminalName), Is.True,
+            Assert.That(DevicesPage.FindDeviceRowByDetails("Shadow Meter", "Connected", TestConstants.BluetoothTerminalName), Is.True,
                     "Should find Shadow Meter row with Connected status and correct Bluetooth address");
 
             Logger.LogInformation("Shadow Meter details verified successfully");

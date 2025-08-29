@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 
-namespace MTIDriverAppTestAutomation.Utils
+namespace MTIDriverAppTestAutomation.API
 {
     /// <summary>
     /// Shared utility for tracking booking IDs created during test execution

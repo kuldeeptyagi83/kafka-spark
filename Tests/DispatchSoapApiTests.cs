@@ -32,31 +32,26 @@ namespace MTIDriverAppTestAutomation.Tests
         private BookingServiceDispatch? _bookingService;
 
         [OneTimeSetUp]
-        public void OneTimeSetUp()
+        public async Task OneTimeSetUp()
         {
+            TestContext.Out.WriteLine("=== OneTimeSetUp: Initializing Dispatch SOAP API Test Suite ===");
+            
             // Load configuration from .env file
             EnvironmentConfigManager.LoadEnvironmentVariables();
             _baseUrl = EnvironmentConfigManager.GetSoapApiBaseUrl();
             _username = EnvironmentConfigManager.GetSoapApiUsername();
             _password = EnvironmentConfigManager.GetSoapApiPassword();
-        }
-
-        [OneTimeTearDown]
-        public async Task OneTimeTearDown()
-        {
-            // Log all booking IDs created during test execution
-            BookingTracker.LogAllBookingIds();
-
-            if (_staticApiContext != null)
-            {
-                await _staticApiContext.DisposeAsync();
-                _staticApiContext = null;
-            }
+            
+            TestContext.Out.WriteLine($"✅ Base URL: {_baseUrl}");
+            TestContext.Out.WriteLine($"✅ Username configured: {_username}");
+            TestContext.Out.WriteLine("=== OneTimeSetUp Complete ===");
         }
 
         [SetUp]
         public async Task SetUp()
         {
+            TestContext.Out.WriteLine($"🔧 Setting up test: {TestContext.CurrentContext.Test.Name}");
+            
             // Initialize Playwright API request context for each test
             _apiContext = await Playwright.APIRequest.NewContextAsync(new APIRequestNewContextOptions
             {
@@ -79,17 +74,35 @@ namespace MTIDriverAppTestAutomation.Tests
             {
                 _bookingService = new BookingServiceDispatch(_apiContext, _authToken);
             }
+            
+            TestContext.Out.WriteLine($"✅ Test setup complete for: {TestContext.CurrentContext.Test.Name}");
         }
 
         [TearDown]
         public async Task TearDown()
         {
-            // Clean up after each test
             if (_apiContext != null)
             {
                 await _apiContext.DisposeAsync();
                 _apiContext = null;
             }
+        }
+
+        [OneTimeTearDown]
+        public async Task OneTimeTearDown()
+        {
+            TestContext.Out.WriteLine("=== OneTimeTearDown: Dispatch SOAP API Test Suite Complete ===");
+            
+            // Log all booking IDs created during test execution
+            BookingTracker.LogAllBookingIds();
+
+            if (_staticApiContext != null)
+            {
+                await _staticApiContext.DisposeAsync();
+                _staticApiContext = null;
+            }
+            
+            TestContext.Out.WriteLine("=== OneTimeTearDown Complete ===");
         }
 
         private async Task AuthenticateOnce()
@@ -105,6 +118,7 @@ namespace MTIDriverAppTestAutomation.Tests
             }
 
             _staticAuthToken = await SoapApiTestHelper.AuthenticateAsync(_staticApiContext, _baseUrl, _username, _password);
+            TestContext.Out.WriteLine($"✅ Authentication token obtained: {_staticAuthToken?.Substring(0, Math.Min(50, _staticAuthToken?.Length ?? 0))}...");
         }
 
 
@@ -121,7 +135,7 @@ namespace MTIDriverAppTestAutomation.Tests
             // Track the booking ID for summary logging
             BookingTracker.TrackBookingId(TestContext.CurrentContext.Test.Name, "AssignedVehicle", bookingId);
 
-            TestContext.Out.WriteLine($"AssignedVehicle booking created successfully. Booking ID: {bookingId}");
+            TestContext.Out.WriteLine($"✅ AssignedVehicle booking created successfully. Booking ID: {bookingId}");
         }
 
         [Test]
@@ -137,7 +151,7 @@ namespace MTIDriverAppTestAutomation.Tests
             // Track the booking ID for summary logging
             BookingTracker.TrackBookingId(TestContext.CurrentContext.Test.Name, "ConditionBooking", bookingId);
 
-            TestContext.Out.WriteLine($"ConditionBooking created successfully. Booking ID: {bookingId}");
+            TestContext.Out.WriteLine($"✅ ConditionBooking created successfully. Booking ID: {bookingId}");
         }
 
         [Test]
@@ -153,7 +167,27 @@ namespace MTIDriverAppTestAutomation.Tests
             // Track the booking ID for summary logging
             BookingTracker.TrackBookingId(TestContext.CurrentContext.Test.Name, "FixedPrice", bookingId);
 
-            TestContext.Out.WriteLine($"FixedPrice booking created successfully. Booking ID: {bookingId}");
+            TestContext.Out.WriteLine($"✅ FixedPrice booking created successfully. Booking ID: {bookingId}");
+        }
+
+        [Test]
+        [Category("CreateAndCancelBooking")]
+        public async Task Test_Create_And_Cancel_Standard_Booking()
+        {
+            // Use BookingServiceDispatch to create and cancel booking
+            Assert.That(_bookingService, Is.Not.Null, "BookingServiceDispatch should be initialized");
+
+            // Create a standard booking
+            string bookingId = await _bookingService!.CreateStandardBooking("Test Customer", "0422090112");
+
+            // Track the booking ID for summary logging
+            BookingTracker.TrackBookingId(TestContext.CurrentContext.Test.Name, "Booking", bookingId);
+
+            TestContext.Out.WriteLine($"✅ Standard booking created successfully. Booking ID: {bookingId}");
+
+            // Cancel the booking
+            await _bookingService.CancelBooking(bookingId);
+            TestContext.Out.WriteLine($"✅ Booking {bookingId} cancelled successfully");
         }
 
         [Test]
@@ -169,7 +203,7 @@ namespace MTIDriverAppTestAutomation.Tests
             // Track the booking ID for summary logging
             BookingTracker.TrackBookingId(TestContext.CurrentContext.Test.Name, "RequestedDriver", bookingId);
 
-            TestContext.Out.WriteLine($"RequestedDriver booking created successfully. Booking ID: {bookingId}");
+            TestContext.Out.WriteLine($"✅ RequestedDriver booking created successfully. Booking ID: {bookingId}");
         }
 
         [Test]
@@ -185,7 +219,7 @@ namespace MTIDriverAppTestAutomation.Tests
             // Track the booking ID for summary logging
             BookingTracker.TrackBookingId(TestContext.CurrentContext.Test.Name, "CoverJob", bookingId);
 
-            TestContext.Out.WriteLine($"CoverJob booking created successfully. Booking ID: {bookingId}");
+            TestContext.Out.WriteLine($"✅ CoverJob booking created successfully. Booking ID: {bookingId}");
         }
 
         [Test]
@@ -201,9 +235,44 @@ namespace MTIDriverAppTestAutomation.Tests
             // Track the booking ID for summary logging
             BookingTracker.TrackBookingId(TestContext.CurrentContext.Test.Name, "AdvancedBooking", bookingId);
 
-            TestContext.Out.WriteLine($"AdvancedBooking created successfully. Booking ID: {bookingId}");
+            TestContext.Out.WriteLine($"✅ AdvancedBooking created successfully. Booking ID: {bookingId}");
         }
 
+        [Test]
+        [Category("Booking")]
+        [Category("Conditions")]
+        [Category("Standard Conditions")]
+        [Category("Extended Conditions")]
+        public async Task Test_Create_Booking_Standard_Extended_Condition()
+        {
+            // Use BookingServiceDispatch to create conditional booking with conditions
+            Assert.That(_bookingService, Is.Not.Null, "BookingServiceDispatch should be initialized");
 
+            // Create a conditional booking with conditions
+            var (bookingId, sentConditionsElement) = await _bookingService!.CreateConditionalBookingWithConditions("Test Customer", "0422090112");
+
+            // Track the booking ID for summary logging
+            BookingTracker.TrackBookingId(TestContext.CurrentContext.Test.Name, "Booking", bookingId);
+
+            TestContext.Out.WriteLine($"✅ Booking created successfully with Standard+Extended conditions. Booking ID: {bookingId}");
+
+            // Get the booking and compare conditions elements
+            bool conditionsMatch = await _bookingService.GetBookingAndCompareConditionsElements(bookingId, sentConditionsElement);
+
+            if (conditionsMatch)
+            {
+                TestContext.Out.WriteLine($"✓ PASS: Conditions elements match for booking {bookingId}");
+            }
+            else
+            {
+                TestContext.Out.WriteLine($"✗ FAIL: Conditions elements do not match for booking {bookingId}");
+                Assert.Fail($"Conditions elements do not match for booking {bookingId}");
+            }
+
+            // Cancel the booking
+            await _bookingService.CancelBooking(bookingId);
+            TestContext.Out.WriteLine($"✅ Booking {bookingId} cancelled successfully");
+        }
+        
     }
 }

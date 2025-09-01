@@ -2,7 +2,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug Tests",
+            "name": "Debug All Tests",
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
@@ -10,8 +10,10 @@
             "args": [
                 "test",
                 "${workspaceFolder}/MTIDriverAppTestAutomation.csproj",
-                "--filter",
-                "${input:testFilter}"
+                "--configuration",
+                "Debug",
+                "--no-build",
+                "--logger:console;verbosity=detailed"
             ],
             "cwd": "${workspaceFolder}",
             "console": "internalConsole",
@@ -19,11 +21,19 @@
             "internalConsoleOptions": "openOnSessionStart",
             "env": {
                 "DOTNET_ENVIRONMENT": "Development",
-                "ASPNETCORE_ENVIRONMENT": "Development"
-            }
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "PWDEBUG": "1",
+                "DEBUG": "pw:api"
+            },
+            "presentation": {
+                "hidden": false,
+                "group": "Tests",
+                "order": 1
+            },
+            "requireExactSource": false
         },
         {
-            "name": "Debug Specific Test",
+            "name": "Debug Tests with Filter",
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
@@ -31,8 +41,112 @@
             "args": [
                 "test",
                 "${workspaceFolder}/MTIDriverAppTestAutomation.csproj",
+                "--configuration",
+                "Debug",
+                "--no-build",
                 "--filter",
-                "FullyQualifiedName~MTIDriverAppTestAutomation.Tests.LoggingExampleTest.DemonstrateLoggingFeatures"
+                "${input:testFilter}",
+                "--logger:console;verbosity=detailed"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "internalConsole",
+            "stopAtEntry": false,
+            "internalConsoleOptions": "openOnSessionStart",
+            "env": {
+                "DOTNET_ENVIRONMENT": "Development",
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "PWDEBUG": "1",
+                "DEBUG": "pw:api"
+            },
+            "presentation": {
+                "hidden": false,
+                "group": "Tests",
+                "order": 2
+            },
+            "requireExactSource": false
+        },
+        {
+            "name": "Debug WebTelOps API Tests",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "dotnet",
+            "args": [
+                "test",
+                "${workspaceFolder}/MTIDriverAppTestAutomation.csproj",
+                "--configuration",
+                "Debug",
+                "--no-build",
+                "--filter",
+                "FullyQualifiedName~WebTelOpsTests",
+                "--logger:console;verbosity=detailed"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "internalConsole",
+            "stopAtEntry": false,
+            "internalConsoleOptions": "openOnSessionStart",
+            "env": {
+                "DOTNET_ENVIRONMENT": "Development",
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "PWDEBUG": "1",
+                "DEBUG": "pw:api"
+            },
+            "presentation": {
+                "hidden": false,
+                "group": "API Tests",
+                "order": 1
+            },
+            "requireExactSource": false
+        },
+        {
+            "name": "Debug Driver App Tests",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "dotnet",
+            "args": [
+                "test",
+                "${workspaceFolder}/MTIDriverAppTestAutomation.csproj",
+                "--configuration",
+                "Debug",
+                "--no-build",
+                "--filter",
+                "FullyQualifiedName~DriverAppTests",
+                "--logger:console;verbosity=detailed"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "internalConsole",
+            "stopAtEntry": false,
+            "internalConsoleOptions": "openOnSessionStart",
+            "env": {
+                "DOTNET_ENVIRONMENT": "Development",
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "PWDEBUG": "1",
+                "DEBUG": "pw:api",
+                "APPIUM_DEBUG": "1"
+            },
+            "presentation": {
+                "hidden": false,
+                "group": "Mobile Tests",
+                "order": 1
+            },
+            "requireExactSource": false
+        },
+        {
+            "name": "Debug SOAP API Tests",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "dotnet",
+            "args": [
+                "test",
+                "${workspaceFolder}/MTIDriverAppTestAutomation.csproj",
+                "--configuration",
+                "Debug",
+                "--no-build",
+                "--filter",
+                "FullyQualifiedName~DispatchSoapApiTests",
+                "--logger:console;verbosity=detailed"
             ],
             "cwd": "${workspaceFolder}",
             "console": "internalConsole",
@@ -41,6 +155,91 @@
             "env": {
                 "DOTNET_ENVIRONMENT": "Development",
                 "ASPNETCORE_ENVIRONMENT": "Development"
+            },
+            "presentation": {
+                "hidden": false,
+                "group": "API Tests",
+                "order": 2
+            },
+            "requireExactSource": false
+        },
+        {
+            "name": "Debug Single Test Method",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "dotnet",
+            "args": [
+                "test",
+                "${workspaceFolder}/MTIDriverAppTestAutomation.csproj",
+                "--configuration",
+                "Debug",
+                "--no-build",
+                "--filter",
+                "${input:singleTestMethod}",
+                "--logger:console;verbosity=detailed"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "internalConsole",
+            "stopAtEntry": false,
+            "internalConsoleOptions": "openOnSessionStart",
+            "env": {
+                "DOTNET_ENVIRONMENT": "Development",
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "PWDEBUG": "1",
+                "DEBUG": "pw:api"
+            },
+            "presentation": {
+                "hidden": false,
+                "group": "Tests",
+                "order": 3
+            },
+            "requireExactSource": false
+        },
+        {
+            "name": "Debug with Coverage",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "dotnet",
+            "args": [
+                "test",
+                "${workspaceFolder}/MTIDriverAppTestAutomation.csproj",
+                "--configuration",
+                "Debug",
+                "--no-build",
+                "--filter",
+                "${input:testFilter}",
+                "--collect:\"XPlat Code Coverage\"",
+                "--results-directory:${workspaceFolder}/test-output",
+                "--logger:trx",
+                "--logger:console;verbosity=detailed"
+            ],
+            "cwd": "${workspaceFolder}",
+            "console": "internalConsole",
+            "stopAtEntry": false,
+            "internalConsoleOptions": "openOnSessionStart",
+            "env": {
+                "DOTNET_ENVIRONMENT": "Development",
+                "ASPNETCORE_ENVIRONMENT": "Development",
+                "PWDEBUG": "1"
+            },
+            "presentation": {
+                "hidden": false,
+                "group": "Coverage",
+                "order": 1
+            },
+            "requireExactSource": false
+        },
+        {
+            "name": "Attach to Process",
+            "type": "coreclr",
+            "request": "attach",
+            "processId": "${command:pickProcess}",
+            "presentation": {
+                "hidden": false,
+                "group": "Advanced",
+                "order": 1
             }
         }
     ],
@@ -48,8 +247,43 @@
         {
             "id": "testFilter",
             "type": "promptString",
-            "description": "Filter for tests to run (e.g., FullyQualifiedName~LoggingExampleTest)",
-            "default": "FullyQualifiedName~LoggingExampleTest"
+            "description": "Enter test filter (e.g., FullyQualifiedName~TestMethodName, Category=Integration, TestCategory=Smoke, etc.)",
+            "default": "FullyQualifiedName~"
+        },
+        {
+            "id": "singleTestMethod",
+            "type": "promptString",
+            "description": "Enter full test method name (e.g., MTIDriverAppTestAutomation.Tests.WebTelOpsTests.TestMethodName)",
+            "default": "FullyQualifiedName~MTIDriverAppTestAutomation.Tests."
+        },
+        {
+            "id": "testCategory",
+            "type": "pickString",
+            "description": "Select test category",
+            "options": [
+                "Category=Unit",
+                "Category=Integration",
+                "Category=E2E",
+                "Category=API",
+                "Category=UI",
+                "Category=Smoke",
+                "Category=Regression"
+            ],
+            "default": "Category=Integration"
+        }
+    ],
+    "compounds": [
+        {
+            "name": "Debug API and UI Tests",
+            "configurations": [
+                "Debug WebTelOps API Tests",
+                "Debug Driver App Tests"
+            ],
+            "presentation": {
+                "hidden": false,
+                "group": "Compound",
+                "order": 1
+            }
         }
     ]
 }

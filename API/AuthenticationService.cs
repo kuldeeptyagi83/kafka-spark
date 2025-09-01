@@ -203,6 +203,7 @@ namespace MTIDriverAppTestAutomation.Utils
         {
             try
             {
+                await Task.Delay(2000); // Don't remove it as it helps with timing issues when clicking New Password button
                 var usePasswordByRole = page.GetByRole(AriaRole.Button, new() { Name = "Use your password" });
                 if (await usePasswordByRole.IsVisibleAsync())
                 {
@@ -726,15 +727,14 @@ namespace MTIDriverAppTestAutomation.Utils
                                 expiresIn = expiresInElement.GetInt32();
                             }
 
-                            // Get current Unix timestamp
+                            // Get current Unix timestamp from Defaults
                             var currentTimestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
-                            // TODO:
-                            // Try to get expiresAt if available
-                            // if (responseJson.RootElement.TryGetProperty("expiresAt", out var currentTimestampElement))
-                            // {
-                            //     currentTimestamp = currentTimestampElement.GetInt32();
-                            // }
+                            // Try to get timestamp if available
+                            if (responseJson.RootElement.TryGetProperty("timestamp", out var currentTimestampElement))
+                            {
+                                currentTimestamp = currentTimestampElement.GetInt32();
+                            }
 
 
                             var tokenInfo = new TokenInfo

@@ -1,516 +1,337 @@
-# MTI Driver App Test Automation (.NET)
+# Kafka and Spark Testing Environment
 
-This project is a .NET C# conversion of the Java-based MTI Driver App Test Automation framework. It uses Appium for mobile test automation and NUnit as the test framework.
+A comprehensive Docker-based testing environment for Apache Kafka and Apache Spark with Python test frameworks, designed for Lead QA engineers working with data platforms.
 
-## Table of Contents
-- [Project Structure](#project-structure)
-- [Configuration](#configuration)
-- [User-Specific Configuration](#user-specific-configuration)
-- [Prerequisites](#prerequisites)
-- [Setup](#setup)
-- [.NET SDK Version Management](#net-sdk-version-management)
-- [Running Tests](#running-tests)
-- [Key Features](#key-features)
-- [Page Objects](#page-objects)
-- [Writing Tests](#writing-tests)
-- [Running Tests in VS Code IDE](#running-tests-in-vs-code-ide)
-- [.NET SDK Management](#net-sdk-management)
-- [ADB Commands](#adb-commands)
-- [Common Development Commands](#common-development-commands)
-- [Troubleshooting](#troubleshooting)
+## 🏗️ Architecture Overview
 
-## Project Structure
+This environment provides:
+- **3-broker Kafka cluster** with Zookeeper coordination
+- **Spark cluster** (1 master + 2 workers)
+- **Schema Registry** for Avro schema management
+- **Kafka Connect** for data integration
+- **KSQL Server** for stream processing
+- **Kafka UI** for cluster monitoring
+- **PostgreSQL** and **Redis** for data storage
+- **Python testing framework** with comprehensive test suites
 
-```
-MTIDriverAppTestAutomation/
-├── Pages/                  # Page object classes
-│   ├── BasePage.cs         # Base class for all page objects
-│   ├── MyTripsPage.cs      # My Trips page object
-│   └── ...                 # Other page objects
-├── Utils/                  # Utility classes
-│   ├── AppiumServerManager.cs  # Manages Appium server lifecycle
-│   ├── ConfigManager.cs    # Reads configuration from YAML
-│   ├── DriverManager.cs    # Manages Android driver lifecycle
-│   └── ...                 # Other utility classes
-├── Tests/                  # Test classes
-│   ├── BaseTest.cs         # Base class for all tests
-│   ├── SmokeTests.cs       # Smoke tests
-│   └── ...                 # Other test classes
-├── TestData/               # Test data and configuration
-│   └── config.yaml         # Configuration file
-└── MTIDriverAppTestAutomation.csproj  # Project file
+## 📋 Prerequisites
+
+- Docker and Docker Compose installed
+- Python 3.8+ installed
+- At least 8GB RAM available for Docker
+- Ports 7077, 8080-8088, 9092-9094, 5432, 6379 available
+
+## 🚀 Quick Start
+
+### 1. Clone and Setup
+
+```bash
+git clone <repository-url>
+cd kafka-spark-testing-environment
 ```
 
-## Configuration
+### 2. Install Python Dependencies
 
-The project uses a YAML configuration file (`config.yaml`) file. This allows for better organization of configuration values and supports comments.
+```bash
+pip install -r requirements.txt
+```
 
-Example configuration:
+### 3. Start the Environment
 
+```bash
+# Make scripts executable (Linux/Mac)
+chmod +x scripts/*.sh
+
+# Start all services
+./scripts/start-services.sh
+```
+
+### 4. Verify Installation
+
+The startup script will automatically check all services. You should see:
+- ✅ All services ready
+- 📊 Service URLs displayed
+- 🔗 Connection details provided
+
+## 🔧 Service URLs and Ports
+
+| Service | URL | Purpose |
+|---------|-----|---------|
+| Kafka UI | http://localhost:8080 | Kafka cluster monitoring |
+| Spark Master UI | http://localhost:8080 | Spark cluster monitoring |
+| Schema Registry | http://localhost:8081 | Schema management |
+| KSQL Server | http://localhost:8088 | Stream processing queries |
+
+## 🧪 Running Tests
+
+### Sample Applications
+
+#### Kafka Producer
+```bash
+cd sample-apps
+python kafka_producer_sample.py
+```
+
+#### Kafka Consumer
+```bash
+cd sample-apps
+python kafka_consumer_sample.py
+```
+
+#### Kafka Partitioning
+```bash
+cd sample-apps
+python kafka_partitioning_sample.py
+```
+
+#### Spark Streaming
+```bash
+cd sample-apps
+# For streaming mode
+python spark_streaming_sample.py streaming
+
+# For batch mode
+python spark_streaming_sample.py batch
+```
+
+#### Spark Batch Processing
+```bash
+cd sample-apps
+python spark_batch_sample.py
+```
+
+### Test Framework
+
+```bash
+# Run all tests
+pytest
+
+# Run specific test categories
+pytest -m kafka          # Kafka tests only
+pytest -m spark          # Spark tests only
+pytest -m performance    # Performance tests
+pytest -m integration    # Integration tests
+
+# Run with verbose output
+pytest -v --tb=long
+```
+
+## 📁 Project Structure
+
+```
+├── docker-compose.yml              # Main Docker orchestration
+├── requirements.txt                # Python dependencies
+├── README.md                      # This file
+│
+├── kafka-config/                  # Kafka configuration
+│   └── server.properties         # Kafka broker settings
+│
+├── spark-config/                  # Spark configuration
+│   └── spark-defaults.conf       # Spark default settings
+│
+├── scripts/                       # Utility scripts
+│   ├── start-services.sh         # Start all services
+│   └── stop-services.sh          # Stop and cleanup
+│
+├── sample-apps/                   # Sample applications
+│   ├── kafka_producer_sample.py  # Kafka producer examples
+│   ├── kafka_consumer_sample.py  # Kafka consumer examples
+│   ├── kafka_partitioning_sample.py # Kafka partitioning strategies
+│   ├── spark_streaming_sample.py # Spark streaming examples
+│   └── spark_batch_sample.py     # Spark batch processing examples
+│
+├── test-config/                   # Test configuration
+│   └── pytest.ini               # Pytest configuration
+│
+└── tests/                        # Test suites (to be created)
+    ├── unit/                     # Unit tests
+    ├── integration/              # Integration tests
+    └── performance/              # Performance tests
+```
+
+## 🔍 Testing Strategies
+
+### Kafka Testing
+- **Producer Testing**: Throughput, reliability, partitioning
+- **Consumer Testing**: Group coordination, offset management
+- **Broker Testing**: Replication, fault tolerance
+- **Schema Testing**: Evolution, compatibility
+
+### Spark Testing
+- **Streaming Testing**: Watermarking, state management
+- **Batch Testing**: Large dataset processing
+- **Performance Testing**: Scalability, resource utilization
+- **Fault Tolerance**: Recovery, checkpointing
+
+## 📊 Monitoring and Observability
+
+### Kafka Monitoring
+- **Kafka UI**: http://localhost:8080
+  - Topic management
+  - Consumer group monitoring
+  - Message browsing
+  - Cluster health
+
+### Spark Monitoring
+- **Spark Master UI**: http://localhost:8080
+  - Application monitoring
+  - Resource utilization
+  - Job execution details
+  - Worker status
+
+### Logs
+```bash
+# View all service logs
+docker-compose logs
+
+# View specific service logs
+docker-compose logs kafka1
+docker-compose logs spark-master
+docker-compose logs spark-worker-1
+
+# Follow logs in real-time
+docker-compose logs -f kafka1
+```
+
+## 🛠️ Configuration
+
+### Kafka Configuration
+- **Brokers**: 3 brokers for high availability
+- **Replication Factor**: 3 for fault tolerance
+- **Partitions**: 3 default partitions per topic
+- **Retention**: 7 days default retention
+
+### Spark Configuration
+- **Master**: 1 master node
+- **Workers**: 2 worker nodes
+- **Memory**: 1GB per executor
+- **Cores**: 2 cores per executor
+
+## 🧩 Advanced Usage
+
+### Creating Custom Topics
+```bash
+# Create topic with specific configuration
+docker exec kafka-spark-test_kafka1_1 kafka-topics.sh \
+  --bootstrap-server localhost:9092 \
+  --create \
+  --topic my-test-topic \
+  --partitions 6 \
+  --replication-factor 3
+```
+
+### Running Custom Spark Jobs
+```bash
+# Submit Spark job
+docker exec kafka-spark-test_spark-master_1 spark-submit \
+  --master spark://spark-master:7077 \
+  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.3.0 \
+  /path/to/your/spark/job.py
+```
+
+### Schema Registry Operations
+```bash
+# List all schemas
+curl http://localhost:8081/subjects
+
+# Register new schema
+curl -X POST -H "Content-Type: application/vnd.schemaregistry.v1+json" \
+  --data '{"schema": "{\"type\": \"record\", \"name\": \"User\", \"fields\": [{\"name\": \"id\", \"type\": \"int\"}, {\"name\": \"name\", \"type\": \"string\"}]}"}' \
+  http://localhost:8081/subjects/user-value/versions
+```
+
+## 🔧 Troubleshooting
+
+### Common Issues
+
+#### Services Not Starting
+```bash
+# Check Docker resources
+docker system df
+docker system prune  # Clean up if needed
+
+# Check port conflicts
+netstat -tulpn | grep :9092
+```
+
+#### Kafka Connection Issues
+```bash
+# Test Kafka connectivity
+docker exec kafka-spark-test_kafka1_1 kafka-topics.sh \
+  --bootstrap-server localhost:9092 \
+  --list
+```
+
+#### Spark Connection Issues
+```bash
+# Check Spark master status
+curl http://localhost:8080/json/
+```
+
+### Performance Tuning
+
+#### For High Throughput Testing
 ```yaml
-# Appium server configuration
-appium:
-  js_path: C:\Program Files\Appium\resources\app\node_modules\appium\build\lib\main.js
-  server_ip: 127.0.0.1
-  server_port: 4723  # Default Appium port
-
-# Device configuration
-device:
-  platform: Android
-  name: Samsung Tab Active3
-  version: 13  # Android version
-
-# Application settings
-app:
-  package: mtdata_taxi_tablet.mtdata_taxi_tablet
-  activity: crc643ff5b1a2c1d37782.MainActivity
+# In docker-compose.yml, increase resources:
+services:
+  kafka1:
+    environment:
+      KAFKA_HEAP_OPTS: "-Xmx2G -Xms2G"
+  
+  spark-master:
+    environment:
+      SPARK_MASTER_OPTS: "-Xmx2g"
 ```
 
-## User-Specific Configuration
-
-The MTI Driver App Test Automation suite supports user-specific configuration files. This allows multiple team members to work with the same codebase while maintaining their own device and environment settings.
-
-### How It Works
-
-The `ConfigManager` automatically looks for configuration files in this priority order:
-
-1. **Explicit specification** - Via `TEST_CONFIG_FILE` environment variable (highest priority) or `.env` file 
-2. **`TestData/config-[username].yaml`** - Your personal configuration file (preferred option)
-3. **`TestData/config.yaml`** - Your personal configuration file (not recommended )
-
-**Important:** If `TEST_CONFIG_FILE` is specified (either as environment variable or in .env file), that file will be used .
-
-
-### Multiple Ways to Specify Config Files
-
-#### Method 1: Automatic User-Specific (Recommended)
-The system automatically uses `config-[username].yaml` if it exists.
-
-#### Method 2: Environment Variable
-Set the `TEST_CONFIG_FILE` environment variable to specify exactly which config file to use:
-
-**Windows Command Prompt:**
-```cmd
-set TEST_CONFIG_FILE=config-staging.yaml
-dotnet test
-```
-
-**Windows PowerShell:**
-```powershell
-$env:TEST_CONFIG_FILE="config-staging.yaml"
-dotnet test
-```
-
-**For specific test runs:**
-```cmd
-set TEST_CONFIG_FILE=config-john.yaml && dotnet test --filter "Category=API"
-```
-
-#### Method 3: .env File Configuration
-You can also set `TEST_CONFIG_FILE` in your `.env` file for persistent configuration:
-
-**Edit `.env` file:**
-```env
-# Uncomment and set your preferred config file
-TEST_CONFIG_FILE=config-staging.yaml
-```
-
-This method is convenient because:
-- The setting persists across terminal sessions
-- No need to set environment variables each time
-- Can be easily toggled by commenting/uncommenting the line
-- Environment variables still take priority if set
-
-**Note:** Environment variables have higher priority than `.env` file settings.
-
-#### Method 4: Different Configs for Different Environments
-You can create environment-specific configs:
-- `config-dev.yaml` - Development environment
-- `config-staging.yaml` - Staging environment  
-- `config-prod.yaml` - Production environment
-- `config-integration.yaml` - Integration testing
-
-Then specify which one to use:
-```cmd
-set TEST_CONFIG_FILE=config-staging.yaml
-dotnet test
-```
-
-### Setting Up Your Configuration
-
-#### Step 1: Create Your Personal Config File
-
-1. Copy `TestData/config-example.yaml` 
-2. Rename it to `TestData/config-[your-username].yaml`
-   - Example: `config-john.yaml` if your username is "john"
-   - Example: `config-mary.yaml` if your username is "mary"
-
-#### Step 2: Update Your Settings
-
-Edit your personal config file and update these key sections:
-
-**Device Configuration**
-```yaml
-Device:
-  Platform: Android                    # Your platform
-  Name: Samsung Tab Active3            # YOUR device name/model
-  Version: 13                          # YOUR Android/iOS version
-```
-
-#### Step 3: Run Your Tests
-
-Once your personal config file is created, the system will automatically use it when you run tests. You'll see a log message indicating which config file is being loaded.
-
-### Benefits
-
-✅ **Personal Settings**: Each team member can have their own device and credential settings  
-✅ **Version Control**: All config files are tracked in Git for team collaboration  
-✅ **Easy Sharing**: Team members can reference each other's configurations  
-✅ **Fallback Support**: If your personal config doesn't exist, it falls back to the default  
-✅ **No Conflicts**: Multiple people can work on the same codebase simultaneously  
-
-### Example Team Setup
-
-```
-TestData/
-├── config.yaml              # template configuration
-├── config-example.yaml      # Template for new users
-├── config-john.yaml         # John's personal settings
-├── config-mary.yaml         # Mary's personal settings
-├── config-alex.yaml         # Alex's personal settings
-└── config-sarah.yaml        # Sarah's personal settings
-```
-
-### Configuration Troubleshooting
-
-**Config File Not Found**
-If you see an error about configuration file not found:
-1. Check that your file is named correctly: `config-[your-exact-username].yaml`
-2. Ensure the file is in the `TestData/` directory
-
-## Prerequisites
-- Git for windows (version control)
-- .NET 9.0 SDK (for building and running C#tests)
-- Node.js (for running Appium Server)
-- Appium Server (for mobile automation)
-- Android SDK (for Android device management e.g ADB) 
-
-
-## Setup
-
-1. Download and install [Git](https://git-scm.com/downloads/win)
-   
-   **Note:** Optional - Select GitBash as your terminal while installing git
-
-2. Download and Install the [.NET 9.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/9.0)
-
-3. Download and Install [Node.js](https://nodejs.org/en/download)
-
-4. Install Appium globally: In your command/bash/PowerShell terminal run below command
+#### For Large Dataset Testing
 ```bash
-npm install -g appium
+# Increase Spark executor memory
+export SPARK_EXECUTOR_MEMORY=2g
+export SPARK_DRIVER_MEMORY=2g
 ```
 
-5. Install the required Appium drivers:
-```bash
-appium driver install uiautomator2
-```
-
-7. Download and install [android SDK](https://developer.android.com/studio) here is the [screenshot to download exe](Docs/ANDROID_SDK.png) and setup Environment variable as per screenshot ![Android SDK Environment Variables](Docs/ANDROID_SDK_ENVIRONMENT.png)
-
-8. Clone repo from Azure DevOps in your working folder
-   
-   Navigate to desired folder using terminal:
-   ```bash
-   git clone https://a2baustralia@dev.azure.com/a2baustralia/QA%20DevOps/_git/MTIDriverAppTestAutomation
-   ```
-
-9. Download and install [Visual Studio Code](https://code.visualstudio.com/download) or [Visual Studio](https://visualstudio.microsoft.com/)
-
-10. Open MTIDriverAppTestAutomation folder in VS code or Visual studio
-
-11. Restore/Install NuGet packages:
-```bash
-dotnet restore
-```
-
-10. Update the `config.yaml` file with your device and other test data settings. 
-
-## .NET SDK Version Management 
-
-### ⚠️ **CRITICAL: Visual Studio SDK Conflict Issue when building project using Visual Studio**
-
-**This project requires .NET 9.0 SDK specifically.** Visual Studio installations often include different .NET SDK versions that can cause build failures.
-
-### **Common Error When Using Wrong SDK Version:**
-```
-error : Could not resolve SDK "Microsoft.NET.Sdk"
-error : The NuGetSdkResolver did not resolve this SDK because there was no version specified
-error MSB4276: The default SDK resolver failed to resolve SDK "Microsoft.NET.Sdk" because directory "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Sdks\Microsoft.NET.Sdk\Sdk" did not exist
-error MSB4236: The SDK 'Microsoft.NET.Sdk' specified could not be found
-```
-
-### **Step 1: Check Current .NET SDK Versions**
-
-First, verify what .NET SDKs are currently installed:
+## 🛑 Stopping the Environment
 
 ```bash
-# List all installed .NET SDKs
-dotnet --list-sdks
+# Graceful shutdown
+./scripts/stop-services.sh
 
-# Check current .NET version being used
-dotnet --version
-
-# Get detailed .NET information
-dotnet --info
+# Force stop and cleanup
+docker-compose down -v --rmi all
 ```
 
-**Expected Output for Correct Setup:**
-```
-9.0.xxx [C:\Program Files\dotnet\sdk]
-```
+## 📚 Additional Resources
 
-### **Step 2: Identify and Remove Conflicting SDKs**
+### Interview Preparation
+- `Interview_Preparation_Guide_Lead_QA_Data_Platforms.md` - Comprehensive interview guide
+- `Kafka_Streaming_Test_Strategy_Python.md` - Detailed testing strategies
 
-#### **Option A: Uninstall via Control Panel (Recommended)**
-1. Open **Control Panel** → **Programs and Features**
-2. Look for entries like:
-   - "Microsoft .NET SDK 8.x.x"
-   - Any .NET SDK version that is NOT 9.0.x
-3. **Uninstall all non-9.0 SDK versions**
+### Documentation
+- [Apache Kafka Documentation](https://kafka.apache.org/documentation/)
+- [Apache Spark Documentation](https://spark.apache.org/docs/latest/)
+- [Pytest Documentation](https://docs.pytest.org/)
 
-#### **Option B: Uninstall via Visual Studio Installer**
-1. Open **Visual Studio Installer**
-2. Click **Modify** on your Visual Studio installation
-3. Go to **Individual Components** tab
-4. Uncheck any .NET SDK versions that are not 9.0
-5. Click **Modify** to apply changes
+## 🤝 Contributing
 
+1. Fork the repository
+2. Create a feature branch
+3. Add tests for new functionality
+4. Ensure all tests pass
+5. Submit a pull request
 
-4. Verify the setup:
+## 📄 License
 
-```bash
-# Should show only 9.0.x version
-dotnet --list-sdks
+This project is licensed under the MIT License - see the LICENSE file for details.
 
-# Should show 9.0.x
-dotnet --version
+## 🆘 Support
 
-# Verify project builds correctly
-dotnet build
+For issues and questions:
+1. Check the troubleshooting section
+2. Review service logs
+3. Create an issue with detailed error information
 
-# Verify tests can run
-dotnet test --dry-run
-```
+---
 
-### **Step 5: Set Environment Variables (If Needed)**
+**Happy Testing! 🚀**
 
-If you still encounter issues, manually set the .NET path:
-
-**Windows Environment Variables:**
-```
-DOTNET_ROOT=C:\Program Files\dotnet\
-PATH=%PATH%;C:\Program Files\dotnet\
-```
-
-### **Step 6: IDE Configuration**
-
-#### **For Visual Studio Code:**
-- Install **C# Dev Kit** extension (recommended)
-- Restart VS Code after .NET SDK installation
-- The extension should automatically detect .NET 9.0
-
-#### **For Visual Studio:**
-- Ensure Visual Studio 2022 (version 17.8 or later) for .NET 9.0 support
-- If using older Visual Studio, update to latest version
-- Restart Visual Studio after .NET SDK changes
-
-### **Verification Commands Summary**
-
-Run these commands to ensure everything is working:
-
-```bash
-# 1. Check SDK version
-dotnet --version
-
-# 1. Get detailed .NET information about sdk and runtime
-dotnet --info
-
-# 2. List all SDKs (should only show 9.0.x)
-dotnet --list-sdks
-
-# 2. List all runtimes (should show .NET 9.0.x)
-dotnet --list-runtimes
-
-# 3. Build project
-dotnet build
-
-# 4. Restore packages
-dotnet restore
-
-# 5. Force restore packages
-dotnet restore --force
-
-# 6. Clean project
-dotnet clean
-
-# 7. (Optional) Clear NuGet cache to resolve package issues
-# This step is helpful if you encounter restore errors or corrupted cache.
-dotnet nuget locals all --clear
-
-# 8. List all tests
-dotnet test --list-tests
-```
-
-### **Important Notes:**
-
-- **Always use standalone .NET SDK** rather than Visual Studio bundled versions
-- **Restart your IDE and terminal** after making SDK changes
-- **This project will NOT work** with .NET 6, 7, or 8 SDKs
-- **Multiple SDK versions can coexist**, but ensure 9.0 is the default
-
-## Running Tests
-
-To run all tests from terminal:
-
-```bash
-dotnet test
-```
-
-To run a specific test from terminal:
-
-```bash
-dotnet test --filter "Name=LoginWithValidCredentials"
-```
-
-```bash
-dotnet test --filter "ClassName~DispatchSoapApiClientPlaywrightTests"
-```
-
-```bash
-dotnet test --filter "Category=Authentication"
-```
-
-## Running Tests in VS Code IDE
-
-To run and debug tests individually from within VS Code, the recommended extension is:
-
-**C# Dev Kit**: Microsoft's official extension for C# development in VS Code with comprehensive test runner capabilities.
-- Install from VS Code Marketplace: [C# Dev Kit](https://marketplace.visualstudio.com/items?itemName=ms-dotnettools.csdevkit)
-- Key features:
-  - Integrated test explorer for discovering and running individual tests
-  - Debugging support for tests
-  - IntelliSense and code navigation
-
-After installing C# Dev Kit:
-1. Open the "Testing" option from the VS Code activity bar (breaker icon) and select "Test in Project"
-2. The extension will automatically discover NUnit tests in your project
-3. Navigate to the test you want to run
-4. Click the "Run Test" button next to the test name or right-click for more options
-5. To debug a test, right-click on it and select "Debug Test"
-6. View test results directly in the VS Code interface
-
-## Optional : Install C# extension if you ar eusing VS code not required for Visual Studio
-
-## Key Features
-
-1. **YAML Configuration**: Uses YAML for configuration with support for comments and hierarchical structure
-2. **Parallel Test Execution**: NUnit supports parallel test execution for faster test runs (can be configured in future releases) TODO:
-3. **Improved Error Handling**: Better error handling for Appium server and driver issues
-4. **Session Management**: Automatic session recovery if the Appium session becomes invalid
-5. **Logging**: Comprehensive logging using Microsoft.Extensions.Logging
-
-## Page Objects
-
-Page objects represent screens in the application and provide methods to interact with them. All page objects inherit from `BasePage` which provides common functionality.
-
-## Writing Tests
-
-Tests are written using NUnit and inherit from `BaseTest` which provides common setup and teardown functionality.
-
-
-
-## ADB Commands
-
-### Kill ADB server
-```bash
-adb kill-server
-```
-
-### Start ADB server
-```bash
-adb start-server
-```
-
-### List connected devices
-```bash
-adb devices
-```
-
-## Configuration
-
-The application uses environment variables for configuration. You must set up the following required environment variables:
-
-### Environment Variables
-
-Create a `.env` file in the project root with the following variables refer env-example:
-
-```env
-SOAP_API_BASE_URL=your_soap_service_url
-SOAP_API_USERNAME=your_username
-SOAP_API_PASSWORD=your_password
-```
-
-
-### Configuration Requirements
-
-- **All environment variables are required** - the application will throw an `InvalidOperationException` if any are missing
-- **No default values** - for security reasons, no hardcoded defaults are provided
-- **Environment file loading** - the application automatically loads variables from the `.env` file
-
-## Troubleshooting
-
-### Common Issues and Solutions
-
-**Issue: Appium server fails to start**
-- Ensure Node.js is installed and accessible from command line
-- Check if port 4723 is already in use: `netstat -an | findstr 4723`
-- Try starting Appium manually: `appium --port 4723`
-
-**Issue: Device not detected**
-- Enable USB debugging on your Android device
-- Check device connection: `adb devices`
-- Restart ADB server: `adb kill-server && adb start-server`
-
-**Issue: Tests fail with "Session not created" error**
-- Verify device capabilities in `config.yaml` match your device
-- Ensure the app package and activity names are correct
-- Check if the device has sufficient storage space
-
-**Issue: NuGet package restore fails**
-- Clear NuGet cache: `dotnet nuget locals all --clear`
-- Restore packages: `dotnet restore --force`
-
-**Issue: VS Code doesn't discover tests**
-- Ensure C# Dev Kit extension is installed and enabled
-- Reload VS Code window: `Ctrl+Shift+P` → "Developer: Reload Window"
-- Check if the project builds successfully: `dotnet build`
-
-**Issue: .NET SDK Resolution Error (Visual Studio Conflict)**
-```
-error : Could not resolve SDK "Microsoft.NET.Sdk"
-error MSB4236: The SDK 'Microsoft.NET.Sdk' specified could not be found
-```
-- **Root Cause**: Visual Studio installed a different .NET SDK version than required (.NET 9.0)
-- **Solution**: Follow the [.NET SDK Version Management](#net-sdk-version-management) section above
-- **Quick Fix**: 
-  1. Uninstall non-9.0 .NET SDKs via Control Panel
-  2. Install standalone .NET 9.0 SDK
-  3. Restart IDE and terminal
-  4. Verify with `dotnet --version`
-
-**Issue: Multiple .NET SDK versions causing conflicts**
-- Check installed versions: `dotnet --list-sdks`
-- Ensure .NET 9.0.x is listed and is the default
-- If multiple versions exist, ensure 9.0 is the highest version number
-- Set DOTNET_ROOT environment variable if needed: `C:\Program Files\dotnet\`
+This environment provides everything needed for comprehensive Kafka and Spark testing, from basic functionality to advanced performance and reliability testing scenarios.

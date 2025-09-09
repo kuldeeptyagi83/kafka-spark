@@ -60,7 +60,7 @@ namespace MTIDriverAppTestAutomation.Tests
         [Test]
         [Category("BookingAPI")]
         [Ignore("This test is ignored for now as this is for testing env.")]
-        public async Task SaveBooking_in_Testing_Environment()
+        public async Task SaveBooking_In_Testing_Environment()
         {
             // Bearer token is already available from OneTimeSetUp
             // Use the helper method to create test booking
@@ -71,7 +71,7 @@ namespace MTIDriverAppTestAutomation.Tests
         [Test]
         [Category("BookingAPI")]
         [Order(1)]
-        public async Task Create_booking_in_staging_environment()
+        public async Task Create_Booking_In_Staging_Environment()
         {
             // Bearer token is already available from OneTimeSetUp
             // Use the helper method to create booking
@@ -81,7 +81,7 @@ namespace MTIDriverAppTestAutomation.Tests
         [Test]
         [Category("BookingAPI")]
         [Order(2)]
-        public async Task Assign_booking_to_driver_in_staging_environment()
+        public async Task Assign_Booking_To_Driver_In_Staging_Environment()
         {
             // for Driver 701 - SKVIC1
             // { identifier = 49226, name = "701"}

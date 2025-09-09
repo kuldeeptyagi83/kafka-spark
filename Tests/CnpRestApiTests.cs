@@ -143,7 +143,7 @@ namespace MTIDriverAppTestAutomation.Tests
 
         [Test]
         [Category("BookingCreation")]
-        public async Task create_booking_using_cnp()
+        public async Task Create_Booking_Using_Cnp()
         {
             // Arrange
             var googleOdrdTripId = Guid.NewGuid().ToString();
@@ -212,7 +212,7 @@ namespace MTIDriverAppTestAutomation.Tests
 
         [Test]
         [Category("BookingCreation")]
-        public async Task create_booking_using_cnp_and_assign_to_driver_using_webtelops()
+        public async Task Create_Booking_Using_Cnp_And_Assign_To_Driver_Using_Webtelops()
         {
             long _dispatchBookingId = 0;
             // Bearer token is already available from OneTimeSetUp
